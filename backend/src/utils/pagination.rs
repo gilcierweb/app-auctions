@@ -6,6 +6,18 @@ pub struct PaginationParams {
     pub per_page: i64,
 }
 
+impl PaginationParams {
+    pub fn new(page: i64, per_page: i64) -> Self {
+        let per_page = per_page.min(200).max(1);
+        let page = page.max(1);
+        Self { page, per_page }
+    }
+
+    pub fn offset(&self) -> i64 {
+        (self.page - 1) * self.per_page
+    }
+}
+
 impl Default for PaginationParams {
     fn default() -> Self {
         Self {

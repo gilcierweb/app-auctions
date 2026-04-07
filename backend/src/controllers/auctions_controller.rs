@@ -18,7 +18,8 @@ use crate::models::auction_view::NewAuctionView;
 use crate::models::order::NewOrder;
 use crate::models::order_item::NewOrderItem;
 use crate::repositories::container::AppContainer;
-use crate::repositories::auctions_repository::{AuctionSearchFilters, PaginationParams};
+use crate::repositories::auctions_repository::AuctionSearchFilters;
+use crate::utils::pagination::PaginationParams;
 
 #[derive(Debug, serde::Deserialize)]
 pub struct CreateCategoryRequest {

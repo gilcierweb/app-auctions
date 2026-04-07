@@ -241,7 +241,7 @@
 
 <script setup lang="ts">
 definePageMeta({
-  layout: 'default',
+  layout: 'admin',
   requiresAuth: true,
   requiredRoles: ['admin'],
 })

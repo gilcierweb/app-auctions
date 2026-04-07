@@ -15,9 +15,10 @@ use crate::models::auction_view::{AuctionView, NewAuctionView};
 use crate::repositories::auctions_repository::{
     IAuctionBidRepository, IAuctionCategoryRepository, IAuctionFavoriteRepository,
     IAuctionImageRepository, IAuctionLikeRepository, IAuctionRepository, IAuctionViewRepository,
-    AuctionSearchFilters, PaginationParams, PaginatedResponse, PaginationInfo,
+    AuctionSearchFilters,
 };
 use crate::repositories::base::BaseRepo;
+use crate::utils::pagination::{PaginationParams, PaginatedResponse};
 
 #[async_trait::async_trait]
 impl IAuctionCategoryRepository for BaseRepo {
@@ -185,15 +186,12 @@ impl IAuctionRepository for BaseRepo {
 
             let total_pages = (total_count + pagination.per_page - 1) / pagination.per_page;
 
-            Ok(PaginatedResponse {
+            Ok(PaginatedResponse::new(
                 data,
-                pagination: PaginationInfo {
-                    page: pagination.page,
-                    per_page: pagination.per_page,
-                    total_count,
-                    total_pages,
-                },
-            })
+                total_count,
+                pagination.page,
+                pagination.per_page,
+            ))
         })
         .await
     }
@@ -256,17 +254,13 @@ impl IAuctionRepository for BaseRepo {
             .bind::<Double, _>(radius_km);
 
             let total_count: i64 = count_query.load(conn)?;
-            let total_pages = (total_count + pagination.per_page - 1) / pagination.per_page;
 
-            Ok(PaginatedResponse {
+            Ok(PaginatedResponse::new(
                 data,
-                pagination: PaginationInfo {
-                    page: pagination.page,
-                    per_page: pagination.per_page,
-                    total_count,
-                    total_pages,
-                },
-            })
+                total_count,
+                pagination.page,
+                pagination.per_page,
+            ))
         })
         .await
     }

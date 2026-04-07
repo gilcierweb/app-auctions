@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: 'default', requiresAuth: true, requiredRoles: ['admin'] })
+definePageMeta({ layout: 'admin', requiresAuth: true, requiredRoles: ['admin'] })
 
 interface ReportRow {
   id: string

@@ -10,40 +10,7 @@ use crate::models::auction_favorite::{AuctionFavorite, NewAuctionFavorite};
 use crate::models::auction_image::{AuctionImage, NewAuctionImage};
 use crate::models::auction_like::{AuctionLike, NewAuctionLike};
 use crate::models::auction_view::{AuctionView, NewAuctionView};
-
-/// Pagination parameters for list endpoints
-#[derive(Debug, Clone, Default)]
-pub struct PaginationParams {
-    pub page: i64,
-    pub per_page: i64,
-}
-
-impl PaginationParams {
-    pub fn new(page: i64, per_page: i64) -> Self {
-        let per_page = per_page.min(200).max(1);
-        let page = page.max(1);
-        Self { page, per_page }
-    }
-
-    pub fn offset(&self) -> i64 {
-        (self.page - 1) * self.per_page
-    }
-}
-
-/// Paginated response wrapper
-#[derive(Debug, Clone, serde::Serialize)]
-pub struct PaginatedResponse<T> {
-    pub data: Vec<T>,
-    pub pagination: PaginationInfo,
-}
-
-#[derive(Debug, Clone, serde::Serialize)]
-pub struct PaginationInfo {
-    pub page: i64,
-    pub per_page: i64,
-    pub total_count: i64,
-    pub total_pages: i64,
-}
+use crate::utils::pagination::{PaginationParams, PaginatedResponse};
 
 /// Search filters for auctions
 #[derive(Debug, Clone, Default)]

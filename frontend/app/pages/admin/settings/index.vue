@@ -319,7 +319,7 @@
 import { useAuthStore } from '~/stores/auth'
 
 definePageMeta({
-  layout: 'default',
+  layout: 'admin',
   requiresAuth: true,
   requiredRoles: ['admin'],
 })
