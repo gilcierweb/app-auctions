@@ -108,6 +108,7 @@ async fn main() -> std::io::Result<()> {
         config.clone(),
         ws_state_for_container,
     ));
+    services::auction_scheduler::spawn_auction_close_scheduler(container.clone());
 
     let cors_origins = std::env::var("FRONTEND_URL")
         .unwrap_or_else(|_| "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001".to_string());
