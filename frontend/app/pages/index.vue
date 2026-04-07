@@ -17,7 +17,7 @@
         </ul>
       </div>
       <div class="navbar-end items-center gap-2">
-        <button class="btn btn-ghost hidden sm:flex">Entrar</button>
+        <NuxtLink class="btn btn-ghost hidden sm:flex" to="auth/login">Entrar</NuxtLink>
         <div class="dropdown relative inline-flex md:hidden">
           <button id="dropdown-nav" type="button" class="dropdown-toggle btn btn-text btn-secondary btn-square" aria-haspopup="menu" aria-expanded="false" aria-label="Menu">
             <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
@@ -33,13 +33,13 @@
             </li>
           </ul>
         </div>
-        <a class="btn btn-primary max-md:btn-square" href="#">
+        <NuxtLink class="btn btn-primary max-md:btn-square" to="auth/register">
           <span class="max-md:hidden flex items-center gap-1">
             <span class="icon-[tabler--plus]"></span>
             Criar Leilão
           </span>
           <span class="icon-[tabler--plus] md:hidden"></span>
-        </a>
+        </NuxtLink>
       </div>
     </nav>
 
