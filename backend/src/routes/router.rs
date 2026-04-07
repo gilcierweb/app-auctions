@@ -71,6 +71,8 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
             .service(auctions_controller::list_categories)
             .service(auctions_controller::create_category)
             .service(auctions_controller::list_auctions)
+            .service(auctions_controller::search_auctions)
+            .service(auctions_controller::search_auctions_nearby)
             .service(auctions_controller::get_auction)
             .service(auctions_controller::create_auction)
             .service(auctions_controller::update_auction)

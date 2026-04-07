@@ -18,6 +18,7 @@ use crate::models::auction_view::NewAuctionView;
 use crate::models::order::NewOrder;
 use crate::models::order_item::NewOrderItem;
 use crate::repositories::container::AppContainer;
+use crate::repositories::auctions_repository::{AuctionSearchFilters, PaginationParams};
 
 #[derive(Debug, serde::Deserialize)]
 pub struct CreateCategoryRequest {
@@ -61,6 +62,28 @@ pub struct TrackViewRequest {
     pub session_id: Option<String>,
     pub ip_hash: Option<String>,
     pub user_agent: Option<String>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+pub struct SearchAuctionsRequest {
+    pub category_id: Option<Uuid>,
+    pub status: Option<i32>,
+    pub min_price: Option<BigDecimal>,
+    pub max_price: Option<BigDecimal>,
+    pub q: Option<String>,
+    pub sort_by: Option<String>,
+    pub sort_order: Option<String>,
+    pub page: Option<i64>,
+    pub per_page: Option<i64>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+pub struct SearchNearbyRequest {
+    pub lat: BigDecimal,
+    pub lng: BigDecimal,
+    pub radius_km: f64,
+    pub page: Option<i64>,
+    pub per_page: Option<i64>,
 }
 
 enum PlaceBidOutcome {
@@ -112,6 +135,58 @@ pub async fn create_category(
 #[get("/auctions")]
 pub async fn list_auctions(container: web::Data<AppContainer>) -> HttpResponse {
     super::generic_controller::get_all(&container.auctions).await
+}
+
+#[get("/auctions/search")]
+pub async fn search_auctions(
+    container: web::Data<AppContainer>,
+    query: web::Query<SearchAuctionsRequest>,
+) -> AppResult<HttpResponse> {
+    let filters = AuctionSearchFilters {
+        category_id: query.category_id,
+        status: query.status,
+        min_price: query.min_price.clone(),
+        max_price: query.max_price.clone(),
+        search_term: query.q.clone(),
+        sort_by: query.sort_by.clone(),
+        sort_order: query.sort_order.clone(),
+    };
+    let pagination = PaginationParams::new(
+        query.page.unwrap_or(1),
+        query.per_page.unwrap_or(20),
+    );
+
+    let result = container
+        .auctions
+        .search(filters, pagination)
+        .await
+        .map_err(AppError::Database)?;
+
+    Ok(HttpResponse::Ok().json(result))
+}
+
+#[get("/auctions/nearby")]
+pub async fn search_auctions_nearby(
+    container: web::Data<AppContainer>,
+    query: web::Query<SearchNearbyRequest>,
+) -> AppResult<HttpResponse> {
+    let pagination = PaginationParams::new(
+        query.page.unwrap_or(1),
+        query.per_page.unwrap_or(20),
+    );
+
+    let result = container
+        .auctions
+        .search_by_location(
+            query.lat.clone(),
+            query.lng.clone(),
+            query.radius_km,
+            pagination,
+        )
+        .await
+        .map_err(AppError::Database)?;
+
+    Ok(HttpResponse::Ok().json(result))
 }
 
 #[get("/auctions/{id}")]

@@ -1,3 +1,4 @@
+use bigdecimal::BigDecimal;
 use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
 use uuid::Uuid;
 
@@ -14,6 +15,7 @@ use crate::models::auction_view::{AuctionView, NewAuctionView};
 use crate::repositories::auctions_repository::{
     IAuctionBidRepository, IAuctionCategoryRepository, IAuctionFavoriteRepository,
     IAuctionImageRepository, IAuctionLikeRepository, IAuctionRepository, IAuctionViewRepository,
+    AuctionSearchFilters, PaginationParams, PaginatedResponse, PaginationInfo,
 };
 use crate::repositories::base::BaseRepo;
 
@@ -113,6 +115,158 @@ impl IAuctionRepository for BaseRepo {
                 .filter(auctions::owner_id.eq(owner_id))
                 .order(auctions::created_at.desc())
                 .load(conn)
+        })
+        .await
+    }
+
+    async fn search(
+        &self,
+        filters: AuctionSearchFilters,
+        pagination: PaginationParams,
+    ) -> diesel::QueryResult<PaginatedResponse<Auction>> {
+        self.run(move |conn| {
+            use diesel::dsl::count_star;
+
+            let mut query = auctions::table.into_boxed();
+
+            // Apply filters
+            if let Some(category_id) = filters.category_id {
+                query = query.filter(auctions::category_id.eq(category_id));
+            }
+            if let Some(status) = filters.status {
+                query = query.filter(auctions::status.eq(status));
+            }
+            if let Some(min_price) = filters.min_price {
+                query = query.filter(auctions::starting_price.ge(min_price));
+            }
+            if let Some(max_price) = filters.max_price {
+                query = query.filter(auctions::starting_price.le(max_price));
+            }
+            if let Some(term) = filters.search_term {
+                let pattern = format!("%{}%", term);
+                query = query.filter(
+                    auctions::title
+                        .ilike(pattern.clone())
+                        .or(auctions::description.ilike(pattern)),
+                );
+            }
+
+            // Get total count
+            let total_count: i64 = query.clone().select(count_star()).first(conn)?;
+
+            // Apply sorting
+            let sort_by = filters.sort_by.unwrap_or_else(|| "created_at".to_string());
+            let sort_order = filters.sort_order.unwrap_or_else(|| "desc".to_string());
+
+            query = match sort_by.as_str() {
+                "title" => match sort_order.as_str() {
+                    "asc" => query.order(auctions::title.asc()),
+                    _ => query.order(auctions::title.desc()),
+                },
+                "price" => match sort_order.as_str() {
+                    "asc" => query.order(auctions::starting_price.asc()),
+                    _ => query.order(auctions::starting_price.desc()),
+                },
+                "end_at" => match sort_order.as_str() {
+                    "asc" => query.order(auctions::end_at.asc()),
+                    _ => query.order(auctions::end_at.desc()),
+                },
+                _ => match sort_order.as_str() {
+                    "asc" => query.order(auctions::created_at.asc()),
+                    _ => query.order(auctions::created_at.desc()),
+                },
+            };
+
+            // Apply pagination
+            let data = query
+                .offset(pagination.offset())
+                .limit(pagination.per_page)
+                .load::<Auction>(conn)?;
+
+            let total_pages = (total_count + pagination.per_page - 1) / pagination.per_page;
+
+            Ok(PaginatedResponse {
+                data,
+                pagination: PaginationInfo {
+                    page: pagination.page,
+                    per_page: pagination.per_page,
+                    total_count,
+                    total_pages,
+                },
+            })
+        })
+        .await
+    }
+
+    async fn search_by_location(
+        &self,
+        lat: BigDecimal,
+        lng: BigDecimal,
+        radius_km: f64,
+        pagination: PaginationParams,
+    ) -> diesel::QueryResult<PaginatedResponse<Auction>> {
+        self.run(move |conn| {
+            use diesel::dsl::count_star;
+            use diesel::sql_types::{Numeric, Double, BigInt};
+
+            // Haversine formula for distance calculation
+            let query = diesel::sql_query(format!(
+                "SELECT 
+                    a.*,
+                    (6371 * acos(
+                        cos(radians($1)) * cos(radians(lat)) * 
+                        cos(radians(lng) - radians($2)) + 
+                        sin(radians($1)) * sin(radians(lat))
+                    )) AS distance
+                FROM auctions a
+                WHERE lat IS NOT NULL 
+                    AND lng IS NOT NULL
+                    AND status = 1
+                    AND (6371 * acos(
+                        cos(radians($1)) * cos(radians(lat)) * 
+                        cos(radians(lng) - radians($2)) + 
+                        sin(radians($1)) * sin(radians(lat))
+                    )) <= $3
+                ORDER BY distance
+                LIMIT $4 OFFSET $5",
+            ))
+            .bind::<Numeric, _>(lat)
+            .bind::<Numeric, _>(lng)
+            .bind::<Double, _>(radius_km)
+            .bind::<BigInt, _>(pagination.per_page)
+            .bind::<BigInt, _>(pagination.offset());
+
+            let data: Vec<Auction> = query.load(conn)?;
+
+            // Get total count
+            let count_query = diesel::sql_query(format!(
+                "SELECT COUNT(*) as count
+                FROM auctions
+                WHERE lat IS NOT NULL 
+                    AND lng IS NOT NULL
+                    AND status = 1
+                    AND (6371 * acos(
+                        cos(radians($1)) * cos(radians(lat)) * 
+                        cos(radians(lng) - radians($2)) + 
+                        sin(radians($1)) * sin(radians(lat))
+                    )) <= $3",
+            ))
+            .bind::<Numeric, _>(lat)
+            .bind::<Numeric, _>(lng)
+            .bind::<Double, _>(radius_km);
+
+            let total_count: i64 = count_query.load(conn)?;
+            let total_pages = (total_count + pagination.per_page - 1) / pagination.per_page;
+
+            Ok(PaginatedResponse {
+                data,
+                pagination: PaginationInfo {
+                    page: pagination.page,
+                    per_page: pagination.per_page,
+                    total_count,
+                    total_pages,
+                },
+            })
         })
         .await
     }

@@ -21,6 +21,7 @@ pub mod user_keys_repository;
 pub use auctions_repository::{
     IAuctionBidRepository, IAuctionCategoryRepository, IAuctionFavoriteRepository,
     IAuctionImageRepository, IAuctionLikeRepository, IAuctionRepository, IAuctionViewRepository,
+    AuctionSearchFilters, PaginationParams, PaginatedResponse, PaginationInfo,
 };
 pub use audit_logs_repository::IAuditLogRepository;
 pub use container::AppContainer;

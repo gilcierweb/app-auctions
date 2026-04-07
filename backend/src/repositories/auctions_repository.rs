@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use diesel::QueryResult;
 use uuid::Uuid;
+use bigdecimal::BigDecimal;
 
 use crate::models::auction::{Auction, NewAuction};
 use crate::models::auction_bid::{AuctionBid, NewAuctionBid};
@@ -9,6 +10,52 @@ use crate::models::auction_favorite::{AuctionFavorite, NewAuctionFavorite};
 use crate::models::auction_image::{AuctionImage, NewAuctionImage};
 use crate::models::auction_like::{AuctionLike, NewAuctionLike};
 use crate::models::auction_view::{AuctionView, NewAuctionView};
+
+/// Pagination parameters for list endpoints
+#[derive(Debug, Clone, Default)]
+pub struct PaginationParams {
+    pub page: i64,
+    pub per_page: i64,
+}
+
+impl PaginationParams {
+    pub fn new(page: i64, per_page: i64) -> Self {
+        let per_page = per_page.min(200).max(1);
+        let page = page.max(1);
+        Self { page, per_page }
+    }
+
+    pub fn offset(&self) -> i64 {
+        (self.page - 1) * self.per_page
+    }
+}
+
+/// Paginated response wrapper
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PaginatedResponse<T> {
+    pub data: Vec<T>,
+    pub pagination: PaginationInfo,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PaginationInfo {
+    pub page: i64,
+    pub per_page: i64,
+    pub total_count: i64,
+    pub total_pages: i64,
+}
+
+/// Search filters for auctions
+#[derive(Debug, Clone, Default)]
+pub struct AuctionSearchFilters {
+    pub category_id: Option<Uuid>,
+    pub status: Option<i32>,
+    pub min_price: Option<BigDecimal>,
+    pub max_price: Option<BigDecimal>,
+    pub search_term: Option<String>,
+    pub sort_by: Option<String>,
+    pub sort_order: Option<String>,
+}
 
 #[cfg_attr(test, mockall::automock)]
 #[async_trait]
@@ -30,6 +77,18 @@ pub trait IAuctionRepository: Send + Sync {
     async fn update(&self, id: &Uuid, item: &NewAuction) -> QueryResult<Auction>;
     async fn destroy(&self, id: &Uuid) -> QueryResult<usize>;
     async fn find_by_owner(&self, owner_id: Uuid) -> QueryResult<Vec<Auction>>;
+    async fn search(
+        &self,
+        filters: AuctionSearchFilters,
+        pagination: PaginationParams,
+    ) -> QueryResult<PaginatedResponse<Auction>>;
+    async fn search_by_location(
+        &self,
+        lat: BigDecimal,
+        lng: BigDecimal,
+        radius_km: f64,
+        pagination: PaginationParams,
+    ) -> QueryResult<PaginatedResponse<Auction>>;
 }
 
 #[cfg_attr(test, mockall::automock)]
