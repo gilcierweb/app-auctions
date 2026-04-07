@@ -78,6 +78,7 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
             .service(auctions_controller::add_auction_image)
             .service(auctions_controller::list_bids)
             .service(auctions_controller::place_bid)
+            .service(auctions_controller::buy_now)
             .service(auctions_controller::add_favorite)
             .service(auctions_controller::remove_favorite)
             .service(auctions_controller::add_like)

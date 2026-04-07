@@ -279,8 +279,8 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Auction Card 1 -->
-          <div class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200">
+          <!-- Auction Card 1 - With Buy Now -->
+          <NuxtLink to="/auctions/bmw-x5-2023" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&h=400&fit=crop" alt="BMW X5" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
@@ -290,7 +290,7 @@
                 </span>
               </div>
               <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm">
+                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
                   <span class="icon-[tabler--heart] size-4 text-error"></span>
                 </button>
               </div>
@@ -331,15 +331,21 @@
                   </p>
                 </div>
               </div>
-              <button class="btn btn-primary w-full mt-4 gap-2">
-                <span class="icon-[tabler--gavel] size-4"></span>
-                Dar Lance
-              </button>
+              <div class="mt-4 space-y-2">
+                <button class="btn btn-primary w-full gap-2" @click.prevent>
+                  <span class="icon-[tabler--gavel] size-4"></span>
+                  Dar Lance
+                </button>
+                <button class="btn btn-success btn-soft w-full gap-2" @click.prevent>
+                  <span class="icon-[tabler--shopping-cart] size-4"></span>
+                  Comprar Agora R$ 320.000
+                </button>
+              </div>
             </div>
-          </div>
+          </NuxtLink>
 
-          <!-- Auction Card 2 -->
-          <div class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200">
+          <!-- Auction Card 2 - With Buy Now -->
+          <NuxtLink to="/auctions/harley-fatboy-2022" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&h=400&fit=crop" alt="Harley Davidson" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
@@ -349,7 +355,7 @@
                 </span>
               </div>
               <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm">
+                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
                   <span class="icon-[tabler--heart-filled] size-4 text-error"></span>
                 </button>
               </div>
@@ -386,15 +392,21 @@
                   </p>
                 </div>
               </div>
-              <button class="btn btn-primary w-full mt-4 gap-2">
-                <span class="icon-[tabler--gavel] size-4"></span>
-                Dar Lance
-              </button>
+              <div class="mt-4 space-y-2">
+                <button class="btn btn-primary w-full gap-2" @click.prevent>
+                  <span class="icon-[tabler--gavel] size-4"></span>
+                  Dar Lance
+                </button>
+                <button class="btn btn-success btn-soft w-full gap-2" @click.prevent>
+                  <span class="icon-[tabler--shopping-cart] size-4"></span>
+                  Comprar Agora R$ 75.000
+                </button>
+              </div>
             </div>
-          </div>
+          </NuxtLink>
 
-          <!-- Auction Card 3 -->
-          <div class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200">
+          <!-- Auction Card 3 - Coming Soon -->
+          <NuxtLink to="/auctions/porsche-911-2024" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop" alt="Porsche 911" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
@@ -404,7 +416,7 @@
                 </span>
               </div>
               <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm">
+                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
                   <span class="icon-[tabler--heart] size-4 text-error"></span>
                 </button>
               </div>
@@ -450,7 +462,7 @@
                 Ver Detalhes
               </button>
             </div>
-          </div>
+          </NuxtLink>
         </div>
         <div class="text-center mt-10">
           <button class="btn btn-outline btn-lg gap-2">

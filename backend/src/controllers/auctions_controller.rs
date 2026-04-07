@@ -15,6 +15,8 @@ use crate::models::auction_favorite::NewAuctionFavorite;
 use crate::models::auction_image::NewAuctionImage;
 use crate::models::auction_like::NewAuctionLike;
 use crate::models::auction_view::NewAuctionView;
+use crate::models::order::NewOrder;
+use crate::models::order_item::NewOrderItem;
 use crate::repositories::container::AppContainer;
 
 #[derive(Debug, serde::Deserialize)]
@@ -400,4 +402,96 @@ pub async fn track_view(
         .await
         .map_err(AppError::Database)?;
     Ok(HttpResponse::Created().json(created))
+}
+
+#[post("/auctions/{id}/buy-now")]
+pub async fn buy_now(
+    user: AuthUser,
+    container: web::Data<AppContainer>,
+    path: web::Path<Uuid>,
+) -> AppResult<HttpResponse> {
+    let auction_id = path.into_inner();
+    let buyer_id = user.claims().sub;
+
+    let result = container
+        .run(move |conn| {
+            use crate::db::schema::{auctions, auction_bids};
+
+            conn.transaction(|conn| {
+                let auction = auctions::table
+                    .find(auction_id)
+                    .for_update()
+                    .first::<crate::models::auction::Auction>(conn)?;
+
+                let now = Utc::now();
+                let is_open = auction.status == 1 && now >= auction.start_at && now <= auction.end_at;
+                if !is_open {
+                    return Err(diesel::result::Error::NotFound);
+                }
+
+                let buy_now_price = auction.buy_now_price.clone()
+                    .ok_or_else(|| diesel::result::Error::NotFound)?;
+
+                diesel::update(auctions::table.find(auction_id))
+                    .set((
+                        auctions::status.eq(2),
+                        auctions::end_at.eq(now),
+                    ))
+                    .execute(conn)?;
+
+                let order = diesel::insert_into(crate::db::schema::orders::table)
+                    .values(&NewOrder {
+                        buyer_id,
+                        seller_id: auction.owner_id,
+                        subtotal_amount: buy_now_price.clone(),
+                        discount_amount: BigDecimal::from(0),
+                        fee_amount: BigDecimal::from(0),
+                        total_amount: buy_now_price.clone(),
+                        currency: auction.currency.clone(),
+                        status: 1,
+                    })
+                    .get_result::<crate::models::order::Order>(conn)?;
+
+                let order_item = diesel::insert_into(crate::db::schema::order_items::table)
+                    .values(&NewOrderItem {
+                        order_id: order.id,
+                        auction_id: auction.id,
+                        seller_id: auction.owner_id,
+                        title_snapshot: auction.title.clone(),
+                        unit_amount: buy_now_price.clone(),
+                        quantity: 1,
+                        line_total: buy_now_price.clone(),
+                        metadata: serde_json::json!({
+                            "auction_id": auction.id,
+                            "buy_now": true,
+                            "closed_at": now.to_rfc3339(),
+                        }),
+                    })
+                    .get_result::<crate::models::order_item::OrderItem>(conn)?;
+
+                diesel::insert_into(auction_bids::table)
+                    .values(&NewAuctionBid {
+                        auction_id,
+                        bidder_id: buyer_id,
+                        amount: buy_now_price.clone(),
+                        is_winning: true,
+                    })
+                    .execute(conn)?;
+
+                Ok((order, order_item))
+            })
+        })
+        .await
+        .map_err(|e| match e {
+            diesel::result::Error::NotFound => AppError::BadRequest(
+                t!("auctions.buy_now_not_available").into_owned()
+            ),
+            _ => AppError::Database(e),
+        })?;
+
+    Ok(HttpResponse::Created().json(serde_json::json!({
+        "order": result.0,
+        "order_item": result.1,
+        "message": t!("auctions.buy_now_success").into_owned(),
+    })))
 }

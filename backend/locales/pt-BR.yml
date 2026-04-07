@@ -99,3 +99,5 @@ ws:
 auctions:
   bid_too_low: "Lance abaixo do mínimo exigido"
   not_open: "Leilão não está aberto para lances"
+  buy_now_not_available: "Comprar agora não está disponível para este leilão"
+  buy_now_success: "Compra realizada com sucesso! Redirecionando para pagamento..."
