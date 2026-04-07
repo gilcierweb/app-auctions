@@ -6,8 +6,9 @@ use utoipa_swagger_ui::SwaggerUi;
 pub struct WsState;
 
 pub use crate::controllers::{
-    auth_controller, conversations_controller, health_controller, keys_controller,
-    messages_controller, profiles_controller, users_controller, ws_controller,
+    auctions_controller, auth_controller, conversations_controller, finance_controller,
+    health_controller, keys_controller, messages_controller, notifications_controller,
+    profiles_controller, reports_controller, social_controller, users_controller, ws_controller,
 };
 
 use actix_web::web;
@@ -65,6 +66,50 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
             .service(conversations_controller::lookup_user_by_email)
             // Messages routes
             .service(messages_controller::update_receipt)
+            // Auctions and categories
+            .service(auctions_controller::list_categories)
+            .service(auctions_controller::create_category)
+            .service(auctions_controller::list_auctions)
+            .service(auctions_controller::get_auction)
+            .service(auctions_controller::create_auction)
+            .service(auctions_controller::update_auction)
+            .service(auctions_controller::delete_auction)
+            .service(auctions_controller::add_auction_image)
+            .service(auctions_controller::list_bids)
+            .service(auctions_controller::place_bid)
+            .service(auctions_controller::add_favorite)
+            .service(auctions_controller::remove_favorite)
+            .service(auctions_controller::add_like)
+            .service(auctions_controller::remove_like)
+            .service(auctions_controller::track_view)
+            // Social routes
+            .service(social_controller::follow_user)
+            .service(social_controller::unfollow_user)
+            .service(social_controller::list_followers)
+            .service(social_controller::list_following)
+            .service(social_controller::block_user)
+            .service(social_controller::unblock_user)
+            // Reports / moderation
+            .service(reports_controller::create_report)
+            .service(reports_controller::list_reports)
+            .service(reports_controller::update_report_status)
+            // Notifications
+            .service(notifications_controller::list_notifications)
+            .service(notifications_controller::mark_notification_as_read)
+            .service(notifications_controller::list_notification_preferences)
+            .service(notifications_controller::upsert_notification_preference)
+            // Finance routes
+            .service(finance_controller::create_order)
+            .service(finance_controller::list_my_orders)
+            .service(finance_controller::add_order_item)
+            .service(finance_controller::create_payment)
+            .service(finance_controller::update_payment_status)
+            .service(finance_controller::create_invoice)
+            .service(finance_controller::get_wallet)
+            .service(finance_controller::list_wallet_transactions)
+            .service(finance_controller::create_wallet_transaction)
+            .service(finance_controller::create_withdrawal)
+            .service(finance_controller::list_my_withdrawals)
             // Keys routes
             .service(keys_controller::upload_keys)
             .service(keys_controller::get_prekey_bundle)
