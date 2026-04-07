@@ -29,7 +29,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   const requiresAuth = meta.requiresAuth ?? false
   const guestOnly = meta.guestOnly ?? path.startsWith('/auth/')
   const loginRedirect = meta.loginRedirect || '/auth/login'
-  const homeRedirect = meta.homeRedirect || '/chat'
+  const homeRedirect = meta.homeRedirect || '/'
   const requiredRoles = meta.requiredRoles || []
   
   // Read auth directly from the Pinia store.

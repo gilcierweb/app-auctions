@@ -26,6 +26,16 @@
         
         <slot />
       </div>
+
+      <!-- Global Alert Container for Auth Pages -->
+      <AlertContainer />
+
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import AlertContainer from '~/components/ui/AlertContainer.vue'
+
+const { t } = useI18n()
+</script>

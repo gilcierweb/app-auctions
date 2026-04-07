@@ -891,7 +891,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+definePageMeta({layout: 'landing'})
 export default {
   name: 'LandingPage',
   head: {
