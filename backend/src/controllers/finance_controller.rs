@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
+use crate::middleware::rbac;
 use crate::models::invoice::NewInvoice;
 use crate::models::order::NewOrder;
 use crate::models::order_item::NewOrderItem;
@@ -158,9 +159,7 @@ pub async fn update_payment_status(
     path: web::Path<Uuid>,
     body: web::Json<UpdatePaymentStatusRequest>,
 ) -> AppResult<HttpResponse> {
-    if !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    rbac::require_admin(user.claims())?;
 
     container
         .payments

@@ -27,6 +27,10 @@ impl Claims {
     pub fn is_admin(&self) -> bool {
         self.has_role("admin")
     }
+
+    pub fn profile_id(&self) -> Option<uuid::Uuid> {
+        Some(self.profile_id)
+    }
 }
 
 /// Extractor for authenticated user claims

@@ -5,7 +5,8 @@ use uuid::Uuid;
 
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
-use crate::models::auction::{NewAuction};
+use crate::middleware::rbac;
+use crate::models::auction::{Auction, NewAuction};
 use crate::models::auction_bid::NewAuctionBid;
 use crate::models::auction_category::NewAuctionCategory;
 use crate::models::auction_favorite::NewAuctionFavorite;
@@ -58,6 +59,20 @@ pub struct TrackViewRequest {
     pub user_agent: Option<String>,
 }
 
+async fn load_auction_authorized(
+    user: &AuthUser,
+    container: &web::Data<AppContainer>,
+    auction_id: Uuid,
+) -> AppResult<Auction> {
+    let auction = container
+        .auctions
+        .find(&auction_id)
+        .await
+        .map_err(AppError::Database)?;
+    rbac::require_owner_or_admin(user.claims(), auction.owner_id)?;
+    Ok(auction)
+}
+
 #[get("/auction-categories")]
 pub async fn list_categories(container: web::Data<AppContainer>) -> HttpResponse {
     super::generic_controller::get_all(&container.auction_categories).await
@@ -69,9 +84,7 @@ pub async fn create_category(
     container: web::Data<AppContainer>,
     body: web::Json<CreateCategoryRequest>,
 ) -> AppResult<HttpResponse> {
-    if !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    rbac::require_admin(user.claims())?;
 
     let created = container
         .auction_categories
@@ -139,10 +152,7 @@ pub async fn update_auction(
     body: web::Json<CreateAuctionRequest>,
 ) -> AppResult<HttpResponse> {
     let id = path.into_inner();
-    let current = container.auctions.find(&id).await.map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    let current = load_auction_authorized(&user, &container, id).await?;
 
     let updated = container
         .auctions
@@ -180,10 +190,7 @@ pub async fn delete_auction(
     path: web::Path<Uuid>,
 ) -> AppResult<HttpResponse> {
     let id = path.into_inner();
-    let current = container.auctions.find(&id).await.map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    let _current = load_auction_authorized(&user, &container, id).await?;
 
     container
         .auctions
@@ -201,14 +208,7 @@ pub async fn add_auction_image(
     body: web::Json<CreateAuctionImageRequest>,
 ) -> AppResult<HttpResponse> {
     let auction_id = path.into_inner();
-    let current = container
-        .auctions
-        .find(&auction_id)
-        .await
-        .map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    let _current = load_auction_authorized(&user, &container, auction_id).await?;
 
     let created = container
         .auction_images

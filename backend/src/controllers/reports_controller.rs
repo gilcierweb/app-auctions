@@ -4,6 +4,7 @@ use uuid::Uuid;
 
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
+use crate::middleware::rbac;
 use crate::models::report::NewReport;
 use crate::repositories::container::AppContainer;
 
@@ -55,9 +56,7 @@ pub async fn list_reports(
     container: web::Data<AppContainer>,
     query: web::Query<ListReportsQuery>,
 ) -> AppResult<HttpResponse> {
-    if !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    rbac::require_admin(user.claims())?;
 
     let items = if let Some(status) = query.status {
         container
@@ -79,9 +78,7 @@ pub async fn update_report_status(
     path: web::Path<Uuid>,
     body: web::Json<UpdateReportRequest>,
 ) -> AppResult<HttpResponse> {
-    if !user.claims().is_admin() {
-        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
-    }
+    rbac::require_admin(user.claims())?;
 
     let id = path.into_inner();
     let current = container.reports.find(&id).await.map_err(AppError::Database)?;
