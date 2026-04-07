@@ -1,5 +1,5 @@
 use bigdecimal::BigDecimal;
-use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
+use diesel::{BoolExpressionMethods, ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl, TextExpressionMethods};
 use uuid::Uuid;
 
 use crate::db::schema::{
@@ -19,6 +19,13 @@ use crate::repositories::auctions_repository::{
 };
 use crate::repositories::base::BaseRepo;
 use crate::utils::pagination::{PaginationParams, PaginatedResponse};
+
+// Helper struct for SQL count queries
+#[derive(diesel::QueryableByName)]
+struct CountResult {
+    #[diesel(sql_type = diesel::sql_types::BigInt)]
+    count: i64,
+}
 
 #[async_trait::async_trait]
 impl IAuctionCategoryRepository for BaseRepo {
@@ -143,17 +150,26 @@ impl IAuctionRepository for BaseRepo {
             if let Some(max_price) = filters.max_price {
                 query = query.filter(auctions::starting_price.le(max_price));
             }
-            if let Some(term) = filters.search_term {
-                let pattern = format!("%{}%", term);
+            if let Some(ref term) = filters.search_term {
+                let pattern = format!("%{}%", term.to_lowercase());
                 query = query.filter(
-                    auctions::title
-                        .ilike(pattern.clone())
-                        .or(auctions::description.ilike(pattern)),
+                    auctions::title.like(pattern.clone())
+                        .or(auctions::description.like(pattern)),
                 );
             }
 
-            // Get total count
-            let total_count: i64 = query.clone().select(count_star()).first(conn)?;
+            // Get total count - extract search_term before using in filter
+            let search_pattern = filters.search_term.as_ref()
+                .map(|t| format!("%{}%", t.to_lowercase()))
+                .unwrap_or_default();
+            
+            let total_count: i64 = auctions::table
+                .select(diesel::dsl::count_star())
+                .filter(
+                    auctions::title.like(search_pattern.clone())
+                        .or(auctions::description.like(search_pattern)),
+                )
+                .first(conn)?;
 
             // Apply sorting
             let sort_by = filters.sort_by.unwrap_or_else(|| "created_at".to_string());
@@ -203,8 +219,11 @@ impl IAuctionRepository for BaseRepo {
         radius_km: f64,
         pagination: PaginationParams,
     ) -> diesel::QueryResult<PaginatedResponse<Auction>> {
+        let lat_for_count = lat.clone();
+        let lng_for_count = lng.clone();
+        let radius = radius_km;
+        
         self.run(move |conn| {
-            use diesel::dsl::count_star;
             use diesel::sql_types::{Numeric, Double, BigInt};
 
             // Haversine formula for distance calculation
@@ -230,13 +249,13 @@ impl IAuctionRepository for BaseRepo {
             ))
             .bind::<Numeric, _>(lat)
             .bind::<Numeric, _>(lng)
-            .bind::<Double, _>(radius_km)
+            .bind::<Double, _>(radius)
             .bind::<BigInt, _>(pagination.per_page)
             .bind::<BigInt, _>(pagination.offset());
 
             let data: Vec<Auction> = query.load(conn)?;
 
-            // Get total count
+            // Get total count using CountResult
             let count_query = diesel::sql_query(format!(
                 "SELECT COUNT(*) as count
                 FROM auctions
@@ -249,11 +268,12 @@ impl IAuctionRepository for BaseRepo {
                         sin(radians($1)) * sin(radians(lat))
                     )) <= $3",
             ))
-            .bind::<Numeric, _>(lat)
-            .bind::<Numeric, _>(lng)
-            .bind::<Double, _>(radius_km);
+            .bind::<Numeric, _>(lat_for_count)
+            .bind::<Numeric, _>(lng_for_count)
+            .bind::<Double, _>(radius);
 
-            let total_count: i64 = count_query.load(conn)?;
+            let count_result: CountResult = count_query.get_result(conn)?;
+            let total_count = count_result.count;
 
             Ok(PaginatedResponse::new(
                 data,

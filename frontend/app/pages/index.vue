@@ -280,7 +280,7 @@
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- Auction Card 1 - With Buy Now -->
-          <NuxtLink to="/auctions/bmw-x5-2023" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
+          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&h=400&fit=crop" alt="BMW X5" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
@@ -345,7 +345,7 @@
           </NuxtLink>
 
           <!-- Auction Card 2 - With Buy Now -->
-          <NuxtLink to="/auctions/harley-fatboy-2022" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
+          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&h=400&fit=crop" alt="Harley Davidson" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
@@ -406,7 +406,7 @@
           </NuxtLink>
 
           <!-- Auction Card 3 - Coming Soon -->
-          <NuxtLink to="/auctions/porsche-911-2024" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
+          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
             <figure class="relative">
               <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop" alt="Porsche 911" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">

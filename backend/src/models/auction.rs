@@ -1,12 +1,12 @@
 use bigdecimal::BigDecimal;
 use chrono::{DateTime, Utc};
-use diesel::{AsChangeset, Insertable, Queryable, Selectable};
+use diesel::{AsChangeset, Insertable, Queryable, QueryableByName, Selectable};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::db::schema::auctions;
 
-#[derive(Serialize, Deserialize, Debug, Clone, Queryable, Selectable)]
+#[derive(Serialize, Deserialize, Debug, Clone, Queryable, QueryableByName, Selectable)]
 #[diesel(table_name = auctions)]
 #[diesel(check_for_backend(diesel::pg::Pg))]
 pub struct Auction {
