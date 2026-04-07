@@ -5,21 +5,38 @@ pub mod impls;
 pub mod macros;
 pub mod traits;
 
+pub mod auctions_repository;
 pub mod audit_logs_repository;
+pub mod finance_repository;
+pub mod notifications_repository;
 pub mod conversations_repository;
 pub mod profiles_repository;
 pub mod refresh_tokens_repository;
+pub mod reports_repository;
+pub mod social_repository;
 pub mod users_repository;
 pub mod user_keys_repository;
 
 // Re-export key types for convenient access
+pub use auctions_repository::{
+    IAuctionBidRepository, IAuctionCategoryRepository, IAuctionFavoriteRepository,
+    IAuctionImageRepository, IAuctionLikeRepository, IAuctionRepository, IAuctionViewRepository,
+};
 pub use audit_logs_repository::IAuditLogRepository;
 pub use container::AppContainer;
 pub use conversations_repository::{
     IConversationMemberRepository, IConversationRepository, IMessageRepository,
 };
+pub use finance_repository::{
+    ICommissionRepository, IInvoiceRepository, IOrderItemRepository, IOrderRepository,
+    IPaymentRepository, IPaymentWebhookEventRepository, IWalletRepository,
+    IWalletTransactionRepository, IWithdrawalRepository,
+};
+pub use notifications_repository::{INotificationPreferenceRepository, INotificationRepository};
 pub use profiles_repository::IProfileRepository;
 pub use refresh_tokens_repository::IRefreshTokenRepository;
+pub use reports_repository::IReportRepository;
+pub use social_repository::{IUserBlockRepository, IUserFollowRepository};
 pub use users_repository::IUserRepository;
 pub use user_keys_repository::IUserKeyRepository;
 

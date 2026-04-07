@@ -401,6 +401,7 @@ dependencies = [
  "argon2",
  "async-trait",
  "base64",
+ "bigdecimal",
  "chrono",
  "claims",
  "deadpool-redis",
@@ -476,6 +477,7 @@ dependencies = [
  "num-bigint",
  "num-integer",
  "num-traits",
+ "serde",
 ]
 
 [[package]]
