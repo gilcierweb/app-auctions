@@ -1,8 +1,10 @@
 use actix_web::{HttpResponse, delete, get, patch, post, web};
 use bigdecimal::BigDecimal;
 use chrono::{DateTime, Utc};
+use diesel::{Connection, ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
 use uuid::Uuid;
 
+use crate::db::schema::{auction_bids, auctions};
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
 use crate::middleware::rbac;
@@ -57,6 +59,12 @@ pub struct TrackViewRequest {
     pub session_id: Option<String>,
     pub ip_hash: Option<String>,
     pub user_agent: Option<String>,
+}
+
+enum PlaceBidOutcome {
+    Created(crate::models::auction_bid::AuctionBid),
+    TooLow,
+    NotOpen,
 }
 
 async fn load_auction_authorized(
@@ -246,38 +254,67 @@ pub async fn place_bid(
     body: web::Json<PlaceBidRequest>,
 ) -> AppResult<HttpResponse> {
     let auction_id = path.into_inner();
-    let highest = container
-        .auction_bids
-        .highest_bid(auction_id)
-        .await
-        .map_err(AppError::Database)?;
-    let auction = container
-        .auctions
-        .find(&auction_id)
-        .await
-        .map_err(AppError::Database)?;
+    let bidder_id = user.claims().sub;
+    let amount = body.amount.clone();
 
-    let min_required = if let Some(h) = highest {
-        h.amount + auction.min_increment
-    } else {
-        auction.starting_price
-    };
+    let outcome = container
+        .run(move |conn| {
+            conn.transaction(|conn| {
+                let auction = auctions::table
+                    .find(auction_id)
+                    .for_update()
+                    .first::<crate::models::auction::Auction>(conn)?;
 
-    if body.amount < min_required {
-        return Err(AppError::Validation(t!("auctions.bid_too_low").into_owned()));
-    }
+                let now = Utc::now();
+                let is_open = auction.status == 1 && now >= auction.start_at && now <= auction.end_at;
+                if !is_open {
+                    return Ok(PlaceBidOutcome::NotOpen);
+                }
 
-    let bid = container
-        .auction_bids
-        .create(&NewAuctionBid {
-            auction_id,
-            bidder_id: user.claims().sub,
-            amount: body.amount.clone(),
-            is_winning: false,
+                let highest = auction_bids::table
+                    .filter(auction_bids::auction_id.eq(auction_id))
+                    .order((auction_bids::amount.desc(), auction_bids::created_at.desc()))
+                    .first::<crate::models::auction_bid::AuctionBid>(conn)
+                    .optional()?;
+
+                let min_required = if let Some(ref h) = highest {
+                    h.amount.clone() + auction.min_increment.clone()
+                } else {
+                    auction.starting_price.clone()
+                };
+
+                if amount < min_required {
+                    return Ok(PlaceBidOutcome::TooLow);
+                }
+
+                diesel::update(
+                    auction_bids::table
+                        .filter(auction_bids::auction_id.eq(auction_id))
+                        .filter(auction_bids::is_winning.eq(true)),
+                )
+                .set(auction_bids::is_winning.eq(false))
+                .execute(conn)?;
+
+                let bid = diesel::insert_into(auction_bids::table)
+                    .values(&NewAuctionBid {
+                        auction_id,
+                        bidder_id,
+                        amount,
+                        is_winning: true,
+                    })
+                    .get_result::<crate::models::auction_bid::AuctionBid>(conn)?;
+
+                Ok(PlaceBidOutcome::Created(bid))
+            })
         })
         .await
         .map_err(AppError::Database)?;
-    Ok(HttpResponse::Created().json(bid))
+
+    match outcome {
+        PlaceBidOutcome::Created(bid) => Ok(HttpResponse::Created().json(bid)),
+        PlaceBidOutcome::TooLow => Err(AppError::Validation(t!("auctions.bid_too_low").into_owned())),
+        PlaceBidOutcome::NotOpen => Err(AppError::BadRequest(t!("auctions.not_open").into_owned())),
+    }
 }
 
 #[post("/auctions/{id}/favorite")]

@@ -95,3 +95,7 @@ ws:
   missing_token: "Token ausente"
   token_creation_failed: "Falha ao criar token: {error}"
   error: "Erro WebSocket: {error}"
+
+auctions:
+  bid_too_low: "Lance abaixo do mínimo exigido"
+  not_open: "Leilão não está aberto para lances"

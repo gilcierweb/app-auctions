@@ -95,3 +95,7 @@ ws:
   missing_token: "Token ausente"
   token_creation_failed: "Error al crear token: {error}"
   error: "Error WebSocket: {error}"
+
+auctions:
+  bid_too_low: "La oferta está por debajo del incremento mínimo requerido"
+  not_open: "La subasta no está abierta para ofertas"

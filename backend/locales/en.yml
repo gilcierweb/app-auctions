@@ -95,3 +95,7 @@ ws:
   missing_token: "Missing token"
   token_creation_failed: "Token creation failed: {error}"
   error: "WebSocket error: {error}"
+
+auctions:
+  bid_too_low: "Bid is below the minimum required increment"
+  not_open: "Auction is not open for bidding"
