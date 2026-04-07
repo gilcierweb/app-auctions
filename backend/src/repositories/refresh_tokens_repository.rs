@@ -25,3 +25,5 @@ pub trait IRefreshTokenRepository: Send + Sync {
     /// Revoke all tokens for a user
     async fn revoke_all_for_user(&self, user_id: &Uuid) -> QueryResult<usize>;
 }
+
+crate::impl_repository_for_trait!(IRefreshTokenRepository, RefreshToken, NewRefreshToken);

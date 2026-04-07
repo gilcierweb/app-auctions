@@ -59,13 +59,8 @@ pub struct TrackViewRequest {
 }
 
 #[get("/auction-categories")]
-pub async fn list_categories(container: web::Data<AppContainer>) -> AppResult<HttpResponse> {
-    let categories = container
-        .auction_categories
-        .all()
-        .await
-        .map_err(AppError::Database)?;
-    Ok(HttpResponse::Ok().json(categories))
+pub async fn list_categories(container: web::Data<AppContainer>) -> HttpResponse {
+    super::generic_controller::get_all(&container.auction_categories).await
 }
 
 #[post("/auction-categories")]
@@ -88,19 +83,16 @@ pub async fn create_category(
 }
 
 #[get("/auctions")]
-pub async fn list_auctions(container: web::Data<AppContainer>) -> AppResult<HttpResponse> {
-    let data = container.auctions.all().await.map_err(AppError::Database)?;
-    Ok(HttpResponse::Ok().json(data))
+pub async fn list_auctions(container: web::Data<AppContainer>) -> HttpResponse {
+    super::generic_controller::get_all(&container.auctions).await
 }
 
 #[get("/auctions/{id}")]
 pub async fn get_auction(
     container: web::Data<AppContainer>,
     path: web::Path<Uuid>,
-) -> AppResult<HttpResponse> {
-    let id = path.into_inner();
-    let data = container.auctions.find(&id).await.map_err(AppError::Database)?;
-    Ok(HttpResponse::Ok().json(data))
+) -> HttpResponse {
+    super::generic_controller::get_by_id(&container.auctions, path).await
 }
 
 #[post("/auctions")]

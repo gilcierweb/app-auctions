@@ -56,3 +56,5 @@ pub trait IUserRepository: Send + Sync {
     async fn enable_2fa(&self, user_id: &Uuid, backup_codes: &[String]) -> QueryResult<usize>;
     async fn disable_2fa(&self, user_id: &Uuid) -> QueryResult<usize>;
 }
+
+crate::impl_repository_for_trait!(IUserRepository, User, NewUser);

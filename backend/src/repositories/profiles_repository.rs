@@ -19,3 +19,5 @@ pub trait IProfileRepository: Send + Sync {
     /// Find profile by user ID
     async fn find_by_user_id(&self, user_id: &Uuid) -> QueryResult<Option<Profile>>;
 }
+
+crate::impl_repository_for_trait!(IProfileRepository, Profile, NewProfile);

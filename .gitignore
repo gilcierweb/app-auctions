@@ -14,3 +14,5 @@ nbproject/*
 /nbproject/private/coverage
 
 .codex
+.windsurf/
+frontend/.windsurf/

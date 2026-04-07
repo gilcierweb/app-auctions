@@ -90,3 +90,5 @@ pub trait IPaymentWebhookEventRepository: Send + Sync {
         event_id: &str,
     ) -> QueryResult<Option<PaymentWebhookEvent>>;
 }
+
+crate::impl_repository_for_trait!(IOrderRepository, Order, NewOrder);

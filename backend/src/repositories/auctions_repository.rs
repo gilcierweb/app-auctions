@@ -70,3 +70,6 @@ pub trait IAuctionLikeRepository: Send + Sync {
     async fn remove(&self, user_id: Uuid, auction_id: Uuid) -> QueryResult<usize>;
     async fn list_by_auction(&self, auction_id: Uuid) -> QueryResult<Vec<AuctionLike>>;
 }
+
+crate::impl_repository_for_trait!(IAuctionCategoryRepository, AuctionCategory, NewAuctionCategory);
+crate::impl_repository_for_trait!(IAuctionRepository, Auction, NewAuction);

@@ -1,0 +1,188 @@
+{
+  "toast": {
+    "close": "Cerrar notificación"
+  },
+  "layout": {
+    "auth": {
+      "footer": "Mensajería con cifrado de extremo a extremo"
+    },
+    "default": {
+      "toggleNavigation": "Alternar navegación",
+      "searchPlaceholder": "Buscar...",
+      "newChat": "Nuevo chat",
+      "settings": "Configuración",
+      "logout": "Cerrar sesión"
+    }
+  },
+  "auth": {
+    "common": {
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tu{'@'}ejemplo.com",
+      "password": "Contraseña",
+      "passwordPlaceholder": "••••••••",
+      "or": "o",
+      "e2eBadge": "Cifrado de extremo a extremo"
+    },
+    "errors": {
+      "registrationFailed": "Error al registrarse",
+      "loginFailed": "Error al iniciar sesión",
+      "unauthenticated": "No autenticado"
+    },
+    "login": {
+      "title": "Bienvenido de nuevo",
+      "subtitle": "Inicia sesión en tu cuenta segura",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "authCode": "Código de autenticación",
+      "authCodePlaceholder": "000000",
+      "submit": "Iniciar sesión",
+      "noAccount": "¿No tienes una cuenta?",
+      "createOne": "Crea una"
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "subtitle": "Únete a la red de mensajería segura",
+      "successTitle": "¡Cuenta creada con éxito!",
+      "successHint": "Revisa tu correo para confirmar tu cuenta.",
+      "passwordPlaceholder": "Mín. 8 caracteres",
+      "confirmPassword": "Confirmar contraseña",
+      "confirmPasswordPlaceholder": "Repite la contraseña",
+      "passwordMismatch": "Las contraseñas no coinciden",
+      "submit": "Crear cuenta",
+      "hasAccount": "¿Ya tienes una cuenta?",
+      "signIn": "Iniciar sesión",
+      "strength": {
+        "tooShort": "Demasiado corta",
+        "weak": "Débil",
+        "fair": "Regular",
+        "good": "Buena",
+        "strong": "Fuerte"
+      }
+    },
+    "confirm": {
+      "loading": "Confirmando tu correo...",
+      "successTitle": "¡Correo confirmado!",
+      "successHint": "Tu cuenta está lista. Ahora puedes iniciar sesión.",
+      "signIn": "Iniciar sesión",
+      "errorTitle": "Falló la confirmación",
+      "backToLogin": "Volver al inicio de sesión",
+      "missingToken": "Falta el token de confirmación",
+      "invalidLink": "Enlace de confirmación inválido o expirado"
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "profile": {
+      "title": "Perfil",
+      "firstName": "Nombre",
+      "firstNamePlaceholder": "Juan",
+      "lastName": "Apellido",
+      "lastNamePlaceholder": "Pérez",
+      "nickname": "Apodo",
+      "nicknamePlaceholder": "{'@'}usuario",
+      "bio": "Biografía",
+      "bioPlaceholder": "Sobre ti...",
+      "save": "Guardar perfil"
+    },
+    "security": {
+      "title": "Seguridad",
+      "twoFactor": "Autenticación de dos factores",
+      "twoFactorHint": "Añade seguridad extra con una app TOTP",
+      "enabled": "Activado",
+      "disabled": "Desactivado",
+      "manage": "Gestionar",
+      "enable": "Activar",
+      "activeSessions": "Sesiones activas",
+      "activeSessionsHint": "Dispositivos donde has iniciado sesión",
+      "view": "Ver",
+      "encryptionKeys": "Claves de cifrado",
+      "encryptionKeysHint": "Ver tu número de seguridad / verificar identidad"
+    },
+    "danger": {
+      "title": "Zona de riesgo",
+      "signOut": "Cerrar sesión"
+    }
+  },
+  "chat": {
+    "common": {
+      "directMessage": "Mensaje directo",
+      "group": "Grupo",
+      "unknown": "Desconocido"
+    },
+    "index": {
+      "title": "Selecciona una conversación",
+      "subtitle": "Elige un chat existente en la barra lateral o inicia uno nuevo",
+      "startConversation": "Iniciar nueva conversación",
+      "securityTip": "Todos los mensajes están cifrados de extremo a extremo"
+    },
+    "list": {
+      "empty": {
+        "search": "No se encontraron conversaciones",
+        "default": "Aún no hay conversaciones",
+        "hint": "Inicia un nuevo chat para comenzar a enviar mensajes"
+      },
+      "time": {
+        "now": "ahora",
+        "minutes": "{count}m",
+        "hours": "{count}h"
+      }
+    },
+    "conversation": {
+      "members": "{count} miembros",
+      "searchMessages": "Buscar mensajes",
+      "info": "Información de la conversación",
+      "searchPlaceholder": "Buscar en esta conversación...",
+      "typingOne": "escribiendo...",
+      "typingMany": "{count} personas escribiendo...",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "thisUser": "Este usuario",
+      "peerNoKeysNotification": "⚠️ {peerName} aún no configuró las claves de cifrado. Los mensajes aparecerán cifrados hasta que vuelva a iniciar sesión."
+    },
+    "input": {
+      "attachFile": "Adjuntar archivo",
+      "placeholder": "Escribe un mensaje...",
+      "emoji": "Emoji",
+      "e2eNotice": "Cifrado de extremo a extremo",
+      "errors": {
+        "cannotFindPeer": "No se pudo encontrar al usuario de la conversación",
+        "peerNoKeys": "El otro usuario aún no configuró las claves de cifrado. Pídele que inicie sesión nuevamente y actualice la página.",
+        "needPeerBundle": "Se requiere el paquete de claves del otro usuario para crear una nueva sesión"
+      }
+    },
+    "newModal": {
+      "title": "Nueva conversación",
+      "addByEmail": "Agregar por correo",
+      "emailPlaceholder": "contacto{'@'}ejemplo.com",
+      "startConversation": "Iniciar conversación",
+      "cancel": "Cancelar",
+      "errors": {
+        "invalidEmail": "Dirección de correo inválida",
+        "userNotFound": "Usuario no encontrado",
+        "selectUserFirst": "Selecciona primero un usuario",
+        "noUserSelected": "Ningún usuario seleccionado",
+        "createFailed": "No se pudo crear la conversación"
+      }
+    },
+    "status": {
+      "sending": "Enviando...",
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "read": "Leído",
+      "failed": "Falló"
+    },
+    "message": {
+      "deleted": "Mensaje eliminado",
+      "replyingTo": "Respondiendo al mensaje",
+      "encrypted": "Cifrado",
+      "encryptedWithIcon": "🔒 Mensaje cifrado",
+      "unableToDecrypt": "[No se pudo descifrar]",
+      "image": "Imagen",
+      "sharedImage": "Imagen compartida",
+      "photo": "📷 Foto",
+      "file": "📁 Archivo",
+      "react": "Reaccionar",
+      "reply": "Responder",
+      "delete": "Eliminar"
+    }
+  }
+}

@@ -14,3 +14,5 @@ pub trait IReportRepository: Send + Sync {
     async fn destroy(&self, id: &Uuid) -> QueryResult<usize>;
     async fn list_by_status(&self, status: i32) -> QueryResult<Vec<Report>>;
 }
+
+crate::impl_repository_for_trait!(IReportRepository, Report, NewReport);

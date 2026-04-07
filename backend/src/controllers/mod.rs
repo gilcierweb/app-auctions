@@ -13,12 +13,12 @@ pub mod social_controller;
 pub mod users_controller;
 pub mod ws_controller;
 
-use actix_web::{HttpResponse, Responder};
+use actix_web::HttpResponse;
 use diesel::QueryResult;
 use rust_i18n::t;
 use serde::Serialize;
 
-pub fn handle_result<T: Serialize>(result: QueryResult<T>) -> impl Responder {
+pub fn handle_result<T: Serialize>(result: QueryResult<T>) -> HttpResponse {
     match result {
         Ok(data) => HttpResponse::Ok().json(data),
         Err(diesel::result::Error::NotFound) => HttpResponse::NotFound().body(t!("crud.not_found")),
@@ -26,7 +26,7 @@ pub fn handle_result<T: Serialize>(result: QueryResult<T>) -> impl Responder {
     }
 }
 
-pub fn handle_result_created<T: Serialize>(result: QueryResult<T>) -> impl Responder {
+pub fn handle_result_created<T: Serialize>(result: QueryResult<T>) -> HttpResponse {
     match result {
         Ok(data) => HttpResponse::Created().json(data),
         Err(diesel::result::Error::NotFound) => HttpResponse::NotFound().body(t!("crud.not_found")),
@@ -34,7 +34,7 @@ pub fn handle_result_created<T: Serialize>(result: QueryResult<T>) -> impl Respo
     }
 }
 
-pub fn handle_result_no_content(result: QueryResult<usize>) -> impl Responder {
+pub fn handle_result_no_content(result: QueryResult<usize>) -> HttpResponse {
     match result {
         Ok(_) => HttpResponse::NoContent().finish(),
         Err(diesel::result::Error::NotFound) => HttpResponse::NotFound().body(t!("crud.not_found")),
