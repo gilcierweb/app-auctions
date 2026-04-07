@@ -240,6 +240,7 @@
 definePageMeta({
   layout: 'default',
   requiresAuth: true,
+  requiredRoles: ['admin'],
 })
 
 interface Auction {

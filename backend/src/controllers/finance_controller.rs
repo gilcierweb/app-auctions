@@ -153,11 +153,15 @@ pub async fn create_payment(
 
 #[patch("/payments/{id}/status")]
 pub async fn update_payment_status(
-    _user: AuthUser,
+    user: AuthUser,
     container: web::Data<AppContainer>,
     path: web::Path<Uuid>,
     body: web::Json<UpdatePaymentStatusRequest>,
 ) -> AppResult<HttpResponse> {
+    if !user.claims().is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
     container
         .payments
         .update_status(path.into_inner(), body.status)

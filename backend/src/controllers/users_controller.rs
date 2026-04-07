@@ -160,3 +160,30 @@ pub async fn revoke_session(
 
     Ok(HttpResponse::Ok().json(serde_json::json!({ "revoked": true })))
 }
+
+/// DELETE /api/users/me
+#[delete("/users/me")]
+pub async fn delete_me(user: AuthUser, container: web::Data<AppContainer>) -> AppResult<HttpResponse> {
+    let user_id = user.claims().sub;
+
+    container
+        .refresh_tokens
+        .revoke_all_for_user(&user_id)
+        .await
+        .map_err(AppError::Database)?;
+
+    match container.users.destroy(&user_id).await {
+        Ok(0) => Err(AppError::NotFound(t!("users.not_found").into_owned())),
+        Ok(_) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "deleted": true,
+            "message": t!("users.account_deleted")
+        }))),
+        Err(diesel::result::Error::DatabaseError(
+            diesel::result::DatabaseErrorKind::ForeignKeyViolation,
+            _,
+        )) => Err(AppError::Conflict(
+            t!("users.account_delete_conflict").into_owned(),
+        )),
+        Err(e) => Err(AppError::Database(e)),
+    }
+}

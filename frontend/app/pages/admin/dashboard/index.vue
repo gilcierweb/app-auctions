@@ -243,6 +243,7 @@
 definePageMeta({
   layout: 'default',
   requiresAuth: true,
+  requiredRoles: ['admin'],
 })
 
 const {t} = useI18n()

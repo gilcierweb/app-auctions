@@ -199,6 +199,7 @@ import { useAuthStore } from '~/stores/auth'
 definePageMeta({
   layout: 'default',
   requiresAuth: true,
+  requiredRoles: ['admin'],
 })
 
 interface ProfileResponse {

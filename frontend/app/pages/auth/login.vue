@@ -164,9 +164,10 @@ async function submit() {
       return
     }
 
+    const requiresOtp = !!e?.data?.requires_otp
     const message = e?.data?.message || ''
     const errorStr = e?.data?.error || ''
-    if (message.includes('2FA') || (typeof errorStr === 'string' && errorStr.includes('2FA'))) {
+    if (requiresOtp || message.includes('2FA') || (typeof errorStr === 'string' && errorStr.includes('2FA'))) {
       needsTotp.value = true
       showInfo(t('auth.login.totpRequired'))
     } else {

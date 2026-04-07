@@ -66,6 +66,8 @@ users:
   not_authorized: "No autorizado"
   session_not_found: "Sesión no encontrada"
   session_revoked: "Sesión revocada exitosamente"
+  account_deleted: "Cuenta eliminada exitosamente"
+  account_delete_conflict: "No se puede eliminar la cuenta porque existen registros financieros vinculados"
 
 conversations:
   not_member: "No eres miembro de esta conversación"

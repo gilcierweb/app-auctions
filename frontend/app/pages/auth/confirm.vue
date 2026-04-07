@@ -56,7 +56,10 @@ onMounted(async () => {
     return
   }
   try {
-    await $fetch(`${config.public.apiBase}/auth/confirm/${token}`)
+    await $fetch(`${config.public.apiBase}/auth/confirm`, {
+      method: 'GET',
+      query: { token },
+    })
     success.value = true
   } catch (e: any) {
     error.value = e?.data?.message || t('auth.confirm.invalidLink')

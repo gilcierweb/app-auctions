@@ -210,15 +210,37 @@ impl IUserRepository for BaseRepo {
     async fn record_failed_login(
         &self,
         user_id: &Uuid,
-        _max_attempts: i32,
+        max_attempts: i32,
     ) -> diesel::QueryResult<usize> {
         use crate::db::schema::users::dsl;
-        use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl};
+        use chrono::Utc;
+        use diesel::{OptionalExtension, QueryDsl, RunQueryDsl, SelectableHelper};
         let id = *user_id;
+        let max_attempts = max_attempts.max(1);
         self.run(move |conn| {
-            diesel::update(dsl::users.find(id))
-                .set(dsl::failed_attempts.eq(dsl::failed_attempts + 1))
-                .execute(conn)
+            let user = dsl::users
+                .find(id)
+                .select(User::as_select())
+                .first::<User>(conn)
+                .optional()?;
+
+            if let Some(user) = user {
+                let next_failed_attempts = user.failed_attempts.saturating_add(1);
+                let next_locked_at = if next_failed_attempts >= max_attempts {
+                    Some(Utc::now())
+                } else {
+                    user.locked_at
+                };
+
+                diesel::update(dsl::users.find(id))
+                    .set((
+                        dsl::failed_attempts.eq(next_failed_attempts),
+                        dsl::locked_at.eq(next_locked_at),
+                    ))
+                    .execute(conn)
+            } else {
+                Ok(0)
+            }
         })
         .await
     }
@@ -236,7 +258,23 @@ impl IUserRepository for BaseRepo {
             diesel::update(dsl::users.find(id))
                 .set((
                     dsl::failed_attempts.eq(0),
+                    dsl::locked_at.eq(None::<chrono::DateTime<chrono::Utc>>),
                     dsl::current_sign_in_ip.eq(ip_str),
+                ))
+                .execute(conn)
+        })
+        .await
+    }
+
+    async fn clear_lockout(&self, user_id: &Uuid) -> diesel::QueryResult<usize> {
+        use crate::db::schema::users::dsl;
+        use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl};
+        let id = *user_id;
+        self.run(move |conn| {
+            diesel::update(dsl::users.find(id))
+                .set((
+                    dsl::failed_attempts.eq(0),
+                    dsl::locked_at.eq(None::<chrono::DateTime<chrono::Utc>>),
                 ))
                 .execute(conn)
         })
@@ -269,7 +307,9 @@ impl IUserRepository for BaseRepo {
 
     async fn reset_password(&self, token: &str, new_password: &str) -> diesel::QueryResult<usize> {
         use crate::db::schema::users::dsl;
+        use chrono::{Duration, Utc};
         use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
+        const RESET_TOKEN_TTL_HOURS: i64 = 1;
         let token = token.to_string();
         let pwd = new_password.to_string();
         self.run(move |conn| {
@@ -277,16 +317,27 @@ impl IUserRepository for BaseRepo {
                 .filter(dsl::reset_password_token.eq(&token))
                 .first(conn)
                 .optional()?;
-            if let Some(user) = user {
-                diesel::update(dsl::users.find(user.id))
-                    .set((
-                        dsl::password_hash.eq(pwd),
-                        dsl::reset_password_token.eq(None::<String>),
-                        dsl::reset_password_sent_at.eq(None::<NaiveDateTime>),
-                    ))
-                    .execute(conn)
-            } else {
-                Ok(0)
+            match user {
+                Some(user) => {
+                    let min_valid_sent_at = Utc::now() - Duration::hours(RESET_TOKEN_TTL_HOURS);
+                    let is_valid = user
+                        .reset_password_sent_at
+                        .map(|sent_at| sent_at >= min_valid_sent_at)
+                        .unwrap_or(false);
+
+                    if !is_valid {
+                        return Ok(0);
+                    }
+
+                    diesel::update(dsl::users.find(user.id))
+                        .set((
+                            dsl::password_hash.eq(pwd),
+                            dsl::reset_password_token.eq(None::<String>),
+                            dsl::reset_password_sent_at.eq(None::<NaiveDateTime>),
+                        ))
+                        .execute(conn)
+                }
+                None => Ok(0),
             }
         })
         .await

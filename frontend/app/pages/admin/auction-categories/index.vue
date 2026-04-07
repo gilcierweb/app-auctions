@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: 'default', requiresAuth: true })
+definePageMeta({ layout: 'default', requiresAuth: true, requiredRoles: ['admin'] })
 
 interface AuctionCategory {
   id: string

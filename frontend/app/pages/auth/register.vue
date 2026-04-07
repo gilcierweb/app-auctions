@@ -1,192 +1,206 @@
 <template>
-  <div>
-    <div class="text-center space-y-1">
-      <h3 class="text-base-content text-2xl font-semibold">Criar Conta</h3>
-      <p class="text-base-content/70">Cadastre-se para começar a leiloar</p>
+  <div class="space-y-6">
+    <!-- Header -->
+    <div class="text-center">
+      <h3 class="text-2xl font-bold text-base-content mb-1">{{ t('auth.register.title') }}</h3>
+      <p class="text-sm text-base-content/70">{{ t('auth.register.subtitle') }}</p>
     </div>
 
-    <form class="space-y-4" @submit.prevent="handleRegister">
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="label-text" for="firstName">Nome*</label>
-          <div class="input input-bordered flex items-center gap-2">
-            <span class="icon-[tabler--user] text-base-content/50 size-5"></span>
-            <input 
-              id="firstName" 
-              v-model="form.firstName"
-              type="text" 
-              placeholder="Nome" 
-              class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-              required 
-            />
-          </div>
-        </div>
-        <div>
-          <label class="label-text" for="lastName">Sobrenome*</label>
-          <div class="input input-bordered flex items-center gap-2">
-            <input 
-              id="lastName" 
-              v-model="form.lastName"
-              type="text" 
-              placeholder="Sobrenome" 
-              class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-              required 
-            />
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label class="label-text" for="userEmail">E-mail*</label>
-        <div class="input input-bordered flex items-center gap-2">
-          <span class="icon-[tabler--mail] text-base-content/50 size-5"></span>
-          <input 
-            id="userEmail" 
-            v-model="form.email"
-            type="email" 
-            placeholder="seu@email.com" 
-            class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-            required 
-          />
-        </div>
-      </div>
-
-      <div>
-        <label class="label-text" for="userPhone">Telefone</label>
-        <div class="input input-bordered flex items-center gap-2">
-          <span class="icon-[tabler--phone] text-base-content/50 size-5"></span>
-          <input 
-            id="userPhone" 
-            v-model="form.phone"
-            type="tel" 
-            placeholder="(11) 99999-9999" 
-            class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-          />
-        </div>
-      </div>
-
-      <div>
-        <label class="label-text" for="userPassword">Senha*</label>
-        <div class="input input-bordered flex items-center gap-2">
-          <span class="icon-[tabler--lock] text-base-content/50 size-5"></span>
-          <input 
-            id="userPassword" 
-            v-model="form.password"
-            :type="showPassword ? 'text' : 'password'" 
-            placeholder="Mínimo 8 caracteres" 
-            class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-            required 
-          />
-          <button 
-            type="button" 
-            class="block cursor-pointer text-base-content/50 hover:text-base-content" 
-            aria-label="Toggle password"
-            @click="showPassword = !showPassword"
-          >
-            <span class="icon-[tabler--eye] size-5" :class="{ 'hidden': !showPassword, 'block': showPassword }"></span>
-            <span class="icon-[tabler--eye-off] size-5" :class="{ 'hidden': showPassword, 'block': !showPassword }"></span>
-          </button>
-        </div>
-      </div>
-
-      <div>
-        <label class="label-text" for="confirmPassword">Confirmar Senha*</label>
-        <div class="input input-bordered flex items-center gap-2">
-          <span class="icon-[tabler--lock-check] text-base-content/50 size-5"></span>
-          <input 
-            id="confirmPassword" 
-            v-model="form.confirmPassword"
-            :type="showConfirmPassword ? 'text' : 'password'" 
-            placeholder="············" 
-            class="grow bg-transparent border-0 focus:outline-none focus:ring-0 p-0" 
-            required 
-          />
-          <button 
-            type="button" 
-            class="block cursor-pointer text-base-content/50 hover:text-base-content" 
-            aria-label="Toggle confirm password"
-            @click="showConfirmPassword = !showConfirmPassword"
-          >
-            <span class="icon-[tabler--eye] size-5" :class="{ 'hidden': !showConfirmPassword, 'block': showConfirmPassword }"></span>
-            <span class="icon-[tabler--eye-off] size-5" :class="{ 'hidden': showConfirmPassword, 'block': !showConfirmPassword }"></span>
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <input 
-          id="terms" 
-          v-model="form.acceptTerms"
-          type="checkbox" 
-          class="checkbox checkbox-primary checkbox-sm" 
-          required
-        />
-        <label class="label-text text-base-content/70 p-0 text-sm" for="terms">
-          Aceito os <NuxtLink to="/terms" class="link link-primary">Termos de Uso</NuxtLink> e <NuxtLink to="/privacy" class="link link-primary">Política de Privacidade</NuxtLink>
+    <!-- Register Form -->
+    <form v-if="!success" @submit.prevent="submit" class="space-y-4">
+      <!-- Email Input -->
+      <div class="form-control">
+        <label class="label-text mb-1.5 block text-base-content/70" for="email">
+          {{ t('auth.common.email') }}
         </label>
+        <div class="input input-bordered flex items-center gap-3 px-4 py-3">
+          <span class="icon-[tabler--mail] size-5 text-base-content/50 shrink-0"></span>
+          <input
+            id="email"
+            v-model="email"
+            type="email"
+            autocomplete="email"
+            :placeholder="t('auth.common.emailPlaceholder')"
+            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
+            :disabled="loading"
+            required
+          />
+        </div>
       </div>
 
-      <button 
-        class="btn btn-lg btn-primary btn-block" 
+      <!-- Password Input -->
+      <div class="form-control">
+        <label class="label-text mb-1.5 block text-base-content/70" for="password">
+          {{ t('auth.common.password') }}
+        </label>
+        <div class="input input-bordered flex items-center gap-3 px-4 py-3">
+          <span class="icon-[tabler--lock] size-5 text-base-content/50 shrink-0"></span>
+          <input
+            id="password"
+            v-model="password"
+            :type="showPassword ? 'text' : 'password'"
+            autocomplete="new-password"
+            :placeholder="t('auth.register.passwordPlaceholder')"
+            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
+            :disabled="loading"
+            minlength="8"
+            required
+          />
+          <button
+            type="button"
+            class="text-base-content/50 hover:text-primary transition-colors shrink-0"
+            @click="showPassword = !showPassword"
+            aria-label="Toggle password visibility"
+          >
+            <span v-if="!showPassword" class="icon-[tabler--eye] size-5"></span>
+            <span v-else class="icon-[tabler--eye-off] size-5"></span>
+          </button>
+        </div>
+        <!-- Strength indicator -->
+        <div class="flex gap-1 mt-2">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="h-1 flex-1 rounded-full transition-colors duration-300"
+            :class="strengthColor(n)"
+          ></div>
+        </div>
+        <p class="text-xs text-base-content/50 mt-1">{{ strengthLabel }}</p>
+      </div>
+
+      <!-- Confirm Password Input -->
+      <div class="form-control">
+        <label class="label-text mb-1.5 block text-base-content/70" for="confirmPassword">
+          {{ t('auth.register.confirmPassword') }}
+        </label>
+        <div
+          class="input input-bordered flex items-center gap-3 px-4 py-3"
+          :class="confirmPassword && confirmPassword !== password ? 'input-error' : ''"
+        >
+          <span class="icon-[tabler--lock-check] size-5 text-base-content/50 shrink-0"></span>
+          <input
+            id="confirmPassword"
+            v-model="confirmPassword"
+            :type="showConfirmPassword ? 'text' : 'password'"
+            autocomplete="new-password"
+            :placeholder="t('auth.register.confirmPasswordPlaceholder')"
+            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
+            :disabled="loading"
+            required
+          />
+          <button
+            type="button"
+            class="text-base-content/50 hover:text-primary transition-colors shrink-0"
+            @click="showConfirmPassword = !showConfirmPassword"
+            aria-label="Toggle confirm password visibility"
+          >
+            <span v-if="!showConfirmPassword" class="icon-[tabler--eye] size-5"></span>
+            <span v-else class="icon-[tabler--eye-off] size-5"></span>
+          </button>
+        </div>
+        <p v-if="confirmPassword && confirmPassword !== password" class="text-xs text-error mt-1 flex items-center gap-1">
+          <span class="icon-[tabler--alert-circle] size-3"></span>
+          {{ t('auth.register.passwordMismatch') }}
+        </p>
+      </div>
+
+      <!-- Submit Button -->
+      <button
         type="submit"
-        :disabled="isLoading"
+        class="btn btn-lg btn-primary btn-block shadow-lg shadow-primary/20"
+        :disabled="loading || (!!confirmPassword && confirmPassword !== password)"
       >
-        <span v-if="isLoading" class="loading loading-spinner loading-sm"></span>
-        <span v-else class="icon-[tabler--user-plus] size-5"></span>
-        {{ isLoading ? 'Criando conta...' : 'Criar Conta' }}
+        <span v-if="loading" class="loading loading-spinner loading-sm"></span>
+        <span v-else class="flex items-center justify-center gap-2">
+          <span class="icon-[tabler--user-plus] size-5"></span>
+          {{ t('auth.register.submit') }}
+        </span>
       </button>
     </form>
 
-    <p class="text-base-content/70 text-center">
-      Já tem uma conta?
-      <NuxtLink to="/auth/login" class="link link-animated link-primary font-normal">
-        Entrar
-      </NuxtLink>
-    </p>
+    <!-- Success Message -->
+    <div v-else class="alert alert-success">
+      <span class="icon-[tabler--check] size-5"></span>
+      <span>{{ t('auth.register.successTitle') }} {{ t('auth.register.successHint') }}</span>
+    </div>
 
-    <div class="divider text-base-content/50">ou</div>
+    <!-- Divider -->
+    <div class="divider text-base-content/50 text-sm">{{ t('auth.common.or') }}</div>
 
-    <button class="btn btn-outline btn-block gap-2" type="button" @click="registerWithGoogle">
-      <span class="icon-[tabler--brand-google] size-5"></span>
-      Cadastrar com Google
-    </button>
+    <!-- Login Link -->
+    <div class="text-center">
+      <p class="text-sm text-base-content/70">
+        {{ t('auth.register.hasAccount') }}
+        <NuxtLink to="/auth/login" class="link link-primary font-medium">
+          {{ t('auth.register.signIn') }}
+        </NuxtLink>
+      </p>
+    </div>
+
+    <!-- Security Badge -->
+    <div class="flex items-center justify-center gap-2 text-xs text-base-content/50 pt-2">
+      <span class="icon-[tabler--shield-check] size-4 text-primary"></span>
+      <span>{{ t('auth.common.e2eBadge') }}</span>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-  layout: 'auth'
+  layout: 'auth',
+  guestOnly: true,
 })
 
-const form = reactive({
-  firstName: '',
-  lastName: '',
-  email: '',
-  phone: '',
-  password: '',
-  confirmPassword: '',
-  acceptTerms: false
-})
+const { t } = useI18n()
+const { register, loading } = useAuth()
+const { showError, showSuccess } = useApiAlert()
 
+const email = ref('')
+const password = ref('')
+const confirmPassword = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
-const isLoading = ref(false)
+const success = ref(false)
 
-const handleRegister = async () => {
-  if (form.password !== form.confirmPassword) {
-    alert('As senhas não coincidem')
-    return
-  }
-  
-  isLoading.value = true
-  // TODO: Implement actual registration logic
-  await new Promise(resolve => setTimeout(resolve, 1500))
-  isLoading.value = false
-  navigateTo('/login')
+const strength = computed(() => {
+  const p = password.value
+  if (!p) return 0
+  let s = 0
+  if (p.length >= 8) s++
+  if (p.length >= 12) s++
+  if (/[A-Z]/.test(p) && /[0-9]/.test(p)) s++
+  if (/[^A-Za-z0-9]/.test(p)) s++
+  return s
+})
+
+const strengthLabel = computed(() => {
+  if (!password.value) return ''
+  return [
+    t('auth.register.strength.tooShort'),
+    t('auth.register.strength.weak'),
+    t('auth.register.strength.fair'),
+    t('auth.register.strength.good'),
+    t('auth.register.strength.strong'),
+  ][strength.value]
+})
+
+function strengthColor(n: number) {
+  if (n > strength.value) return 'bg-base-300'
+  const colors = ['', 'bg-error', 'bg-warning', 'bg-info', 'bg-success']
+  return colors[strength.value] || 'bg-base-300'
 }
 
-const registerWithGoogle = () => {
-  // TODO: Implement Google OAuth
-  console.log('Register with Google')
+async function submit() {
+  if (password.value !== confirmPassword.value) {
+    showError({ message: t('auth.register.passwordMismatch') })
+    return
+  }
+  try {
+    await register(email.value, password.value, confirmPassword.value)
+    success.value = true
+    showSuccess(`${t('auth.register.successTitle')} ${t('auth.register.successHint')}`)
+  } catch (e: any) {
+    showError(e, 'auth.register.errors.generic')
+  }
 }
 </script>

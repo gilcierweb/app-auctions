@@ -66,6 +66,8 @@ users:
   not_authorized: "Not authorized"
   session_not_found: "Session not found"
   session_revoked: "Session revoked successfully"
+  account_deleted: "Account deleted successfully"
+  account_delete_conflict: "Account cannot be deleted because linked financial records exist"
 
 conversations:
   not_member: "You are not a member of this conversation"

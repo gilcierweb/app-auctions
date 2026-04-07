@@ -388,59 +388,95 @@ docker-compose ps
 # autoleilao-redis-1  Up (healthy)
 ```
 
-## �📁 Estrutura do Projeto
+## 📁 Estrutura do Projeto
 
 ```
 app-auctions/
-├── backend/                    # API Rust
+├── backend/                    # API Rust (Actix Web)
 │   ├── src/
 │   │   ├── main.rs            # Entry point
-│   │   ├── config.rs          # Configurações
-│   │   ├── db.rs              # Conexão database
-│   │   ├── models/            # Models Diesel
-│   │   ├── handlers/          # Controllers (REST API)
-│   │   ├── services/          # Business logic
-│   │   ├── middleware/        # Auth, rate limiting, etc.
-│   │   ├── utils/             # Helpers
-│   │   └── schema.rs          # Schema Diesel
-│   ├── migrations/            # Database migrations
-│   ├── locales/               # Arquivos de tradução
+│   │   ├── api_docs.rs        # OpenAPI/Swagger documentation
+│   │   ├── auth/              # Autenticação (login, registro, 2FA)
+│   │   ├── bin/               # Binários auxiliares
+│   │   ├── config/            # Configurações da aplicação
+│   │   ├── controllers/       # Controllers REST API
+│   │   │   ├── auctions_controller.rs    # CRUD leilões
+│   │   │   ├── auth_controller.rs        # Login/registro/2FA
+│   │   │   ├── conversations_controller.rs # Chat/mensagens
+│   │   │   ├── finance_controller.rs     # Pagamentos/wallets
+│   │   │   ├── health_controller.rs      # Health check
+│   │   │   ├── notifications_controller.rs # Notificações
+│   │   │   ├── profiles_controller.rs    # Perfis de usuário
+│   │   │   ├── reports_controller.rs     # Denúncias
+│   │   │   ├── users_controller.rs       # Gestão de usuários
+│   │   │   └── ws_controller.rs        # WebSocket
+│   │   ├── db/                # Conexão e pool de database
+│   │   ├── errors/            # Handlers de erro customizados
+│   │   ├── middleware/        # Auth, rate limiting, CORS
+│   │   ├── models/            # Models Diesel (33 entidades)
+│   │   │   ├── auction.rs, auction_bid.rs, auction_category.rs
+│   │   │   ├── user.rs, profile.rs, role.rs
+│   │   │   ├── wallet.rs, payment.rs, invoice.rs
+│   │   │   ├── message.rs, conversation.rs, notification.rs
+│   │   │   └── ...
+│   │   ├── repositories/      # Camada de acesso a dados (28 repos)
+│   │   ├── routes/            # Definição de rotas
+│   │   ├── services/          # Regras de negócio
+│   │   ├── utils/             # Helpers e utilitários
+│   │   └── ws/                # WebSocket handlers
+│   ├── migrations/            # Database migrations (Diesel)
+│   ├── locales/               # Arquivos de tradução (i18n)
 │   ├── Cargo.toml
 │   └── diesel.toml
 │
-├── frontend/                   # Aplicação Nuxt.js
+├── frontend/                   # Aplicação Nuxt.js 4
 │   ├── app/
 │   │   ├── components/        # Componentes Vue
-│   │   │   ├── admin/         # Componentes admin
-│   │   │   ├── ui/            # Componentes UI
-│   │   │   └── auth/          # Componentes auth
-│   │   ├── composables/         # Composables Vue
-│   │   ├── layouts/           # Layouts
-│   │   │   ├── default.vue    # Layout admin
-│   │   │   ├── auth.vue       # Layout autenticação
+│   │   │   ├── admin/         # AdminHeader, AdminSidebar, AdminContent, AdminFooter
+│   │   │   ├── auth/          # Componentes de autenticação
+│   │   │   ├── chat/          # Componentes de chat/mensagens
+│   │   │   ├── ui/            # Componentes UI genéricos
+│   │   │   ├── AppFooter.vue
+│   │   │   └── AppHeader.vue
+│   │   ├── composables/       # Composables Vue (9)
+│   │   │   ├── useAuth.ts
+│   │   │   ├── useApiAlert.ts
+│   │   │   └── ...
+│   │   ├── layouts/           # Layouts Nuxt
+│   │   │   ├── auth.vue       # Layout autenticação (FlyonUI)
+│   │   │   ├── default.vue    # Layout admin dashboard
 │   │   │   └── landing.vue    # Layout landing page
+│   │   ├── middleware/        # Middleware de navegação
 │   │   ├── pages/             # Páginas (file-based routing)
 │   │   │   ├── index.vue      # Landing page
 │   │   │   ├── auth/
-│   │   │   │   ├── login.vue
-│   │   │   │   ├── register.vue
+│   │   │   │   ├── login.vue       # Login com 2FA
+│   │   │   │   ├── register.vue    # Registro
 │   │   │   │   ├── forgot-password.vue
-│   │   │   │   └── confirm.vue
-│   │   │   └── admin/
-│   │   │       ├── dashboard/
-│   │   │       ├── auctions/
-│   │   │       ├── vehicles/
-│   │   │       └── users/
-│   │   ├── assets/
+│   │   │   │   └── confirm.vue     # Confirmação email
+│   │   │   ├── admin/
+│   │   │   │   ├── dashboard/
+│   │   │   │   │   └── index.vue   # Dashboard admin
+│   │   │   │   ├── auctions/
+│   │   │   │   ├── bids/
+│   │   │   │   ├── vehicles/
+│   │   │   │   ├── users/
+│   │   │   │   └── settings/
+│   │   │   └── settings/
+│   │   ├── plugins/           # Plugins Nuxt
 │   │   ├── stores/            # Pinia stores
-│   │   ├── i18n/              # Traduções
+│   │   ├── types/             # Tipos TypeScript
+│   │   ├── utils/             # Utilitários
 │   │   ├── app.vue
-│   │   └── main.css
+│   │   └── main.css            # Tailwind + FlyonUI
 │   ├── nuxt.config.ts
 │   └── package.json
 │
-├── docs/                      # Documentação
-├── infra/                     # Infraestrutura (Docker, K8s)
+├── docs/                      # Documentação (IDEA.md, PRD.md)
+├── infra/                     # Infraestrutura Docker/K8s
+│   ├── docker-compose.yml
+│   ├── Dockerfile
+│   └── nginx/
 ├── .gitignore
 └── README.md
 ```

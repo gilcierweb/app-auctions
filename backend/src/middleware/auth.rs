@@ -13,8 +13,20 @@ pub struct Claims {
     pub profile_id: uuid::Uuid,
     pub email: String,
     pub role: i32,
+    #[serde(default)]
+    pub roles: Vec<String>,
     pub exp: usize,
     pub iat: usize,
+}
+
+impl Claims {
+    pub fn has_role(&self, role: &str) -> bool {
+        self.roles.iter().any(|r| r == role)
+    }
+
+    pub fn is_admin(&self) -> bool {
+        self.has_role("admin")
+    }
 }
 
 /// Extractor for authenticated user claims
@@ -88,6 +100,7 @@ pub fn create_token(
     user_id: uuid::Uuid,
     profile_id: uuid::Uuid,
     email: String,
+    roles: Vec<String>,
     jwt_secret: &str,
     expiry_secs: i64,
 ) -> AppResult<String> {
@@ -103,6 +116,7 @@ pub fn create_token(
         profile_id,
         email,
         role: 0,
+        roles,
         exp,
         iat,
     };

@@ -50,6 +50,7 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
             .service(users_controller::update_me)
             .service(users_controller::list_sessions)
             .service(users_controller::revoke_session)
+            .service(users_controller::delete_me)
             // User lookup
             .service(conversations_controller::lookup_user_by_email)
             // Profile routes

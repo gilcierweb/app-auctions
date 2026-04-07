@@ -52,6 +52,15 @@
               />
             </div>
             <div class="md:col-span-2">
+              <label class="label"><span class="label-text text-xs">URL do avatar</span></label>
+              <input
+                v-model="form.avatar_url"
+                type="url"
+                class="input input-sm input-bordered"
+                placeholder="https://..."
+              />
+            </div>
+            <div class="md:col-span-2">
               <label class="label"><span class="label-text text-xs">Bio</span></label>
               <textarea
                 v-model="form.bio"
@@ -175,8 +184,16 @@
           <h2 class="card-title text-base text-error">Zona de risco</h2>
         </div>
         <div class="card-body space-y-2 p-4">
-          <p class="text-base-content/70 text-sm">Essa ação encerra sua sessão atual.</p>
-          <button class="btn btn-error btn-outline btn-sm w-fit" @click="logout">Sair da conta</button>
+          <p class="text-base-content/70 text-sm">As ações abaixo afetam sua sessão e sua conta.</p>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-error btn-outline btn-sm" :disabled="deletingAccount" @click="logout">
+              Sair da conta
+            </button>
+            <button class="btn btn-error btn-sm" :disabled="deletingAccount" @click="deleteAccount">
+              <span v-if="deletingAccount" class="loading loading-spinner loading-xs" />
+              <span v-else>Excluir conta</span>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -304,12 +321,15 @@ import { useAuthStore } from '~/stores/auth'
 definePageMeta({
   layout: 'default',
   requiresAuth: true,
+  requiredRoles: ['admin'],
 })
 
 const authStore = useAuthStore()
 const { logout, authFetch } = useAuth()
+const alert = useAlert()
 
 const saving = ref(false)
+const deletingAccount = ref(false)
 const preferences = reactive({
   emailNotifications: true,
   dashboardAlerts: true,
@@ -328,6 +348,7 @@ const form = reactive({
   last_name: '',
   nickname: '',
   bio: '',
+  avatar_url: '',
 })
 
 function formatDate(value: string) {
@@ -341,6 +362,7 @@ async function loadProfile() {
     form.last_name = profile.last_name ?? ''
     form.nickname = profile.nickname ?? ''
     form.bio = profile.bio ?? ''
+    form.avatar_url = profile.avatar_url ?? ''
   } catch {}
 }
 
@@ -369,9 +391,37 @@ async function loadKeyState() {
 async function saveProfile() {
   saving.value = true
   try {
-    await authFetch('/profile', { method: 'PATCH', body: JSON.stringify(form) })
+    await authFetch('/profile', {
+      method: 'PATCH',
+      body: {
+        first_name: form.first_name || null,
+        last_name: form.last_name || null,
+        nickname: form.nickname || null,
+        bio: form.bio || null,
+        avatar_url: form.avatar_url || null,
+      },
+    })
+    alert.success('Perfil atualizado com sucesso.')
+  } catch (error: any) {
+    alert.error(error?.data?.error?.message || 'Não foi possível atualizar o perfil.')
   } finally {
     saving.value = false
+  }
+}
+
+async function deleteAccount() {
+  if (!window.confirm('Confirma excluir sua conta? Esta ação não pode ser desfeita.')) {
+    return
+  }
+
+  deletingAccount.value = true
+  try {
+    await authFetch('/users/me', { method: 'DELETE' })
+    await logout()
+  } catch (error: any) {
+    alert.error(error?.data?.error?.message || 'Não foi possível excluir a conta.')
+  } finally {
+    deletingAccount.value = false
   }
 }
 

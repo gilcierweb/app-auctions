@@ -1,5 +1,6 @@
 use crate::{
     auth::password::{password_hash, verify},
+    config::app_config::AppConfig,
     errors::{AppError, AppResult},
     middleware::auth::AuthUser,
     models::profile::NewProfile,
@@ -8,7 +9,7 @@ use crate::{
     repositories::container::AppContainer,
 };
 use actix_web::{HttpRequest, HttpResponse, get, post, web, cookie::{Cookie, SameSite, time::Duration as CookieDuration}};
-use chrono::Utc;
+use chrono::{Duration, Utc};
 use diesel::result::Error as DieselError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -140,11 +141,9 @@ pub async fn register(
         .await
         .map_err(AppError::Database)?;
 
-    // TODO: Send confirmation email (requires email service integration)
-    println!(
-        "DEBUG: Confirmation token for {}: {}",
-        user.email, confirmation_token
-    );
+    if let Err(err) = send_confirmation_email(&container.config, &user.email, &confirmation_token).await {
+        tracing::error!("failed to send confirmation email: {err}");
+    }
 
     Ok(HttpResponse::Created().json(serde_json::json!({
         "message": t!("auth.register.success"),
@@ -163,11 +162,16 @@ pub async fn confirm(
         .ok_or_else(|| AppError::BadRequest(t!("auth.reset.token_invalid").into_owned()))?;
 
     // Find user by confirmation token and confirm email
-    container
+    let updated = container
         .users
         .confirm_email(token)
         .await
         .map_err(AppError::Database)?;
+    if updated == 0 {
+        return Err(AppError::BadRequest(
+            t!("auth.reset.token_invalid").into_owned(),
+        ));
+    }
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "message": t!("auth.register.email_confirmed")
@@ -192,6 +196,8 @@ pub async fn login(
     container: web::Data<AppContainer>,
     body: web::Json<LoginRequest>,
 ) -> AppResult<HttpResponse> {
+    const LOCKOUT_MINUTES: i64 = 15;
+
     body.validate()
         .map_err(|e| AppError::Validation(e.to_string()))?;
 
@@ -204,9 +210,17 @@ pub async fn login(
         Err(e) => return Err(AppError::Database(e)),
     };
 
-    // Check if account is locked
-    if user.is_locked() {
-        return Err(AppError::BadRequest(t!("auth.login.locked").into_owned()));
+    // Check lockout window and auto-clear expired lockout state.
+    if let Some(locked_at) = user.locked_at {
+        if Utc::now() < locked_at + Duration::minutes(LOCKOUT_MINUTES) {
+            return Err(AppError::BadRequest(t!("auth.login.locked").into_owned()));
+        }
+
+        container
+            .users
+            .clear_lockout(&user.id)
+            .await
+            .map_err(AppError::Database)?;
     }
 
     // Check email confirmation
@@ -255,11 +269,19 @@ pub async fn login(
             t!("users.profile_not_found").into_owned(),
         ))?;
 
+    // Get user roles
+    let roles = container
+        .users
+        .get_user_roles(&user.id)
+        .await
+        .map_err(AppError::Database)?;
+
     // Generate tokens
     let access_token = crate::middleware::auth::create_token(
         user.id,
         profile.id,
         user.email.clone(),
+        roles.clone(),
         &container.config.jwt_secret,
         container.config.jwt_access_expiry_secs,
     )?;
@@ -306,13 +328,6 @@ pub async fn login(
         .await
         .map_err(AppError::Database)?;
 
-    // Get user roles
-    let roles = container
-        .users
-        .get_user_roles(&user.id)
-        .await
-        .map_err(AppError::Database)?;
-
     // Create HttpOnly cookie for the refresh token
     let mut cookie = Cookie::build("refresh_token", refresh_token_plain.clone())
         .path("/api/v1/auth")
@@ -348,13 +363,15 @@ pub async fn login(
 pub async fn refresh(
     req: HttpRequest,
     container: web::Data<AppContainer>,
-    body: web::Json<RefreshRequest>,
+    body: Option<web::Json<RefreshRequest>>,
 ) -> AppResult<HttpResponse> {
+    let body_refresh_token = body.and_then(|b| b.into_inner().refresh_token);
+
     // 1. Try to get token from HttpOnly cookie first
     // 2. Fallback to JSON body for non-browser clients
     let refresh_token = req.cookie("refresh_token")
         .map(|c| c.value().to_string())
-        .or_else(|| body.refresh_token.clone())
+        .or(body_refresh_token)
         .ok_or_else(|| AppError::Unauthorized(t!("auth.refresh.invalid_token").into_owned()))?;
 
     let token_hash = hash_token(&refresh_token);
@@ -399,11 +416,18 @@ pub async fn refresh(
             t!("users.profile_not_found").into_owned(),
         ))?;
 
+    let roles = container
+        .users
+        .get_user_roles(&user.id)
+        .await
+        .map_err(AppError::Database)?;
+
     // Generate new tokens
     let access_token = crate::middleware::auth::create_token(
         user.id,
         _profile.id,
         user.email.clone(),
+        roles,
         &container.config.jwt_secret,
         container.config.jwt_access_expiry_secs,
     )?;
@@ -454,11 +478,13 @@ pub async fn refresh(
 pub async fn logout(
     req: HttpRequest,
     container: web::Data<AppContainer>,
-    body: web::Json<RefreshRequest>,
+    body: Option<web::Json<RefreshRequest>>,
 ) -> AppResult<HttpResponse> {
+    let body_refresh_token = body.and_then(|b| b.into_inner().refresh_token);
+
     let refresh_token = req.cookie("refresh_token")
         .map(|c| c.value().to_string())
-        .or_else(|| body.refresh_token.clone());
+        .or(body_refresh_token);
 
     if let Some(token_val) = refresh_token {
         let token_hash = hash_token(&token_val);
@@ -509,8 +535,9 @@ pub async fn recover_password(
             .await
             .map_err(AppError::Database)?;
 
-        // TODO: Send password reset email
-        println!("DEBUG: Password reset token for {}: {}", user.email, token);
+        if let Err(err) = send_password_reset_email(&container.config, &user.email, &token).await {
+            tracing::error!("failed to send password reset email: {err}");
+        }
     }
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
@@ -531,15 +558,43 @@ pub async fn reset_password(
         return Err(AppError::Validation(t!("auth.password.mismatch").into_owned()));
     }
 
-    container
+    let user = container
         .users
-        .reset_password(&body.token, &body.password)
+        .find_by_reset_token(&body.token)
         .await
-        .map_err(|_| AppError::BadRequest(t!("auth.reset.token_invalid").into_owned()))?;
+        .map_err(AppError::Database)?
+        .ok_or_else(|| AppError::BadRequest(t!("auth.reset.token_invalid").into_owned()))?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({
-        "message": t!("auth.reset.success")
-    })))
+    // Always persist a hashed password, never plaintext.
+    let hashed_password = password_hash(body.password.clone());
+
+    let updated = container
+        .users
+        .reset_password(&body.token, &hashed_password)
+        .await
+        .map_err(AppError::Database)?;
+    if updated == 0 {
+        return Err(AppError::BadRequest(
+            t!("auth.reset.token_invalid").into_owned(),
+        ));
+    }
+
+    container
+        .refresh_tokens
+        .revoke_all_for_user(&user.id)
+        .await
+        .map_err(AppError::Database)?;
+
+    let clear_cookie = Cookie::build("refresh_token", "")
+        .path("/api/v1/auth")
+        .max_age(CookieDuration::seconds(0))
+        .finish();
+
+    Ok(HttpResponse::Ok()
+        .cookie(clear_cookie)
+        .json(serde_json::json!({
+            "message": t!("auth.reset.success")
+        })))
 }
 
 // POST /api/auth/2fa/setup
@@ -693,9 +748,22 @@ pub async fn change_password(
         .await
         .map_err(AppError::Database)?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({
-        "message": t!("auth.password.changed_success")
-    })))
+    container
+        .refresh_tokens
+        .revoke_all_for_user(&user_id)
+        .await
+        .map_err(AppError::Database)?;
+
+    let clear_cookie = Cookie::build("refresh_token", "")
+        .path("/api/v1/auth")
+        .max_age(CookieDuration::seconds(0))
+        .finish();
+
+    Ok(HttpResponse::Ok()
+        .cookie(clear_cookie)
+        .json(serde_json::json!({
+            "message": t!("auth.password.changed_success")
+        })))
 }
 
 // GET /api/auth/me
@@ -762,6 +830,107 @@ fn validate_password_strength(password: &str) -> AppResult<()> {
         ));
     }
     Ok(())
+}
+
+#[derive(Serialize)]
+struct ResendEmailRequest {
+    from: String,
+    to: Vec<String>,
+    subject: String,
+    html: String,
+}
+
+async fn send_confirmation_email(config: &AppConfig, to_email: &str, token: &str) -> AppResult<()> {
+    if config.resend_api_key.trim().is_empty() || config.email_from.trim().is_empty() {
+        tracing::warn!("RESEND_API_KEY/EMAIL_FROM not configured; skipping confirmation email");
+        return Ok(());
+    }
+
+    let frontend_base = config.frontend_url.trim_end_matches('/');
+    let confirm_url = format!(
+        "{frontend_base}/auth/confirm?token={}",
+        urlencoding::encode(token)
+    );
+    let from = if config.email_from_name.trim().is_empty() {
+        config.email_from.clone()
+    } else {
+        format!("{} <{}>", config.email_from_name, config.email_from)
+    };
+    let payload = ResendEmailRequest {
+        from,
+        to: vec![to_email.to_string()],
+        subject: "Confirme seu email".to_string(),
+        html: format!(
+            "<p>Bem-vindo(a)! Clique no link abaixo para confirmar seu email:</p>\
+             <p><a href=\"{confirm_url}\">Confirmar email</a></p>"
+        ),
+    };
+
+    let response = reqwest::Client::new()
+        .post("https://api.resend.com/emails")
+        .bearer_auth(&config.resend_api_key)
+        .json(&payload)
+        .send()
+        .await
+        .map_err(|e| AppError::Internal(format!("failed to call email provider: {e}")))?;
+
+    if response.status().is_success() {
+        Ok(())
+    } else {
+        let body = response.text().await.unwrap_or_else(|_| "".to_string());
+        Err(AppError::Internal(format!(
+            "email provider returned non-success status: {body}"
+        )))
+    }
+}
+
+async fn send_password_reset_email(
+    config: &AppConfig,
+    to_email: &str,
+    token: &str,
+) -> AppResult<()> {
+    if config.resend_api_key.trim().is_empty() || config.email_from.trim().is_empty() {
+        tracing::warn!("RESEND_API_KEY/EMAIL_FROM not configured; skipping password reset email");
+        return Ok(());
+    }
+
+    let frontend_base = config.frontend_url.trim_end_matches('/');
+    let reset_url = format!(
+        "{frontend_base}/auth/reset-password?token={}",
+        urlencoding::encode(token)
+    );
+    let from = if config.email_from_name.trim().is_empty() {
+        config.email_from.clone()
+    } else {
+        format!("{} <{}>", config.email_from_name, config.email_from)
+    };
+    let payload = ResendEmailRequest {
+        from,
+        to: vec![to_email.to_string()],
+        subject: "Redefinicao de senha".to_string(),
+        html: format!(
+            "<p>Recebemos um pedido para redefinir sua senha.</p>\
+             <p><a href=\"{reset_url}\">Clique aqui para redefinir sua senha</a></p>\
+             <p>Este link expira em 1 hora.</p>"
+        ),
+    };
+
+    let response = reqwest::Client::new()
+        .post("https://api.resend.com/emails")
+        .bearer_auth(&config.resend_api_key)
+        .json(&payload)
+        .send()
+        .await
+        .map_err(|e| AppError::Internal(format!("failed to call email provider: {e}")))?;
+
+    if response.status().is_success() {
+        Ok(())
+    } else {
+        let body = response.text().await.unwrap_or_else(|_| "".to_string());
+        Err(AppError::Internal(format!(
+            "email provider returned non-success status: {body}"
+        )))
+    }
 }
 
 // Helper trait extensions for User

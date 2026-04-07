@@ -65,10 +65,14 @@ pub async fn list_categories(container: web::Data<AppContainer>) -> HttpResponse
 
 #[post("/auction-categories")]
 pub async fn create_category(
-    _user: AuthUser,
+    user: AuthUser,
     container: web::Data<AppContainer>,
     body: web::Json<CreateCategoryRequest>,
 ) -> AppResult<HttpResponse> {
+    if !user.claims().is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
     let created = container
         .auction_categories
         .create(&NewAuctionCategory {
@@ -136,7 +140,7 @@ pub async fn update_auction(
 ) -> AppResult<HttpResponse> {
     let id = path.into_inner();
     let current = container.auctions.find(&id).await.map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub {
+    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
         return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
     }
 
@@ -177,7 +181,7 @@ pub async fn delete_auction(
 ) -> AppResult<HttpResponse> {
     let id = path.into_inner();
     let current = container.auctions.find(&id).await.map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub {
+    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
         return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
     }
 
@@ -202,7 +206,7 @@ pub async fn add_auction_image(
         .find(&auction_id)
         .await
         .map_err(AppError::Database)?;
-    if current.owner_id != user.claims().sub {
+    if current.owner_id != user.claims().sub && !user.claims().is_admin() {
         return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
     }
 

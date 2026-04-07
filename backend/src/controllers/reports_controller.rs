@@ -51,10 +51,14 @@ pub async fn create_report(
 
 #[get("/admin/reports")]
 pub async fn list_reports(
-    _user: AuthUser,
+    user: AuthUser,
     container: web::Data<AppContainer>,
     query: web::Query<ListReportsQuery>,
 ) -> AppResult<HttpResponse> {
+    if !user.claims().is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
     let items = if let Some(status) = query.status {
         container
             .reports
@@ -75,6 +79,10 @@ pub async fn update_report_status(
     path: web::Path<Uuid>,
     body: web::Json<UpdateReportRequest>,
 ) -> AppResult<HttpResponse> {
+    if !user.claims().is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
     let id = path.into_inner();
     let current = container.reports.find(&id).await.map_err(AppError::Database)?;
 

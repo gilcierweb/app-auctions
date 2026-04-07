@@ -44,6 +44,7 @@ pub trait IUserRepository: Send + Sync {
         user_id: &Uuid,
         ip: Option<IpNet>,
     ) -> QueryResult<usize>;
+    async fn clear_lockout(&self, user_id: &Uuid) -> QueryResult<usize>;
     async fn get_user_roles(&self, user_id: &Uuid) -> QueryResult<Vec<String>>;
     async fn create_password_reset_token(
         &self,
