@@ -28,7 +28,6 @@
         </div>
         <div class="h-full overflow-y-auto">
           <ul class="accordion menu menu-sm gap-1 p-3">
-            <!-- Dashboard -->
             <li class="active accordion-item" id="dashboard">
               <button 
                 class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center p-2 text-start text-sm font-normal" 
@@ -51,107 +50,64 @@
                       <span>Visão Geral</span>
                     </NuxtLink>
                   </li>
-                  <li>
-                    <NuxtLink to="/admin/dashboard/analytics" class="inline-flex w-full items-center px-2">
-                      <span>Analytics</span>
-                    </NuxtLink>
-                  </li>
                 </ul>
               </div>
             </li>
 
-            <!-- Leilões Section -->
             <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
               Leilões
             </li>
-            <li class="accordion-item" id="auctions">
-              <button 
-                class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center p-2 text-start text-sm font-normal" 
-                aria-controls="auctions-collapse" 
-                aria-expanded="false"
-              >
+            <li>
+              <NuxtLink to="/admin/auctions" class="px-2">
                 <span class="icon-[tabler--gavel] size-4.5"></span>
                 <span class="grow">Leilões</span>
-                <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
-              </button>
-              <div 
-                id="auctions-collapse" 
-                class="accordion-content mt-1 hidden w-full overflow-hidden transition-[height] duration-300" 
-                aria-labelledby="auctions" 
-                role="region"
-              >
-                <ul class="space-y-1">
-                  <li><NuxtLink to="/admin/auctions" class="inline-flex w-full items-center px-2"><span>Todos</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/auctions/active" class="inline-flex w-full items-center px-2"><span>Ativos</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/auctions/pending" class="inline-flex w-full items-center px-2"><span>Pendentes</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/auctions/completed" class="inline-flex w-full items-center px-2"><span>Finalizados</span></NuxtLink></li>
-                </ul>
-              </div>
+              </NuxtLink>
             </li>
             <li>
-              <NuxtLink to="/admin/bids" class="px-2">
-                <span class="icon-[tabler--hand-click] size-4.5"></span>
-                <span class="grow">Lances</span>
+              <NuxtLink to="/admin/auction-categories" class="px-2">
+                <span class="icon-[tabler--category] size-4.5"></span>
+                <span class="grow">Categorias</span>
               </NuxtLink>
             </li>
 
-            <!-- Veículos Section -->
             <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
-              Veículos
+              Social & Moderação
             </li>
-            <li class="accordion-item" id="vehicles">
-              <button 
-                class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center p-2 text-start text-sm font-normal" 
-                aria-controls="vehicles-collapse" 
-                aria-expanded="false"
-              >
-                <span class="icon-[tabler--car] size-4.5"></span>
-                <span class="grow">Veículos</span>
-                <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
-              </button>
-              <div 
-                id="vehicles-collapse" 
-                class="accordion-content mt-1 hidden w-full overflow-hidden transition-[height] duration-300" 
-                aria-labelledby="vehicles" 
-                role="region"
-              >
-                <ul class="space-y-1">
-                  <li><NuxtLink to="/admin/vehicles" class="inline-flex w-full items-center px-2"><span>Todos</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/vehicles/brands" class="inline-flex w-full items-center px-2"><span>Marcas</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/vehicles/models" class="inline-flex w-full items-center px-2"><span>Modelos</span></NuxtLink></li>
-                </ul>
-              </div>
+            <li>
+              <NuxtLink to="/admin/social" class="px-2">
+                <span class="icon-[tabler--users-group] size-4.5"></span>
+                <span class="grow">Social</span>
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/admin/reports" class="px-2">
+                <span class="icon-[tabler--flag] size-4.5"></span>
+                <span class="grow">Denúncias</span>
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/admin/notifications" class="px-2">
+                <span class="icon-[tabler--bell] size-4.5"></span>
+                <span class="grow">Notificações</span>
+              </NuxtLink>
             </li>
 
-            <!-- Usuários Section -->
             <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
-              Usuários
+              Financeiro
             </li>
-            <li class="accordion-item" id="users">
-              <button 
-                class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center p-2 text-start text-sm font-normal" 
-                aria-controls="users-collapse" 
-                aria-expanded="false"
-              >
-                <span class="icon-[tabler--users] size-4.5"></span>
-                <span class="grow">Usuários</span>
-                <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
-              </button>
-              <div 
-                id="users-collapse" 
-                class="accordion-content mt-1 hidden w-full overflow-hidden transition-[height] duration-300" 
-                aria-labelledby="users" 
-                role="region"
-              >
-                <ul class="space-y-1">
-                  <li><NuxtLink to="/admin/users" class="inline-flex w-full items-center px-2"><span>Todos</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/users/sellers" class="inline-flex w-full items-center px-2"><span>Vendedores</span></NuxtLink></li>
-                  <li><NuxtLink to="/admin/users/buyers" class="inline-flex w-full items-center px-2"><span>Compradores</span></NuxtLink></li>
-                </ul>
-              </div>
+            <li>
+              <NuxtLink to="/admin/orders" class="px-2">
+                <span class="icon-[tabler--receipt-2] size-4.5"></span>
+                <span class="grow">Pedidos</span>
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink to="/admin/wallet" class="px-2">
+                <span class="icon-[tabler--wallet] size-4.5"></span>
+                <span class="grow">Carteira</span>
+              </NuxtLink>
             </li>
 
-            <!-- Configurações Section -->
             <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
               Configurações
             </li>
