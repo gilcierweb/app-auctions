@@ -41,7 +41,7 @@ export const useAuth = () => {
     loading.value = true
     error.value = null
     let loginSuccess = false
-    let targetPath = '/chat'
+    let targetPath = '/admin/dashboard'
     
     try {
       const data = await $fetch<AuthResponse>(`${config.public.apiBase}/auth/login`, {
