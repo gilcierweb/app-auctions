@@ -2,6 +2,8 @@
 mod auth;
 #[path = "../db/schema.rs"]
 mod schema;
+#[path = "../utils/mod.rs"]
+mod utils;
 
 use std::collections::HashMap;
 use std::str::FromStr;
@@ -16,7 +18,6 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use serde_json::json;
 use uuid::Uuid;
-
 use schema::{
     auction_bids, auction_categories, auction_favorites, auction_images, auction_likes,
     auction_views, auctions, conversation_members, conversations, message_receipts, messages,
@@ -389,12 +390,16 @@ fn seed_auctions(
         let lng = BigDecimal::from_str(&lng_str).unwrap();
 
         let id = Uuid::new_v4();
+        
+        // Generate slug from title
+        let slug = utils::parameterize(&title);
         diesel::insert_into(auctions::table)
             .values((
                 auctions::id.eq(id),
                 auctions::owner_id.eq(owner_id),
                 auctions::category_id.eq(category_id),
                 auctions::title.eq(&title),
+                auctions::slug.eq(&slug),
                 auctions::description.eq(Some(&description)),
                 auctions::status.eq(status),
                 auctions::start_at.eq(start_at),

@@ -61,6 +61,7 @@ utoipa-swagger-ui = { version = "9.0.2", features = ["actix-web"] }
 urlencoding = "2.1"
 rust-i18n = "3.1.5"
 faker-rust = "0.1.0"
+unicode-normalization = "0.1.25"
 
 [dev-dependencies]
 actix-rt = "2.9"

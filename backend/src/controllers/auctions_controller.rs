@@ -22,6 +22,7 @@ use crate::models::order_item::NewOrderItem;
 use crate::repositories::container::AppContainer;
 use crate::repositories::auctions_repository::AuctionSearchFilters;
 use crate::utils::pagination::PaginationParams;
+use crate::utils::slug::parameterize;
 
 #[derive(Debug, serde::Deserialize)]
 pub struct CreateCategoryRequest {
@@ -207,12 +208,14 @@ pub async fn create_auction(
     body: web::Json<CreateAuctionRequest>,
 ) -> AppResult<HttpResponse> {
     let owner_id = user.claims().sub;
+    let slug = parameterize(&body.title);
     let created = container
         .auctions
         .create(&NewAuction {
             owner_id,
             category_id: body.category_id,
             title: body.title.clone(),
+            slug,
             description: body.description.clone(),
             status: 1,
             start_at: body.start_at,
@@ -250,6 +253,7 @@ pub async fn update_auction(
                 owner_id: current.owner_id,
                 category_id: body.category_id,
                 title: body.title.clone(),
+                slug: "".to_string(),
                 description: body.description.clone(),
                 status: current.status,
                 start_at: body.start_at,

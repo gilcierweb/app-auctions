@@ -2,7 +2,8 @@ CREATE TABLE auctions (
     id              UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     owner_id        UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     category_id     UUID REFERENCES auction_categories(id) ON DELETE SET NULL,
-    title           VARCHAR(180) NOT NULL,
+    title           VARCHAR(255) NOT NULL,
+    slug            VARCHAR(255) NOT NULL,
     description     TEXT,
     status          INTEGER NOT NULL DEFAULT 1,
     start_at        TIMESTAMPTZ NOT NULL,
@@ -29,5 +30,6 @@ CREATE TABLE auctions (
 CREATE INDEX idx_auctions_status_end_at ON auctions(status, end_at);
 CREATE INDEX idx_auctions_owner_created_at ON auctions(owner_id, created_at DESC);
 CREATE INDEX idx_auctions_category ON auctions(category_id);
+CREATE UNIQUE INDEX idx_auctions_slug ON auctions(slug);
 CREATE INDEX idx_auctions_search_tsv ON auctions
 USING GIN (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(description, '')));

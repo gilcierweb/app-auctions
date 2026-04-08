@@ -15,7 +15,9 @@ diesel::table! {
 diesel::table! {
     auction_categories (id) {
         id -> Uuid,
+        #[max_length = 120]
         name -> Varchar,
+        #[max_length = 140]
         slug -> Varchar,
         parent_id -> Nullable<Uuid>,
         is_active -> Bool,
@@ -58,7 +60,9 @@ diesel::table! {
         id -> Uuid,
         auction_id -> Uuid,
         user_id -> Nullable<Uuid>,
+        #[max_length = 128]
         session_id -> Nullable<Varchar>,
+        #[max_length = 128]
         ip_hash -> Nullable<Varchar>,
         user_agent -> Nullable<Text>,
         created_at -> Timestamptz,
@@ -70,7 +74,10 @@ diesel::table! {
         id -> Uuid,
         owner_id -> Uuid,
         category_id -> Nullable<Uuid>,
+        #[max_length = 255]
         title -> Varchar,
+        #[max_length = 255]
+        slug -> Varchar,
         description -> Nullable<Text>,
         status -> Int4,
         start_at -> Timestamptz,
@@ -79,7 +86,9 @@ diesel::table! {
         min_increment -> Numeric,
         reserve_price -> Nullable<Numeric>,
         buy_now_price -> Nullable<Numeric>,
+        #[max_length = 3]
         currency -> Bpchar,
+        #[max_length = 255]
         location_text -> Nullable<Varchar>,
         lat -> Nullable<Numeric>,
         lng -> Nullable<Numeric>,
@@ -146,6 +155,7 @@ diesel::table! {
     invoices (id) {
         id -> Uuid,
         order_id -> Uuid,
+        #[max_length = 50]
         invoice_number -> Varchar,
         pdf_url -> Nullable<Text>,
         issued_at -> Timestamptz,
@@ -196,6 +206,7 @@ diesel::table! {
         id -> Uuid,
         user_id -> Uuid,
         notification_type -> Int4,
+        #[max_length = 255]
         title -> Varchar,
         payload -> Jsonb,
         read_at -> Nullable<Timestamptz>,
@@ -210,6 +221,7 @@ diesel::table! {
         order_id -> Uuid,
         auction_id -> Uuid,
         seller_id -> Uuid,
+        #[max_length = 255]
         title_snapshot -> Varchar,
         unit_amount -> Numeric,
         quantity -> Int4,
@@ -228,6 +240,7 @@ diesel::table! {
         discount_amount -> Numeric,
         fee_amount -> Numeric,
         total_amount -> Numeric,
+        #[max_length = 3]
         currency -> Bpchar,
         status -> Int4,
         created_at -> Timestamptz,
@@ -239,7 +252,9 @@ diesel::table! {
     payment_webhook_events (id) {
         id -> Uuid,
         provider -> Int4,
+        #[max_length = 191]
         event_id -> Varchar,
+        #[max_length = 120]
         event_type -> Varchar,
         payload -> Jsonb,
         processed_at -> Nullable<Timestamptz>,
@@ -254,8 +269,10 @@ diesel::table! {
         id -> Uuid,
         order_id -> Uuid,
         provider -> Int4,
+        #[max_length = 191]
         provider_ref -> Varchar,
         amount -> Numeric,
+        #[max_length = 3]
         currency -> Bpchar,
         status -> Int4,
         paid_at -> Nullable<Timestamptz>,
@@ -305,6 +322,7 @@ diesel::table! {
         reporter_id -> Uuid,
         target_type -> Int4,
         target_id -> Uuid,
+        #[max_length = 255]
         reason -> Varchar,
         details -> Nullable<Text>,
         status -> Int4,
@@ -410,6 +428,7 @@ diesel::table! {
         user_id -> Uuid,
         available_balance -> Numeric,
         pending_balance -> Numeric,
+        #[max_length = 3]
         currency -> Bpchar,
         created_at -> Timestamptz,
         updated_at -> Timestamptz,
