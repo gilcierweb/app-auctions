@@ -66,15 +66,26 @@
         </div>
       </div>
 
-      <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-20">
-        <span class="loading loading-spinner loading-lg text-primary"></span>
+      <!-- Loading Skeleton -->
+      <div v-if="pending" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div v-for="n in 6" :key="n" class="card bg-base-100 shadow-sm border border-base-200 overflow-hidden">
+          <div class="skeleton skeleton-animated h-48 w-full"></div>
+          <div class="card-body p-4 space-y-3">
+            <div class="skeleton skeleton-animated h-4 w-3/4"></div>
+            <div class="skeleton skeleton-animated h-4 w-1/2"></div>
+            <div class="flex justify-between items-center pt-2">
+              <div class="skeleton skeleton-animated h-6 w-24"></div>
+              <div class="skeleton skeleton-animated h-4 w-16"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Error -->
       <div v-else-if="error" class="alert alert-error max-w-2xl mx-auto">
         <span class="icon-[tabler--alert-circle] size-6"></span>
         <span>{{ error }}</span>
+        <button class="btn btn-sm btn-ghost" @click="handleRefresh">Tentar novamente</button>
       </div>
 
       <!-- Auctions Grid -->
@@ -206,11 +217,7 @@ interface PaginationInfo {
 
 const { authFetch } = useAuth()
 
-const auctions = ref<Auction[]>([])
-const loading = ref(true)
-const error = ref('')
-const pagination = ref<PaginationInfo | null>(null)
-
+// 1. First declare all reactive state
 const filters = reactive({
   q: '',
   category_id: '',
@@ -219,6 +226,55 @@ const filters = reactive({
 
 const sort = ref('created_at:desc')
 const currentPage = ref(1)
+const loading = ref(false)
+const error = ref('')
+
+// 2. Then declare computed that depend on state
+// Build query params as computed for reactive URL
+const queryParams = computed(() => {
+  const parts = sort.value.split(':')
+  const sortBy = parts[0] || 'created_at'
+  const sortOrder = parts[1] || 'desc'
+
+  const params = new URLSearchParams()
+  params.append('page', currentPage.value.toString())
+  params.append('per_page', '12')
+  params.append('sort_by', sortBy)
+  params.append('sort_order', sortOrder)
+
+  if (filters.q) params.append('q', filters.q)
+  if (filters.category_id) params.append('category_id', filters.category_id)
+  if (filters.status) params.append('status', filters.status)
+
+  return params.toString()
+})
+
+interface AuctionsResponse {
+  data: Auction[]
+  pagination: PaginationInfo
+}
+
+// 3. useAsyncData with authFetch - gives us pending + cache + auth
+const { data, pending, error: fetchError, refresh } = useAsyncData<AuctionsResponse>(
+  () => `auctions-${queryParams.value}`, // cache key
+  () => authFetch<AuctionsResponse>(`/auctions/search?${queryParams.value}`),
+  {
+    server: false, // Don't run on SSR (authFetch needs client)
+    watch: [queryParams], // Auto refetch when params change
+    default: () => ({ data: [], pagination: { page: 1, per_page: 12, total: 0, total_pages: 0 } }),
+  }
+)
+
+// 4. Computed from fetched data
+const auctions = computed(() => data.value?.data || [])
+const pagination = computed(() => data.value?.pagination || null)
+
+// Sync fetchError with our error ref for template
+watch(fetchError, (err) => {
+  if (err) {
+    error.value = 'Erro ao carregar leilões. Tente novamente.'
+  }
+})
 
 const visiblePages = computed(() => {
   if (!pagination.value) return []
@@ -269,34 +325,13 @@ function getStatusLabel(auction: Auction): string {
 }
 
 async function loadAuctions() {
-  loading.value = true
   error.value = ''
+  await refresh()
+}
 
-  try {
-    const [sortBy, sortOrder] = sort.value.split(':')
-    const params = new URLSearchParams()
-    params.append('page', currentPage.value.toString())
-    params.append('per_page', '12')
-    params.append('sort_by', sortBy)
-    params.append('sort_order', sortOrder)
-
-    if (filters.q) params.append('q', filters.q)
-    if (filters.category_id) params.append('category_id', filters.category_id)
-    if (filters.status) params.append('status', filters.status)
-
-    const result = await authFetch<{
-      data: Auction[]
-      pagination: PaginationInfo
-    }>(`/auctions/search?${params.toString()}`)
-
-    auctions.value = result.data
-    pagination.value = result.pagination
-  } catch (e: any) {
-    error.value = 'Erro ao carregar leilões. Tente novamente.'
-    console.error(e)
-  } finally {
-    loading.value = false
-  }
+// Wrapper for error retry button
+async function handleRefresh() {
+  await loadAuctions()
 }
 
 function search() {
@@ -341,7 +376,6 @@ async function handleBuyNow(auction: Auction) {
   }
 }
 
-onMounted(() => {
-  loadAuctions()
-})
+// useAsyncData runs automatically on mount due to watch: [queryParams]
+// No need for manual onMounted
 </script>

@@ -1,5 +1,9 @@
-import type {AuthResponse} from '~/types'
-import {useAuthStore} from '~/stores/auth'
+// frontend/app/composables/useAuth.ts
+
+import type { AuthResponse } from '~/types'
+import { useAuthStore } from '~/stores/auth'
+
+import type { Role } from '~/types/auth'
 
 interface LoginRequiresOtpResponse {
     requires_otp: boolean
@@ -19,7 +23,7 @@ export const useAuth = () => {
     const user = computed(() => authStore.user)
     const loading = ref(false)
     const error = ref<string | null>(null)
-    const {t} = useI18n()
+    const { t } = useI18n()
 
     const accessToken = computed(() => authStore.accessToken)
 
@@ -55,7 +59,7 @@ export const useAuth = () => {
         try {
             const data = await $fetch<AuthResponse | LoginRequiresOtpResponse>(`${config.public.apiBase}/auth/login`, {
                 method: 'POST',
-                body: {email, password, otp_code: otpCode || undefined},
+                body: { email, password, otp_code: otpCode || undefined },
                 credentials: 'include', // Crucial for HttpOnly cookies
             })
 
@@ -100,7 +104,7 @@ export const useAuth = () => {
             try {
                 await $fetch(`${config.public.apiBase}/auth/logout`, {
                     method: 'POST',
-                    headers: {Authorization: `Bearer ${token}`},
+                    headers: { Authorization: `Bearer ${token}` },
                     credentials: 'include', // Clear the backend HttpOnly cookie
                 })
             } catch {
@@ -143,7 +147,7 @@ export const useAuth = () => {
         try {
             return await $fetch(`${config.public.apiBase}/auth/recover`, {
                 method: 'POST',
-                body: {email},
+                body: { email },
             })
         } catch (e: any) {
             error.value = e?.data?.message || t('auth.errors.unknown')
@@ -207,12 +211,40 @@ export const useAuth = () => {
         }
     }
 
+    // Role helpers (non-breaking enhancements)
+    const userRoles = computed<Role[]>(() => authStore.userRoles as Role[])
+
+    const hasRole = computed(() => authStore.hasRole)
+    const hasAnyRole = computed(() => authStore.hasAnyRole)
+
+    const isBidder = computed(() => userRoles.value.includes('bidder'))
+    const isSeller = computed(() => userRoles.value.includes('seller'))
+    const isAdmin = computed(() => userRoles.value.includes('admin'))
+    const isModerator = computed(() => userRoles.value.includes('moderator'))
+
+    // Future-ready permission check (optional)
+    const can = (permission: string) => {
+        return authStore.permissions?.includes(permission) || isAdmin.value
+    }
+
     return {
         user,
         loading,
         error,
         isAuthenticated,
         accessToken,
+
+        hasRole,
+        hasAnyRole,
+        userRoles,
+
+        // Non-breaking additions
+        isBidder,
+        isSeller,
+        isAdmin,
+        isModerator,
+        can,
+
         register,
         login,
         logout,

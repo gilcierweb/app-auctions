@@ -245,6 +245,8 @@ pub async fn update_auction(
     let id = path.into_inner();
     let current = load_auction_authorized(&user, &container, id).await?;
 
+    let title = body.title.clone();
+    let slug = parameterize(&title);
     let updated = container
         .auctions
         .update(
@@ -252,8 +254,8 @@ pub async fn update_auction(
             &NewAuction {
                 owner_id: current.owner_id,
                 category_id: body.category_id,
-                title: body.title.clone(),
-                slug: "".to_string(),
+                title: title,
+                slug: slug,
                 description: body.description.clone(),
                 status: current.status,
                 start_at: body.start_at,

@@ -43,11 +43,8 @@ export default defineNuxtConfig({
                 },
             ],
         },
-        pageTransition: { name: 'page', mode: 'out-in' },
-        scrollBehavior: () => ({
-            top: 0,
-            behavior: 'smooth'
-        }),
+        // Transitions disabled temporarily to debug blank screen issue
+        pageTransition: { name: 'fade', mode: 'out-in' },
     },
 
     // -- Runtime Config , 'nuxt-security'

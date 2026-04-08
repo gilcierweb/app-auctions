@@ -26,10 +26,10 @@
     <!-- Section 1: Navigation -->  
     <nav class="navbar rounded-box flex w-full items-center justify-between gap-2 shadow-base-300/20 shadow-sm bg-base-100 border-b border-base-200 sticky top-0 z-50 backdrop-blur bg-base-100/80">
       <div class="navbar-start max-md:w-1/4">
-        <a class="link text-base-content link-neutral text-xl font-bold no-underline flex items-center gap-2" href="#">
+        <NuxtLink class="link text-base-content link-neutral text-xl font-bold no-underline flex items-center gap-2" to="/">
           <span class="icon-[tabler--car] text-2xl text-primary"></span>
           <span class="gradient-text max-sm:hidden">AutoLeilão</span>
-        </a>
+        </NuxtLink>
       </div>
       <div class="navbar-center max-md:hidden">
         <ul class="menu menu-horizontal p-0 font-medium gap-1">
@@ -48,7 +48,18 @@
           </span>
         </NuxtLink>
         
-        <NuxtLink class="btn btn-ghost hidden sm:flex" to="auth/login">Entrar</NuxtLink>
+        <!-- Auth buttons - show login/register when not authenticated -->
+        <template v-if="!isAuthenticated">
+          <NuxtLink class="btn btn-ghost hidden sm:flex" to="/auth/login">Entrar</NuxtLink>
+        </template>
+        <!-- Logout button - show when authenticated -->
+        <template v-else>
+          <button class="btn btn-ghost hidden sm:flex" @click="handleLogout">
+            <span class="icon-[tabler--logout] size-5"></span>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </template>
+        
         <div class="dropdown relative inline-flex md:hidden">
           <button id="dropdown-nav" type="button" class="dropdown-toggle btn btn-text btn-secondary btn-square" aria-haspopup="menu" aria-expanded="false" aria-label="Menu">
             <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
@@ -60,14 +71,24 @@
             <li><NuxtLink class="dropdown-item" to="/#how-it-works">Como Funciona</NuxtLink></li>
             <li><NuxtLink class="dropdown-item" to="/#faq">FAQ</NuxtLink></li>
             <li class="dropdown-footer gap-2">
-              <button class="btn btn-primary btn-soft w-full">Entrar</button>
+              <NuxtLink v-if="!isAuthenticated" to="/auth/login" class="btn btn-primary btn-soft w-full">Entrar</NuxtLink>
+              <button v-else class="btn btn-primary btn-soft w-full" @click="handleLogout">Sair</button>
             </li>
           </ul>
         </div>
-        <NuxtLink class="btn btn-primary max-md:btn-square" to="auth/register">
+        <!-- Create auction button - show only for admin, seller, or bidder roles -->
+        <NuxtLink v-if="canCreateAuction" class="btn btn-primary max-md:btn-square" to="/auctions/new">
           <span class="max-md:hidden flex items-center gap-1">
             <span class="icon-[tabler--plus]"></span>
             Criar Leilão
+          </span>
+          <span class="icon-[tabler--plus] md:hidden"></span>
+        </NuxtLink>
+        <!-- Register button - show when not authenticated -->
+        <NuxtLink v-else-if="!isAuthenticated" class="btn btn-primary max-md:btn-square" to="/auth/register">
+          <span class="max-md:hidden flex items-center gap-1">
+            <span class="icon-[tabler--plus]"></span>
+            Registrar
           </span>
           <span class="icon-[tabler--plus] md:hidden"></span>
         </NuxtLink>
@@ -82,7 +103,17 @@ import { useNotificationsStore } from '~/stores/notifications'
 const { unreadCount, loadNotifications } = useNotifications()
 const store = useNotificationsStore()
 const { connect, connected } = useWebSocket()
-const { isAuthenticated } = useAuth()
+const { isAuthenticated, logout, hasAnyRole } = useAuth()
+
+// Check if user can create auctions (admin, seller, or bidder)
+const canCreateAuction = computed(() => {
+  return hasAnyRole.value(['admin', 'seller', 'bidder'])
+})
+
+// Wrapper for logout to handle click events properly
+const handleLogout = () => {
+  logout()
+}
 
 // Track if we've loaded notifications once to prevent duplicate API calls
 const hasLoaded = useState('appheader:notifications-loaded', () => false)

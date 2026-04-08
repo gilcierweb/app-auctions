@@ -72,7 +72,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("\n✅ Seed completed successfully!");
     println!("\n📊 Summary:");
-    println!("  - 6 test users (password: Password123!)");
+    println!("  - 6 test users (password: password )");
     println!("  - 6 auction categories");
     println!("  - 100 auctions with images, bids, favorites, likes, and views");
     println!("\n🔑 Test Accounts:");
@@ -87,7 +87,7 @@ fn seed_roles(conn: &mut PgConnection) -> QueryResult<HashMap<String, Uuid>> {
     let now = Utc::now();
     let mut role_ids = HashMap::new();
 
-    for role_name in ["admin", "operator", "viewer"] {
+    for role_name in ["admin", "moderator", "seller", "bidder"] {
         let existing = roles::table
             .filter(roles::name.eq(role_name))
             .filter(roles::resource_type.is_null())
@@ -632,21 +632,21 @@ fn seed_conversations(
             "admin_bob",
             "56b1b77f-2aa6-4172-bf2d-c42ba5d0eb3e",
             1,
-            "admin@chatapp.com",
+            "admin@admin.com",
             None::<Vec<u8>>,
         ),
         (
             "admin_alice",
             "7b60e804-6ca3-444c-a471-0c57b55decb5",
             1,
-            "admin@chatapp.com",
+            "seller@seller.com",
             None::<Vec<u8>>,
         ),
         (
             "team_room",
             "179794b8-0679-4e51-b976-ccba427a16c7",
             2,
-            "admin@chatapp.com",
+            "moderator@moderator.com",
             Some(b"core-team".to_vec()),
         ),
     ];
@@ -686,16 +686,16 @@ fn seed_conversation_members(
     let id_by_email = user_map(users_seeded);
 
     let members = [
-        ("admin_bob", "admin@chatapp.com", 1),
-        ("admin_bob", "bob@chatapp.com", 3),
-        ("admin_alice", "admin@chatapp.com", 1),
-        ("admin_alice", "alice@chatapp.com", 3),
-        ("team_room", "admin@chatapp.com", 1),
-        ("team_room", "bob@chatapp.com", 2),
-        ("team_room", "alice@chatapp.com", 3),
-        ("team_room", "carol@chatapp.com", 3),
-        ("team_room", "dave@chatapp.com", 3),
-        ("team_room", "eve@chatapp.com", 3),
+        ("admin_bob", "admin@admin.com", 1),
+        ("admin_bob", "seller@seller.com", 3),
+        ("admin_alice", "admin@admin.com", 1),
+        ("admin_alice", "bidder@bidder.com", 3),
+        ("team_room", "admin@admin.com", 1),
+        ("team_room", "seller@seller.com", 2),
+        ("team_room", "bidder@bidder.com", 3),
+        ("team_room", "carol@bidder.com", 3),
+        ("team_room", "moderator@moderator.com", 3),
+        ("team_room", "eve@bidder.com", 3),
     ];
 
     for (room_label, email, member_role) in members {
@@ -733,21 +733,21 @@ fn seed_messages(
         SeedMessage {
             id: Uuid::parse_str("1f9d9bae-40c2-425c-9190-a6b23fba4a54").expect("invalid uuid"),
             conversation_id: *conv_ids.get("admin_bob").expect("missing conv"),
-            sender_email: "admin@chatapp.com",
-            body: "seed: hello bob",
+            sender_email: "admin@admin.com",
+            body: "seed: hello seller",
             iv: "Wq1gNyk0yFiiaUQM",
         },
         SeedMessage {
             id: Uuid::parse_str("e940035d-d5b5-4904-9884-c730f4a1c3b1").expect("invalid uuid"),
             conversation_id: *conv_ids.get("admin_bob").expect("missing conv"),
-            sender_email: "bob@chatapp.com",
+            sender_email: "seller@seller.com",
             body: "seed: hi admin",
             iv: "HETN0K7nVdroZMkY",
         },
         SeedMessage {
             id: Uuid::parse_str("69cf4fe4-b9b7-4590-b506-118cc28fb51d").expect("invalid uuid"),
             conversation_id: *conv_ids.get("team_room").expect("missing conv"),
-            sender_email: "carol@chatapp.com",
+            sender_email: "carol@bidder.com",
             body: "seed: team sync at 10",
             iv: "lA2d4D6xN8qQ7mYu",
         },
@@ -786,17 +786,17 @@ fn seed_message_receipts(conn: &mut PgConnection, users_seeded: &[SeededUser]) -
     let items = [
         (
             Uuid::parse_str("1f9d9bae-40c2-425c-9190-a6b23fba4a54").expect("invalid uuid"),
-            "bob@chatapp.com",
+            "seller@seller.com",
             1,
         ),
         (
             Uuid::parse_str("e940035d-d5b5-4904-9884-c730f4a1c3b1").expect("invalid uuid"),
-            "admin@chatapp.com",
+            "admin@admin.com",
             2,
         ),
         (
             Uuid::parse_str("69cf4fe4-b9b7-4590-b506-118cc28fb51d").expect("invalid uuid"),
-            "admin@chatapp.com",
+            "bidder@bidder.com",
             1,
         ),
     ];
@@ -850,76 +850,82 @@ struct TestUserSpec {
 }
 
 const TEST_USERS: [TestUserSpec; 6] = [
+    // Admin - Controle total do sistema
     TestUserSpec {
         id: "92666b8d-ff27-4fa0-9ed1-2b43e456b39b",
-        email: "admin@chatapp.com",
-        password: "Password123!",
+        email: "admin@admin.com",
+        password: "password",
         first_name: "Admin",
         last_name: "Root",
         nickname: "admin",
-        bio: "System administrator account for local testing.",
-        github: "gilcierweb",
-        x: "admin_chatapp",
+        bio: "Administrador do sistema de leilões. Gerencia usuários, aprova leilões e resolve disputas.",
+        github: "admin-autoleilao",
+        x: "admin_autoleilao",
         role: "admin",
     },
+    // Seller - Vendedor que cria leilões
     TestUserSpec {
         id: "7607b7e1-e0cd-47f5-afde-9dbb5578c37f",
-        email: "bob@chatapp.com",
-        password: "Password123!",
+        email: "seller@seller.com",
+        password: "password",
         first_name: "Bob",
-        last_name: "Builder",
+        last_name: "Vendedor",
         nickname: "bob",
-        bio: "Operator user for integration and websocket tests.",
-        github: "bob-chat",
-        x: "bob_chatapp",
-        role: "operator",
+        bio: "Vendedor profissional de veículos. Cria e gerencia leilões, acompanha lances recebidos.",
+        github: "bob-seller",
+        x: "bob_seller",
+        role: "seller",
     },
+    // Bidder - Lanceador que participa de leilões
     TestUserSpec {
         id: "91e9c417-7ff7-4e75-acb2-29d0c4cb3cdd",
-        email: "alice@chatapp.com",
-        password: "Password123!",
+        email: "bidder@bidder.com",
+        password: "password",
         first_name: "Alice",
-        last_name: "Wong",
+        last_name: "Lanceadora",
         nickname: "alice",
-        bio: "Viewer account used in encrypted direct message scenarios.",
-        github: "alice-viewer",
-        x: "alice_chatapp",
-        role: "viewer",
+        bio: "Entusiasta de leilões. Participa de leilões, salva favoritos e acompanha histórico.",
+        github: "alice-bidder",
+        x: "alice_bidder",
+        role: "bidder",
     },
+    // Bidder - Outro lanceador
     TestUserSpec {
         id: "249d3e8c-ca4d-46c4-9035-b0f385c6d1cc",
-        email: "carol@chatapp.com",
-        password: "Password123!",
+        email: "carol@bidder.com",
+        password: "password",
         first_name: "Carol",
-        last_name: "Meyer",
+        last_name: "Compradora",
         nickname: "carol",
-        bio: "Viewer account for conversation navigation regression tests.",
-        github: "carol-labs",
-        x: "carol_chatapp",
-        role: "viewer",
+        bio: "Compradora experiente. Busca os melhores negócios em leilões de veículos.",
+        github: "carol-buyer",
+        x: "carol_buyer",
+        role: "bidder",
     },
+    // Moderator - Moderador de conteúdo
     TestUserSpec {
         id: "5fd5b3a5-9bc9-4ea4-95d3-2e8a83f89b7a",
-        email: "dave@chatapp.com",
-        password: "Password123!",
+        email: "moderator@moderator.com",
+        password: "password",
         first_name: "Dave",
-        last_name: "Silva",
+        last_name: "Moderador",
         nickname: "dave",
-        bio: "Operator account for group conversation moderation tests.",
-        github: "dave-ops",
-        x: "dave_chatapp",
-        role: "operator",
+        bio: "Moderador do sistema. Revisa conteúdo, aprova anúncios e gerencia denúncias.",
+        github: "dave-moderator",
+        x: "dave_moderator",
+        role: "moderator",
     },
+    // Bidder - Mais um lanceador
     TestUserSpec {
         id: "39fd81de-df4a-4f6d-a6e1-b8570ca3e4a2",
-        email: "eve@chatapp.com",
-        password: "Password123!",
+        email: "eve@bidder.com",
+        password: "password",
         first_name: "Eve",
-        last_name: "Souza",
+        last_name: "Entusiasta",
         nickname: "eve",
-        bio: "Viewer account for end-to-end UX checks.",
-        github: "eve-view",
-        x: "eve_chatapp",
-        role: "viewer",
+        bio: "Nova no mundo dos leilões. Aprendendo e fazendo seus primeiros lances.",
+        github: "eve-bidder",
+        x: "eve_bidder",
+        role: "bidder",
     },
 ];
