@@ -1,4 +1,6 @@
 <template>
+   <!-- Section 1: Navigation -->
+    <AppHeader />
   <div class="bg-base-200 flex min-h-screen flex-col">
   
       <slot />

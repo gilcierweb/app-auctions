@@ -19,7 +19,7 @@ export default defineNuxtConfig({
 
     },
 
-    modules: ['@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxtjs/i18n', 'nuxt-security'],
+    modules: ['@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxtjs/i18n'],
 
     app: {
         head: {
@@ -43,30 +43,35 @@ export default defineNuxtConfig({
                 },
             ],
         },
-        pageTransition: {name: 'page', mode: 'out-in'},
+        pageTransition: { name: 'page', mode: 'out-in' },
+        scrollBehavior: () => ({
+            top: 0,
+            behavior: 'smooth'
+        }),
     },
 
-    // -- Runtime Config
-    security: {
-        headers: {
-            contentSecurityPolicy: {
-                'script-src': [
-                    "'self'",
-                    "'unsafe-eval'",
-                    "'strict-dynamic'",
-                    "'nonce-{{nonce}}'"
-                ],
-                'style-src': ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"],
-                'font-src': ["'self'", "https://fonts.gstatic.com"],
-                'img-src': ["'self'", "data:", "https://cdn.simple-chat.com"],
-                'connect-src': [
-                    "'self'",
-                    process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080',
-                    process.env.NUXT_PUBLIC_WS_URL || 'ws://localhost:8080'
-                ]
-            }
-        }
-    },
+    // -- Runtime Config , 'nuxt-security'
+    // security: {
+    //     headers: {
+    //         contentSecurityPolicy: {
+    //             'script-src': [
+    //                 "'self'",
+    //                 "'unsafe-eval'",
+    //                 "'strict-dynamic'",
+    //                 "'nonce-{{nonce}}'"
+    //             ],
+    //             'style-src': ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"],
+    //             'font-src': ["'self'", "https://fonts.gstatic.com"],
+    //             'img-src': ["'self'", "data:", "https://cdn.simple-chat.com"],
+    //             'connect-src': [
+    //                 "'self'",
+    //                 process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080',
+    //                 process.env.NUXT_PUBLIC_WS_URL || 'ws://localhost:8080'
+    //             ]
+    //         }
+    //     }
+    // },
+
     runtimeConfig: {
         // Server-only (private)
         apiSecret: '',

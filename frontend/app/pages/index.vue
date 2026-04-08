@@ -1,47 +1,7 @@
 <template>
   <div class="min-h-screen bg-base-100">
     <!-- Section 1: Navigation -->
-    <nav class="navbar rounded-box flex w-full items-center justify-between gap-2 shadow-base-300/20 shadow-sm bg-base-100 border-b border-base-200 sticky top-0 z-50 backdrop-blur bg-base-100/80">
-      <div class="navbar-start max-md:w-1/4">
-        <a class="link text-base-content link-neutral text-xl font-bold no-underline flex items-center gap-2" href="#">
-          <span class="icon-[tabler--car] text-2xl text-primary"></span>
-          <span class="gradient-text max-sm:hidden">AutoLeilão</span>
-        </a>
-      </div>
-      <div class="navbar-center max-md:hidden">
-        <ul class="menu menu-horizontal p-0 font-medium gap-1">
-          <li><a href="#auctions">Leilões</a></li>
-          <li><a href="#categories">Categorias</a></li>
-          <li><a href="#how-it-works">Como Funciona</a></li>
-          <li><a href="#faq">FAQ</a></li>
-        </ul>
-      </div>
-      <div class="navbar-end items-center gap-2">
-        <NuxtLink class="btn btn-ghost hidden sm:flex" to="auth/login">Entrar</NuxtLink>
-        <div class="dropdown relative inline-flex md:hidden">
-          <button id="dropdown-nav" type="button" class="dropdown-toggle btn btn-text btn-secondary btn-square" aria-haspopup="menu" aria-expanded="false" aria-label="Menu">
-            <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
-            <span class="icon-[tabler--x] dropdown-open:block hidden size-5"></span>
-          </button>
-          <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-60" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-nav">
-            <li><a class="dropdown-item" href="#auctions">Leilões</a></li>
-            <li><a class="dropdown-item" href="#categories">Categorias</a></li>
-            <li><a class="dropdown-item" href="#how-it-works">Como Funciona</a></li>
-            <li><a class="dropdown-item" href="#faq">FAQ</a></li>
-            <li class="dropdown-footer gap-2">
-              <button class="btn btn-primary btn-soft w-full">Entrar</button>
-            </li>
-          </ul>
-        </div>
-        <NuxtLink class="btn btn-primary max-md:btn-square" to="auth/register">
-          <span class="max-md:hidden flex items-center gap-1">
-            <span class="icon-[tabler--plus]"></span>
-            Criar Leilão
-          </span>
-          <span class="icon-[tabler--plus] md:hidden"></span>
-        </NuxtLink>
-      </div>
-    </nav>
+    <AppHeader />
 
     <!-- Section 2: Hero -->
     <section class="relative overflow-hidden bg-gradient-to-br from-base-100 via-base-200 to-base-100 py-20 lg:py-32">
@@ -63,10 +23,10 @@
               A maior plataforma de leilões de veículos do Brasil. Carros, motos, caminhões e mais com total segurança e transparência.
             </p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-              <button class="btn btn-primary btn-lg gap-2">
+              <NuxtLink class="btn btn-primary btn-lg gap-2" to="/auctions">
                 <span class="icon-[carbon--search] text-lg"></span>
                 Explorar Leilões
-              </button>
+              </NuxtLink>
               <button class="btn btn-outline btn-lg gap-2">
                 <span class="icon-[carbon--play-filled] text-lg"></span>
                 Ver Demo
@@ -279,10 +239,26 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Auction Card 1 - With Buy Now -->
-          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
+          <!-- Loading State -->
+          <div v-if="loading" class="col-span-full flex justify-center py-12">
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+          </div>
+          
+          <!-- Error State -->
+          <div v-else-if="error" class="col-span-full text-center py-12">
+            <p class="text-error">{{ error }}</p>
+            <button class="btn btn-primary mt-4" @click="loadAuctions">Tentar novamente</button>
+          </div>
+          
+          <!-- Auction Cards -->
+          <NuxtLink 
+            v-for="auction in auctions" 
+            :key="auction.id"
+            :to="`/auctions/${auction.id}`" 
+            class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer"
+          >
             <figure class="relative">
-              <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&h=400&fit=crop" alt="BMW X5" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img :src="getPrimaryImage(auction)" :alt="auction.title" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
               <div class="absolute top-4 left-4">
                 <span class="badge badge-error badge-soft gap-1.5 animate-pulse">
                   <span class="icon-[tabler--live-photo] size-4"></span>
@@ -298,36 +274,32 @@
             <div class="card-body p-5">
               <div class="flex justify-between items-start mb-3">
                 <div>
-                  <h3 class="card-title text-lg font-semibold">BMW X5 xDrive30i</h3>
+                  <h3 class="card-title text-lg font-semibold line-clamp-1">{{ auction.title }}</h3>
                   <p class="text-sm text-base-content/60 flex items-center gap-1 mt-1">
                     <span class="icon-[tabler--calendar] size-3.5"></span>
-                    2023 • 15.000 km • São Paulo, SP
+                    {{ auction.location_text || 'Localização não informada' }}
                   </p>
                 </div>
               </div>
               <div class="flex items-center gap-2 mb-4">
                 <div class="avatar">
                   <div class="w-7 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=John" alt="Seller" />
+                    <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${getSellerName(auction)}`" alt="Seller" />
                   </div>
                 </div>
-                <span class="text-sm text-base-content/70 font-medium">João Silva</span>
-                <span class="badge badge-soft badge-xs badge-success gap-1">
-                  <span class="icon-[tabler--circle-check] size-3"></span>
-                  Verificado
-                </span>
+                <span class="text-sm text-base-content/70 font-medium">{{ getSellerName(auction) }}</span>
               </div>
               <div class="divider my-2"></div>
               <div class="flex justify-between items-end">
                 <div>
-                  <p class="text-xs text-base-content/60 mb-1">Lance atual</p>
-                  <p class="text-2xl font-bold text-primary">R$ 285.000</p>
+                  <p class="text-xs text-base-content/60 mb-1">{{ auction.current_bid ? 'Lance atual' : 'Lance inicial' }}</p>
+                  <p class="text-2xl font-bold text-primary">{{ formatCurrency(auction.current_bid || auction.starting_price, auction.currency) }}</p>
                 </div>
                 <div class="text-right">
                   <p class="text-xs text-base-content/60 mb-1">Termina em</p>
                   <p class="text-sm font-mono font-semibold flex items-center gap-1">
                     <span class="icon-[tabler--clock] size-4"></span>
-                    2h 34m
+                    {{ formatTimeRemaining(auction.end_at) }}
                   </p>
                 </div>
               </div>
@@ -336,139 +308,24 @@
                   <span class="icon-[tabler--gavel] size-4"></span>
                   Dar Lance
                 </button>
-                <button class="btn btn-success btn-soft w-full gap-2" @click.prevent>
+                <button v-if="auction.buy_now_price" class="btn btn-success btn-soft w-full gap-2" @click.prevent>
                   <span class="icon-[tabler--shopping-cart] size-4"></span>
-                  Comprar Agora R$ 320.000
+                  Comprar Agora {{ formatCurrency(auction.buy_now_price, auction.currency) }}
                 </button>
               </div>
             </div>
           </NuxtLink>
-
-          <!-- Auction Card 2 - With Buy Now -->
-          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
-            <figure class="relative">
-              <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=600&h=400&fit=crop" alt="Harley Davidson" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute top-4 left-4">
-                <span class="badge badge-warning badge-soft gap-1.5">
-                  <span class="icon-[tabler--clock-exclamation] size-4"></span>
-                  ÚLTIMAS HORAS
-                </span>
-              </div>
-              <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
-                  <span class="icon-[tabler--heart-filled] size-4 text-error"></span>
-                </button>
-              </div>
-            </figure>
-            <div class="card-body p-5">
-              <div class="flex justify-between items-start mb-3">
-                <div>
-                  <h3 class="card-title text-lg font-semibold">Harley Davidson Fat Boy</h3>
-                  <p class="text-sm text-base-content/60 flex items-center gap-1 mt-1">
-                    <span class="icon-[tabler--calendar] size-3.5"></span>
-                    2022 • 8.500 km • Rio de Janeiro, RJ
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 mb-4">
-                <div class="avatar">
-                  <div class="w-7 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Maria" alt="Seller" />
-                  </div>
-                </div>
-                <span class="text-sm text-base-content/70 font-medium">Maria Santos</span>
-              </div>
-              <div class="divider my-2"></div>
-              <div class="flex justify-between items-end">
-                <div>
-                  <p class="text-xs text-base-content/60 mb-1">Lance atual</p>
-                  <p class="text-2xl font-bold text-primary">R$ 68.500</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs text-base-content/60 mb-1">Termina em</p>
-                  <p class="text-sm font-mono font-semibold text-error flex items-center gap-1">
-                    <span class="icon-[tabler--clock] size-4"></span>
-                    45m 18s
-                  </p>
-                </div>
-              </div>
-              <div class="mt-4 space-y-2">
-                <button class="btn btn-primary w-full gap-2" @click.prevent>
-                  <span class="icon-[tabler--gavel] size-4"></span>
-                  Dar Lance
-                </button>
-                <button class="btn btn-success btn-soft w-full gap-2" @click.prevent>
-                  <span class="icon-[tabler--shopping-cart] size-4"></span>
-                  Comprar Agora R$ 75.000
-                </button>
-              </div>
-            </div>
-          </NuxtLink>
-
-          <!-- Auction Card 3 - Coming Soon -->
-          <NuxtLink to="/auctions" class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer">
-            <figure class="relative">
-              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop" alt="Porsche 911" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute top-4 left-4">
-                <span class="badge badge-primary badge-soft gap-1.5">
-                  <span class="icon-[tabler--sparkles] size-4"></span>
-                  NOVO
-                </span>
-              </div>
-              <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
-                  <span class="icon-[tabler--heart] size-4 text-error"></span>
-                </button>
-              </div>
-            </figure>
-            <div class="card-body p-5">
-              <div class="flex justify-between items-start mb-3">
-                <div>
-                  <h3 class="card-title text-lg font-semibold">Porsche 911 Carrera</h3>
-                  <p class="text-sm text-base-content/60 flex items-center gap-1 mt-1">
-                    <span class="icon-[tabler--calendar] size-3.5"></span>
-                    2024 • 0 km • Belo Horizonte, MG
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 mb-4">
-                <div class="avatar">
-                  <div class="w-7 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Carlos" alt="Seller" />
-                  </div>
-                </div>
-                <span class="text-sm text-base-content/70 font-medium">Carlos Mendes</span>
-                <span class="badge badge-soft badge-xs badge-success gap-1">
-                  <span class="icon-[tabler--circle-check] size-3"></span>
-                  Verificado
-                </span>
-              </div>
-              <div class="divider my-2"></div>
-              <div class="flex justify-between items-end">
-                <div>
-                  <p class="text-xs text-base-content/60 mb-1">Lance inicial</p>
-                  <p class="text-2xl font-bold text-primary">R$ 520.000</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs text-base-content/60 mb-1">Começa em</p>
-                  <p class="text-sm font-mono font-semibold flex items-center gap-1">
-                    <span class="icon-[tabler--clock] size-4"></span>
-                    5h 12m
-                  </p>
-                </div>
-              </div>
-              <button class="btn btn-outline btn-primary w-full mt-4 gap-2">
-                <span class="icon-[tabler--eye] size-4"></span>
-                Ver Detalhes
-              </button>
-            </div>
-          </NuxtLink>
+          
+          <!-- Empty State -->
+          <div v-if="!loading && auctions.length === 0" class="col-span-full text-center py-12">
+            <p class="text-base-content/60">Nenhum leilão ativo no momento</p>
+          </div>
         </div>
         <div class="text-center mt-10">
-          <button class="btn btn-outline btn-lg gap-2">
+          <NuxtLink to="/auctions" class="btn btn-outline btn-lg gap-2">
             Ver Todos os Leilões
             <span class="icon-[tabler--arrow-right] size-5"></span>
-          </button>
+          </NuxtLink>
         </div>
       </div>
     </section>
@@ -903,17 +760,100 @@
   </div>
 </template>
 
-<script lang="ts">
-definePageMeta({layout: 'landing'})
-export default {
-  name: 'LandingPage',
-  head: {
-    title: 'AutoLeilão - A maior plataforma de leilões de veículos do Brasil',
-    meta: [
-      { name: 'description', content: 'Compre e venda veículos em leilões ao vivo. Carros, motos, caminhões com total segurança e transparência.' }
-    ]
+<script setup lang="ts">
+const config = useRuntimeConfig()
+
+definePageMeta({ layout: 'landing' })
+
+useHead({
+  title: 'AutoLeilão - A maior plataforma de leilões de veículos do Brasil',
+  meta: [
+    { name: 'description', content: 'Compre e venda veículos em leilões ao vivo. Carros, motos, caminhões com total segurança e transparência.' }
+  ]
+})
+
+interface Auction {
+  id: string
+  title: string
+  description?: string
+  status: number
+  starting_price: string
+  min_increment: string
+  buy_now_price?: string
+  current_bid?: string
+  currency: string
+  start_at: string
+  end_at: string
+  location_text?: string
+  images?: { url: string; is_primary: boolean }[]
+  owner?: { nickname?: string; email?: string }
+}
+
+const auctions = ref<Auction[]>([])
+const loading = ref(true)
+const error = ref('')
+
+function formatCurrency(value: string | null | undefined, currency = 'BRL'): string {
+  if (!value) return 'R$ 0,00'
+  const num = parseFloat(value)
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency,
+  }).format(num)
+}
+
+function formatTimeRemaining(endAt: string): string {
+  const end = new Date(endAt)
+  const now = new Date()
+  const diff = end.getTime() - now.getTime()
+  
+  if (diff <= 0) return 'Encerrado'
+  
+  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+  
+  if (hours > 24) {
+    const days = Math.floor(hours / 24)
+    return `${days}d ${hours % 24}h`
+  }
+  return `${hours}h ${minutes}m`
+}
+
+function getPrimaryImage(auction: Auction): string {
+  if (auction.images && auction.images.length > 0) {
+    const primary = auction.images.find(img => img.is_primary)
+    return primary?.url || auction.images[0].url
+  }
+  return 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&h=400&fit=crop'
+}
+
+function getSellerName(auction: Auction): string {
+  return auction.owner?.nickname || auction.owner?.email?.split('@')[0] || 'Vendedor'
+}
+
+async function loadAuctions() {
+  loading.value = true
+  error.value = ''
+  try {
+    const response = await $fetch<{ data: Auction[], total: number }>(
+      `${config.public.apiBase}/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc`
+    )
+    console.log('API Response:', response)
+    auctions.value = response.data || []
+    console.log('Auctions loaded:', auctions.value.length)
+  } catch (e: any) {
+    error.value = 'Erro ao carregar leilões'
+    console.error('Failed to load auctions:', e)
+  } finally {
+    loading.value = false
   }
 }
+
+onMounted(() => {
+  loadAuctions()
+})
+
+
 </script>
 
 <style lang="scss" scoped>
