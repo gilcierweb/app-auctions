@@ -4,17 +4,23 @@ mod auth;
 mod schema;
 
 use std::collections::HashMap;
+use std::str::FromStr;
 
 use auth::password::password_hash;
+use bigdecimal::BigDecimal;
 use chrono::{Duration, Utc};
 use diesel::prelude::*;
 use diesel::{Connection, OptionalExtension, PgConnection};
+use faker_rust;
+use rand::seq::SliceRandom;
+use rand::Rng;
 use serde_json::json;
 use uuid::Uuid;
 
 use schema::{
-    conversation_members, conversations, message_receipts, messages, profiles, roles, user_keys,
-    user_roles, users,
+    auction_bids, auction_categories, auction_favorites, auction_images, auction_likes,
+    auction_views, auctions, conversation_members, conversations, message_receipts, messages,
+    profiles, roles, user_keys, user_roles, users,
 };
 
 #[derive(Debug, Clone)]
@@ -46,6 +52,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         seed_user_roles(conn, &seeded_users, &role_ids)?;
         seed_user_keys(conn, &seeded_users)?;
 
+        // Seed auction system
+        let category_ids = seed_auction_categories(conn)?;
+        let auction_ids = seed_auctions(conn, &seeded_users, &category_ids)?;
+        seed_auction_images(conn, &auction_ids)?;
+        seed_auction_bids(conn, &auction_ids, &seeded_users)?;
+        seed_auction_favorites(conn, &auction_ids, &seeded_users)?;
+        seed_auction_likes(conn, &auction_ids, &seeded_users)?;
+        seed_auction_views(conn, &auction_ids, &seeded_users)?;
+
         let conv_ids = seed_conversations(conn, &seeded_users)?;
         seed_conversation_members(conn, &seeded_users, &conv_ids)?;
         seed_messages(conn, &seeded_users, &conv_ids)?;
@@ -54,10 +69,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Ok(())
     })?;
 
-    println!("\nSeed completed successfully.");
-    println!("\nTest users (password for all: Password123!):");
+    println!("\n✅ Seed completed successfully!");
+    println!("\n📊 Summary:");
+    println!("  - 6 test users (password: Password123!)");
+    println!("  - 6 auction categories");
+    println!("  - 100 auctions with images, bids, favorites, likes, and views");
+    println!("\n🔑 Test Accounts:");
     for user in TEST_USERS {
-        println!("- {} ({})", user.email, user.role);
+        println!("  - {} ({})", user.email, user.role);
     }
 
     Ok(())
@@ -224,6 +243,377 @@ fn seed_user_keys(conn: &mut PgConnection, users_seeded: &[SeededUser]) -> Query
 
     Ok(())
 }
+
+// ============================================================================
+// AUCTION SYSTEM SEED
+// ============================================================================
+
+fn seed_auction_categories(conn: &mut PgConnection) -> QueryResult<Vec<Uuid>> {
+    let now = Utc::now();
+    let categories = vec![
+        ("Carros", "carros"),
+        ("Motos", "motos"),
+        ("Caminhões", "caminhoes"),
+        ("Máquinas Agrícolas", "maquinas-agricolas"),
+        ("Veículos de Luxo", "veiculos-luxo"),
+        ("Clássicos e Antigos", "classicos-antigos"),
+    ];
+
+    let mut category_ids = Vec::new();
+
+    for (name, slug) in categories {
+        let existing = auction_categories::table
+            .filter(auction_categories::slug.eq(slug))
+            .select(auction_categories::id)
+            .first::<Uuid>(conn)
+            .optional()?;
+
+        let id = if let Some(id) = existing {
+            id
+        } else {
+            let id = Uuid::new_v4();
+            diesel::insert_into(auction_categories::table)
+                .values((
+                    auction_categories::id.eq(id),
+                    auction_categories::name.eq(name),
+                    auction_categories::slug.eq(slug),
+                    auction_categories::parent_id.eq(None::<Uuid>),
+                    auction_categories::is_active.eq(true),
+                    auction_categories::created_at.eq(now),
+                    auction_categories::updated_at.eq(now),
+                ))
+                .execute(conn)?;
+            id
+        };
+        category_ids.push(id);
+    }
+
+    Ok(category_ids)
+}
+
+fn seed_auctions(
+    conn: &mut PgConnection,
+    users: &[SeededUser],
+    categories: &[Uuid],
+) -> QueryResult<Vec<Uuid>> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    // Vehicle makes and models for realistic titles
+    let vehicle_makes = vec![
+        "Toyota", "Honda", "Ford", "Chevrolet", "Volkswagen", "Fiat", "BMW", "Mercedes-Benz",
+        "Audi", "Renault", "Hyundai", "Kia", "Nissan", "Mitsubishi", "Peugeot", "Citroën",
+        "Jeep", "Land Rover", "Porsche", "Ferrari", "Lamborghini", "McLaren", "Maserati",
+        "Harley-Davidson", "Yamaha", "Honda", "Kawasaki", "Suzuki", "Ducati", "BMW Motorrad",
+        "Scania", "Volvo", "Mercedes-Benz", "MAN", "Iveco",
+    ];
+
+    let vehicle_models = vec![
+        "Corolla", "Civic", "Mustang", "Camaro", "Golf", "Uno", "Série 3", "Classe C",
+        "A4", "Clio", "HB20", "Cerato", "Sentra", "Lancer", "208", "C4",
+        "Wrangler", "Defender", "911", "488 GTB", "Huracán", "720S", "Levante",
+        "Fat Boy", "MT-07", "CB 500", "Ninja 300", "GSX-R", "Panigale", "R 1250 GS",
+        "R 450", "FH 460", "Actros", "TGX", "Stralis",
+    ];
+
+    let cities = vec![
+        ("São Paulo", "SP", -23.5505, -46.6333),
+        ("Rio de Janeiro", "RJ", -22.9068, -43.1729),
+        ("Belo Horizonte", "MG", -19.9167, -43.9345),
+        ("Curitiba", "PR", -25.4284, -49.2733),
+        ("Porto Alegre", "RS", -30.0346, -51.2177),
+        ("Salvador", "BA", -12.9714, -38.5014),
+        ("Recife", "PE", -8.0476, -34.8770),
+        ("Fortaleza", "CE", -3.7319, -38.5267),
+        ("Brasília", "DF", -15.7975, -47.8919),
+        ("Goiânia", "GO", -16.6869, -49.2648),
+        ("Manaus", "AM", -3.1190, -60.0217),
+        ("Belém", "PA", -1.4558, -48.4902),
+        ("Florianópolis", "SC", -27.5954, -48.5480),
+        ("Vitória", "ES", -20.3155, -40.3128),
+        ("Campinas", "SP", -22.9064, -47.0616),
+    ];
+
+    let mut auction_ids = Vec::new();
+
+    for i in 0..100 {
+        let make = vehicle_makes.choose(&mut rng).unwrap();
+        let model = vehicle_models.choose(&mut rng).unwrap();
+        let year = rng.gen_range(2015..2025);
+        let title = format!("{} {} {} - {} km", make, model, year, rng.gen_range(1000..150000));
+
+        // Use faker_rust::lorem for description
+        let description = format!(
+            "{} {} {}",
+            faker_rust::lorem::sentence(None),
+            faker_rust::lorem::sentence(None),
+            faker_rust::lorem::sentence(None)
+        );
+
+        let category_id = categories.choose(&mut rng).copied();
+        let owner_id = users.choose(&mut rng).unwrap().id;
+
+        let starting_price = BigDecimal::from(rng.gen_range(10000..500000));
+        let min_increment = BigDecimal::from(rng.gen_range(100..5000));
+        let reserve_price = if rng.gen_bool(0.6) {
+            Some(&starting_price * BigDecimal::from(2))
+        } else {
+            None
+        };
+        let buy_now_price = if rng.gen_bool(0.4) {
+            Some(&starting_price * BigDecimal::from(3))
+        } else {
+            None
+        };
+
+        // Random dates: some open, some closed, some future
+        let days_offset = rng.gen_range(-30..30);
+        let start_at = now + Duration::days(days_offset);
+        let end_at = start_at + Duration::days(rng.gen_range(3..14));
+
+        // Determine status based on dates
+        let status = if now < start_at {
+            0 // Pending
+        } else if now > end_at {
+            2 // Closed
+        } else {
+            1 // Open
+        };
+
+        let city = cities.choose(&mut rng).unwrap();
+        let location_text = format!("{}, {}", city.0, city.1);
+        // Convert coordinates to BigDecimal via string (no direct float conversion)
+        let lat_str = format!("{:.6}", city.2 + rng.gen_range(-0.05..0.05));
+        let lng_str = format!("{:.6}", city.3 + rng.gen_range(-0.05..0.05));
+        let lat = BigDecimal::from_str(&lat_str).unwrap();
+        let lng = BigDecimal::from_str(&lng_str).unwrap();
+
+        let id = Uuid::new_v4();
+        diesel::insert_into(auctions::table)
+            .values((
+                auctions::id.eq(id),
+                auctions::owner_id.eq(owner_id),
+                auctions::category_id.eq(category_id),
+                auctions::title.eq(&title),
+                auctions::description.eq(Some(&description)),
+                auctions::status.eq(status),
+                auctions::start_at.eq(start_at),
+                auctions::end_at.eq(end_at),
+                auctions::starting_price.eq(&starting_price),
+                auctions::min_increment.eq(&min_increment),
+                auctions::reserve_price.eq(reserve_price.as_ref()),
+                auctions::buy_now_price.eq(buy_now_price.as_ref()),
+                auctions::currency.eq("BRL"),
+                auctions::location_text.eq(Some(&location_text)),
+                auctions::lat.eq(Some(&lat)),
+                auctions::lng.eq(Some(&lng)),
+                auctions::is_featured.eq(rng.gen_bool(0.1)),
+                auctions::view_count.eq(rng.gen_range(0..500i64)),
+                auctions::created_at.eq(now),
+                auctions::updated_at.eq(now),
+            ))
+            .execute(conn)?;
+
+        auction_ids.push(id);
+
+        if (i + 1) % 20 == 0 {
+            println!("  ✅ Created {} auctions...", i + 1);
+        }
+    }
+
+    Ok(auction_ids)
+}
+
+fn seed_auction_images(conn: &mut PgConnection, auctions: &[Uuid]) -> QueryResult<()> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    // Unsplash car/motorcycle images
+    let image_urls = vec![
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800",
+        "https://images.unsplash.com/photo-1552519507-da3b1421c357?w=800",
+        "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800",
+        "https://images.unsplash.com/photo-1542282088-fe8426682b8f?w=800",
+        "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800",
+        "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800",
+        "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800",
+        "https://images.unsplash.com/photo-1526721940322-10fb6e3ae94a?w=800",
+        "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800",
+        "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800",
+        "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800",
+    ];
+
+    for auction_id in auctions {
+        let num_images = rng.gen_range(1..=5);
+        for i in 0..num_images {
+            let url = image_urls.choose(&mut rng).unwrap();
+            diesel::insert_into(auction_images::table)
+                .values((
+                    auction_images::id.eq(Uuid::new_v4()),
+                    auction_images::auction_id.eq(*auction_id),
+                    auction_images::storage_provider.eq(1), // 1 = external URL
+                    auction_images::url.eq(*url),
+                    auction_images::sort_order.eq(i as i32),
+                    auction_images::is_primary.eq(i == 0),
+                    auction_images::created_at.eq(now),
+                    auction_images::updated_at.eq(now),
+                ))
+                .execute(conn)?;
+        }
+    }
+
+    println!("  ✅ Created {} image sets", auctions.len());
+    Ok(())
+}
+
+fn seed_auction_bids(
+    conn: &mut PgConnection,
+    auctions: &[Uuid],
+    users: &[SeededUser],
+) -> QueryResult<()> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    for auction_id in auctions {
+        // 30% chance of having bids
+        if !rng.gen_bool(0.3) {
+            continue;
+        }
+
+        let num_bids = rng.gen_range(1..=10);
+        let base_amount = rng.gen_range(10000..200000);
+
+        for i in 0..num_bids {
+            let bidder_id = users.choose(&mut rng).unwrap().id;
+            let amount = BigDecimal::from(base_amount + (i * rng.gen_range(500..2000)));
+            let is_winning = i == num_bids - 1;
+            let created_at = now - Duration::hours(rng.gen_range(1..48));
+
+            diesel::insert_into(auction_bids::table)
+                .values((
+                    auction_bids::id.eq(Uuid::new_v4()),
+                    auction_bids::auction_id.eq(*auction_id),
+                    auction_bids::bidder_id.eq(bidder_id),
+                    auction_bids::amount.eq(&amount),
+                    auction_bids::is_winning.eq(is_winning),
+                    auction_bids::created_at.eq(created_at),
+                    auction_bids::updated_at.eq(created_at),
+                ))
+                .execute(conn)?;
+        }
+    }
+
+    println!("  ✅ Created bids for auctions");
+    Ok(())
+}
+
+fn seed_auction_favorites(
+    conn: &mut PgConnection,
+    auctions: &[Uuid],
+    users: &[SeededUser],
+) -> QueryResult<()> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    for user in users {
+        // Each user favorites 5-15 random auctions
+        let num_favorites = rng.gen_range(5..=15);
+        let favorites: Vec<_> = auctions
+            .choose_multiple(&mut rng, num_favorites)
+            .copied()
+            .collect();
+
+        for auction_id in favorites {
+            diesel::insert_into(auction_favorites::table)
+                .values((
+                    auction_favorites::user_id.eq(user.id),
+                    auction_favorites::auction_id.eq(auction_id),
+                    auction_favorites::created_at.eq(now),
+                ))
+                .on_conflict_do_nothing()
+                .execute(conn)?;
+        }
+    }
+
+    println!("  ✅ Created favorites");
+    Ok(())
+}
+
+fn seed_auction_likes(
+    conn: &mut PgConnection,
+    auctions: &[Uuid],
+    users: &[SeededUser],
+) -> QueryResult<()> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    for user in users {
+        // Each user likes 3-20 random auctions
+        let num_likes = rng.gen_range(3..=20);
+        let likes: Vec<_> = auctions
+            .choose_multiple(&mut rng, num_likes)
+            .copied()
+            .collect();
+
+        for auction_id in likes {
+            diesel::insert_into(auction_likes::table)
+                .values((
+                    auction_likes::user_id.eq(user.id),
+                    auction_likes::auction_id.eq(auction_id),
+                    auction_likes::created_at.eq(now),
+                ))
+                .on_conflict_do_nothing()
+                .execute(conn)?;
+        }
+    }
+
+    println!("  ✅ Created likes");
+    Ok(())
+}
+
+fn seed_auction_views(
+    conn: &mut PgConnection,
+    auctions: &[Uuid],
+    users: &[SeededUser],
+) -> QueryResult<()> {
+    let now = Utc::now();
+    let mut rng = rand::thread_rng();
+
+    for auction_id in auctions {
+        // Each auction gets 1-50 view records
+        let num_views = rng.gen_range(1..=50);
+
+        for _ in 0..num_views {
+            let user_id = if rng.gen_bool(0.7) {
+                Some(users.choose(&mut rng).unwrap().id)
+            } else {
+                None
+            };
+
+            let created_at = now - Duration::hours(rng.gen_range(1..72));
+
+            diesel::insert_into(auction_views::table)
+                .values((
+                    auction_views::id.eq(Uuid::new_v4()),
+                    auction_views::auction_id.eq(*auction_id),
+                    auction_views::user_id.eq(user_id),
+                    auction_views::session_id.eq(None::<String>),
+                    auction_views::ip_hash.eq(None::<String>),
+                    auction_views::user_agent.eq(None::<String>),
+                    auction_views::created_at.eq(created_at),
+                ))
+                .execute(conn)?;
+        }
+    }
+
+    println!("  ✅ Created view records");
+    Ok(())
+}
+
+// ============================================================================
+// CHAT SYSTEM SEED
+// ============================================================================
 
 fn seed_conversations(
     conn: &mut PgConnection,

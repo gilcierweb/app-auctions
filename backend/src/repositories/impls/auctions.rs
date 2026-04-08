@@ -132,25 +132,48 @@ impl IAuctionRepository for BaseRepo {
         filters: AuctionSearchFilters,
         pagination: PaginationParams,
     ) -> diesel::QueryResult<PaginatedResponse<Auction>> {
+        // Destructure filters before closure to avoid partial move issues
+        let AuctionSearchFilters {
+            category_id,
+            status,
+            min_price,
+            max_price,
+            search_term,
+            sort_by,
+            sort_order,
+        } = filters;
+        
+        // Clone pagination fields before the closure
+        let page = pagination.page;
+        let per_page = pagination.per_page;
+        let offset = pagination.offset();
+        
+        // Pre-compute search pattern for count query
+        let search_term_clone = search_term.clone();
+        let search_pattern = search_term.as_ref()
+            .map(|t| format!("%{}%", t.to_lowercase()))
+            .unwrap_or_default();
+        
         self.run(move |conn| {
             use diesel::dsl::count_star;
 
             let mut query = auctions::table.into_boxed();
 
             // Apply filters
-            if let Some(category_id) = filters.category_id {
+            if let Some(category_id) = category_id {
                 query = query.filter(auctions::category_id.eq(category_id));
             }
-            if let Some(status) = filters.status {
+            if let Some(status) = status {
                 query = query.filter(auctions::status.eq(status));
             }
-            if let Some(min_price) = filters.min_price {
+            if let Some(min_price) = min_price {
                 query = query.filter(auctions::starting_price.ge(min_price));
             }
-            if let Some(max_price) = filters.max_price {
+            if let Some(max_price) = max_price {
                 query = query.filter(auctions::starting_price.le(max_price));
             }
-            if let Some(ref term) = filters.search_term {
+            
+            if let Some(ref term) = search_term_clone {
                 let pattern = format!("%{}%", term.to_lowercase());
                 query = query.filter(
                     auctions::title.like(pattern.clone())
@@ -158,11 +181,7 @@ impl IAuctionRepository for BaseRepo {
                 );
             }
 
-            // Get total count - extract search_term before using in filter
-            let search_pattern = filters.search_term.as_ref()
-                .map(|t| format!("%{}%", t.to_lowercase()))
-                .unwrap_or_default();
-            
+            // Get total count
             let total_count: i64 = auctions::table
                 .select(diesel::dsl::count_star())
                 .filter(
@@ -172,8 +191,8 @@ impl IAuctionRepository for BaseRepo {
                 .first(conn)?;
 
             // Apply sorting
-            let sort_by = filters.sort_by.unwrap_or_else(|| "created_at".to_string());
-            let sort_order = filters.sort_order.unwrap_or_else(|| "desc".to_string());
+            let sort_by = sort_by.unwrap_or_else(|| "created_at".to_string());
+            let sort_order = sort_order.unwrap_or_else(|| "desc".to_string());
 
             query = match sort_by.as_str() {
                 "title" => match sort_order.as_str() {
@@ -194,19 +213,17 @@ impl IAuctionRepository for BaseRepo {
                 },
             };
 
-            // Apply pagination
+            // Apply pagination using cloned values
             let data = query
-                .offset(pagination.offset())
-                .limit(pagination.per_page)
+                .offset(offset)
+                .limit(per_page)
                 .load::<Auction>(conn)?;
-
-            let total_pages = (total_count + pagination.per_page - 1) / pagination.per_page;
 
             Ok(PaginatedResponse::new(
                 data,
                 total_count,
-                pagination.page,
-                pagination.per_page,
+                page,
+                per_page,
             ))
         })
         .await

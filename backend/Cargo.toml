@@ -60,9 +60,9 @@ utoipa = { version = "5.4.0", features = ["actix_extras", "chrono", "uuid"] }
 utoipa-swagger-ui = { version = "9.0.2", features = ["actix-web"] }
 urlencoding = "2.1"
 rust-i18n = "3.1.5"
+faker-rust = "0.1.0"
 
 [dev-dependencies]
 actix-rt = "2.9"
 mockall = "0.12"
 claims = "0.7"
-faker-rust = "0.1.0"

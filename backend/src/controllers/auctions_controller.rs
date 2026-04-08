@@ -310,18 +310,95 @@ pub async fn add_auction_image(
     Ok(HttpResponse::Created().json(created))
 }
 
+#[derive(Debug, serde::Serialize)]
+pub struct BidResponse {
+    pub id: Uuid,
+    pub auction_id: Uuid,
+    pub bidder_id: Uuid,
+    pub bidder_name: Option<String>,
+    pub amount: BigDecimal,
+    pub is_winning: bool,
+    pub is_you: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(diesel::QueryableByName)]
+struct RawBidRow {
+    #[diesel(sql_type = diesel::sql_types::Uuid)]
+    id: Uuid,
+    #[diesel(sql_type = diesel::sql_types::Uuid)]
+    auction_id: Uuid,
+    #[diesel(sql_type = diesel::sql_types::Uuid)]
+    bidder_id: Uuid,
+    #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+    bidder_name: Option<String>,
+    #[diesel(sql_type = diesel::sql_types::Numeric)]
+    amount: BigDecimal,
+    #[diesel(sql_type = diesel::sql_types::Bool)]
+    is_winning: bool,
+    #[diesel(sql_type = diesel::sql_types::Timestamptz)]
+    created_at: DateTime<Utc>,
+    #[diesel(sql_type = diesel::sql_types::Timestamptz)]
+    updated_at: DateTime<Utc>,
+}
+
 #[get("/auctions/{id}/bids")]
 pub async fn list_bids(
+    user: Option<AuthUser>,
     container: web::Data<AppContainer>,
     path: web::Path<Uuid>,
 ) -> AppResult<HttpResponse> {
     let auction_id = path.into_inner();
-    let bids = container
-        .auction_bids
-        .list_by_auction(auction_id)
+    let current_user_id = user.as_ref().map(|u| u.claims().sub);
+    
+    let raw_bids: Vec<RawBidRow> = container
+        .run(move |conn| {
+            diesel::sql_query(
+                r#"
+                SELECT 
+                    ab.id,
+                    ab.auction_id,
+                    ab.bidder_id,
+                    COALESCE(p.nickname, u.email, 'Usuário') as bidder_name,
+                    ab.amount,
+                    ab.is_winning,
+                    ab.created_at,
+                    ab.updated_at
+                FROM auction_bids ab
+                LEFT JOIN users u ON u.id = ab.bidder_id
+                LEFT JOIN profiles p ON p.user_id = u.id
+                WHERE ab.auction_id = $1
+                ORDER BY ab.amount DESC, ab.created_at DESC
+                "#
+            )
+            .bind::<diesel::sql_types::Uuid, _>(auction_id)
+            .load(conn)
+        })
         .await
         .map_err(AppError::Database)?;
-    Ok(HttpResponse::Ok().json(bids))
+    
+    let bids: Vec<BidResponse> = raw_bids
+        .into_iter()
+        .map(|row| {
+            BidResponse {
+                id: row.id,
+                auction_id: row.auction_id,
+                bidder_id: row.bidder_id,
+                bidder_name: row.bidder_name,
+                amount: row.amount,
+                is_winning: row.is_winning,
+                is_you: current_user_id.map(|uid| uid == row.bidder_id).unwrap_or(false),
+                created_at: row.created_at,
+                updated_at: row.updated_at,
+            }
+        })
+        .collect();
+    
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "bids": bids,
+        "total": bids.len()
+    })))
 }
 
 #[post("/auctions/{id}/bids")]
