@@ -156,6 +156,7 @@ impl WsState {
         tracing::debug!("Trying to send message to profile_id: {}", profile_id);
         let conns = self.connections.lock().unwrap();
         eprintln!("[WS] Total connections: {}", conns.len());
+        let mut found = false;
         for (conn_id, info) in conns.iter() {
             eprintln!(
                 "[WS] Checking conn_id={}, profile_id={}",
@@ -164,7 +165,11 @@ impl WsState {
             if info.profile_id == profile_id {
                 eprintln!("[WS] FOUND! Sending to conn_id={}", conn_id);
                 let _ = info.addr.try_send(message.clone());
+                found = true;
             }
+        }
+        if !found {
+            eprintln!("[WS] WARNING: No connection found for profile_id: {}", profile_id);
         }
     }
 
@@ -289,15 +294,17 @@ impl Actor for WebSocketActor {
 
     fn started(&mut self, _ctx: &mut Self::Context) {
         // Do not add connection to ws_state or broadcast presence until authenticated!
-        tracing::info!("WebSocket connected (unauthenticated): {}", self.conn_id);
+        println!("[WS] WebSocket connected (unauthenticated): {}", self.conn_id);
     }
 
     fn stopped(&mut self, _ctx: &mut Self::Context) {
         // Only remove if it was authenticated and added to state
-        if self.profile_id.is_some() {
+        if let Some(profile_id) = self.profile_id {
             self.ws_state.remove_connection(&self.conn_id);
+            println!("[WS] WebSocket disconnected: {} (profile_id: {})", self.conn_id, profile_id);
+        } else {
+            println!("[WS] WebSocket disconnected: {} (unauthenticated)", self.conn_id);
         }
-        tracing::info!("WebSocket disconnected: {}", self.conn_id);
     }
 }
 
@@ -351,8 +358,8 @@ impl WebSocketActor {
                                     serde_json::json!({"status": "success"}),
                                 );
                                 ctx.text(serde_json::to_string(&response).unwrap_or_default());
-                                tracing::info!(
-                                    "WebSocket authenticated: {} (profile: {})",
+                                println!(
+                                    "[WS] WebSocket authenticated: {} (profile_id: {})",
                                     self.conn_id, claims.profile_id
                                 );
                             }

@@ -3,19 +3,19 @@
     <!-- Toast Container -->
     <Teleport to="body">
       <Transition enter-active-class="transition ease-out duration-300" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-200" leave-from-class="opacity-100" leave-to-class="opacity-0">
-        <div v-if="toastState.show" class="fixed top-20 right-4 z-[9999] max-w-sm">
+        <div v-if="store.toastState.show" class="fixed top-20 right-4 z-[9999] max-w-sm">
           <div class="alert shadow-lg" :class="{
-            'alert-info': toastState.type === 'info',
-            'alert-success': toastState.type === 'success',
-            'alert-warning': toastState.type === 'warning',
-            'alert-error': toastState.type === 'error'
+            'alert-info': store.toastState.type === 'info',
+            'alert-success': store.toastState.type === 'success',
+            'alert-warning': store.toastState.type === 'warning',
+            'alert-error': store.toastState.type === 'error'
           }">
             <span class="icon-[tabler--bell] size-5"></span>
             <div>
-              <h3 class="font-bold">{{ toastState.title }}</h3>
-              <div class="text-sm">{{ toastState.message }}</div>
+              <h3 class="font-bold">{{ store.toastState.title }}</h3>
+              <div class="text-sm">{{ store.toastState.message }}</div>
             </div>
-            <button class="btn btn-sm btn-ghost" @click="hideToast">
+            <button class="btn btn-sm btn-ghost" @click="store.hideToast">
               <span class="icon-[tabler--x] size-4"></span>
             </button>
           </div>
@@ -43,8 +43,8 @@
         <!-- Notification Bell -->
         <NuxtLink to="/notifications" class="btn btn-ghost btn-circle relative">
           <span class="icon-[tabler--bell] size-5"></span>
-          <span v-if="unreadCount > 0" class="badge badge-error badge-xs absolute -top-1 -right-1">
-            {{ unreadCount > 9 ? '9+' : unreadCount }}
+          <span v-if="store.unreadCount > 0" class="badge badge-error badge-xs absolute -top-1 -right-1">
+            {{ store.unreadCount > 9 ? '9+' : store.unreadCount }}
           </span>
         </NuxtLink>
         
@@ -77,18 +77,37 @@
 </template>
 
 <script setup lang="ts">
-const { unreadCount } = useNotifications()
-const { state: toastState, hide: hideToast } = useAuctionToast()
+import { useNotificationsStore } from '~/stores/notifications'
 
+const { unreadCount, loadNotifications } = useNotifications()
+const store = useNotificationsStore()
+const { connect, connected } = useWebSocket()
+const { isAuthenticated } = useAuth()
+
+// Track if we've loaded notifications once to prevent duplicate API calls
+const hasLoaded = useState('appheader:notifications-loaded', () => false)
+
+// Connect WebSocket immediately if authenticated, or watch for auth
 onMounted(() => {
-  // Connect WebSocket and load notifications when authenticated
-  const { connect } = useWebSocket()
-  const { isAuthenticated } = useAuth()
-  const { loadNotifications } = useNotifications()
+  console.log('[AppHeader] onMounted, isAuthenticated:', isAuthenticated.value, 'connected:', connected.value)
   
-  if (isAuthenticated.value) {
+  if (isAuthenticated.value && !connected.value) {
+    console.log('[AppHeader] Connecting WebSocket...')
     connect()
+  }
+  
+  if (isAuthenticated.value && !hasLoaded.value) {
+    hasLoaded.value = true
     loadNotifications()
+  }
+})
+
+// Also watch for auth changes
+watch(isAuthenticated, (auth) => {
+  console.log('[AppHeader] isAuthenticated changed:', auth, 'connected:', connected.value)
+  if (auth && !connected.value) {
+    console.log('[AppHeader] Connecting WebSocket after auth change...')
+    connect()
   }
 })
 </script>

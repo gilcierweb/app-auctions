@@ -24,7 +24,13 @@ pub async fn list_notifications(
         .list_by_user(user.claims().sub)
         .await
         .map_err(AppError::Database)?;
-    Ok(HttpResponse::Ok().json(notifications))
+    
+    let unread_count = notifications.iter().filter(|n| n.read_at.is_none()).count();
+    
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "notifications": notifications,
+        "unread_count": unread_count
+    })))
 }
 
 #[patch("/notifications/{id}/read")]

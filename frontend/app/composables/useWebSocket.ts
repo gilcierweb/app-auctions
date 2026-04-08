@@ -69,6 +69,18 @@ export const useWebSocket = () => {
             bidder_name: raw.payload.bidder_name,
             amount: raw.payload.amount,
             auction_title: raw.payload.auction_title,
+            is_owner: raw.payload.is_owner,
+            owner_id: raw.payload.owner_id,
+          }
+        } else if (raw.msg_type === 'new_bid_owner') {
+          msg = {
+            type: 'new_bid_owner',
+            auction_id: raw.payload.auction_id,
+            bid_id: raw.payload.bid_id,
+            bidder_id: raw.payload.bidder_id,
+            bidder_name: raw.payload.bidder_name,
+            amount: raw.payload.amount,
+            auction_title: raw.payload.auction_title,
           }
         } else if (raw.msg_type === 'outbid') {
           msg = {
@@ -90,7 +102,11 @@ export const useWebSocket = () => {
           msg = raw
         }
         console.log('WS parsed:', msg)
-        handlers.forEach(h => h(msg))
+        console.log('WS handlers count:', handlers.size)
+        handlers.forEach((h, idx) => {
+          console.log('WS calling handler', idx)
+          h(msg)
+        })
       } catch (e) {
         console.error('WS parse error:', e)
       }

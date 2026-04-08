@@ -129,7 +129,8 @@ export type WsIncomingMessage =
   | { type: 'pong' }
   | { type: 'error'; message: string }
   // Auction events
-  | { type: 'new_bid'; auction_id: string; bid_id: string; bidder_id: string; bidder_name: string; amount: string; auction_title: string }
+  | { type: 'new_bid'; auction_id: string; bid_id: string; bidder_id: string; bidder_name: string; amount: string; auction_title: string; is_owner?: boolean; owner_id?: string }
+  | { type: 'new_bid_owner'; auction_id: string; bid_id: string; bidder_id: string; bidder_name: string; amount: string; auction_title: string }
   | { type: 'outbid'; auction_id: string; auction_title: string; new_amount: string }
   | { type: 'auction_ended'; auction_id: string; auction_title: string; winner_id?: string; winning_amount?: string }
   | { type: 'auction_won'; auction_id: string; auction_title: string; winning_amount?: string }

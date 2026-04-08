@@ -1,4 +1,5 @@
 import type { WsIncomingMessage } from '~/types'
+import { useNotificationsStore } from '~/stores/notifications'
 
 export interface Notification {
   id: string
@@ -11,95 +12,134 @@ export interface Notification {
 }
 
 export const useNotifications = () => {
-  const unreadCount = useState('notifications:unread', () => 0)
-  const notifications = useState<Notification[]>('notifications:list', () => [])
+  const store = useNotificationsStore()
+  const notifications = ref<Notification[]>([])
+  const isLoading = ref(false)
   const config = useRuntimeConfig()
   const { accessToken, isAuthenticated } = useAuth()
   const { on } = useWebSocket()
-  const auctionToast = useAuctionToast()
 
-  // Listen for WebSocket auction events
-  on((msg: WsIncomingMessage) => {
-    if (msg.type === 'new_bid') {
-      auctionToast.show({
-        type: 'info',
-        title: 'Novo Lance',
-        message: `${msg.bidder_name} deu um lance de ${formatCurrency(msg.amount)} em ${msg.auction_title}`,
-        duration: 5000,
-      })
-      unreadCount.value++
-    }
+  // Listen for WebSocket auction events - always register handlers
+  const registerHandler = (type: string, handler: (msg: WsIncomingMessage) => void) => {
+    console.log('[Notifications] Registering handler for:', type)
+    on((msg: WsIncomingMessage) => {
+      console.log('[Notifications] Received WS message:', msg.type)
+      if (msg.type === type) {
+        console.log('[Notifications] Handler matched for:', type)
+        handler(msg)
+      }
+    })
+  }
+
+  // Register handlers
+  console.log('[Notifications] Registering auction event handlers...')
+  // new_bid handler - check if user is owner to increment badge
+  registerHandler('new_bid', (msg: WsIncomingMessage) => {
+    const bidMsg = msg as any
+    console.log('[Notifications] new_bid handler executed, is_owner:', bidMsg.is_owner, 'msg:', bidMsg)
     
-    if (msg.type === 'outbid') {
-      auctionToast.show({
-        type: 'warning',
-        title: 'Você foi superado!',
-        message: `Seu lance em ${msg.auction_title} foi superado. Novo valor: ${formatCurrency(msg.new_amount)}`,
-        duration: 8000,
-      })
-      unreadCount.value++
-    }
+    // Always show toast
+    store.showToast({
+      type: 'info',
+      title: bidMsg.is_owner ? 'Novo Lance no Seu Leilão' : 'Novo Lance',
+      message: `${bidMsg.bidder_name} deu um lance de ${formatCurrency(bidMsg.amount)} em ${bidMsg.auction_title}`,
+    })
     
-    if (msg.type === 'auction_won') {
-      auctionToast.show({
-        type: 'success',
-        title: 'Parabéns!',
-        message: `Você venceu o leilão "${msg.auction_title}"!`,
-        duration: 10000,
-      })
-      unreadCount.value++
-    }
-    
-    if (msg.type === 'auction_ended_owner') {
-      const hasWinner = msg.has_winner
-      auctionToast.show({
-        type: hasWinner ? 'success' : 'info',
-        title: hasWinner ? 'Leilão encerrado!' : 'Leilão encerrado sem lances',
-        message: hasWinner 
-          ? `Seu leilão "${msg.auction_title}" foi encerrado com sucesso!` 
-          : `Seu leilão "${msg.auction_title}" foi encerrado sem lances.`,
-        duration: 8000,
-      })
-      unreadCount.value++
+    // Only increment badge if this message has is_owner flag (sent specifically to owner)
+    if (bidMsg.is_owner === true) {
+      console.log('[Notifications] User IS owner, incrementing badge from', store.unreadCount, 'to', store.unreadCount + 1)
+      store.incrementUnread()
+    } else {
+      console.log('[Notifications] User is NOT owner, badge stays at', store.unreadCount)
     }
   })
 
+  registerHandler('outbid', (msg: WsIncomingMessage) => {
+    const outbidMsg = msg as Extract<WsIncomingMessage, { type: 'outbid' }>
+    store.showToast({
+      type: 'warning',
+      title: 'Você foi superado!',
+      message: `Seu lance em ${outbidMsg.auction_title} foi superado. Novo valor: ${formatCurrency(outbidMsg.new_amount)}`,
+    })
+    store.incrementUnread()
+  })
+
+  registerHandler('auction_won', (msg: WsIncomingMessage) => {
+    const wonMsg = msg as Extract<WsIncomingMessage, { type: 'auction_won' }>
+    store.showToast({
+      type: 'success',
+      title: 'Parabéns!',
+      message: `Você venceu o leilão "${wonMsg.auction_title}"!`,
+    })
+    store.incrementUnread()
+  })
+
+  registerHandler('auction_ended_owner', (msg: WsIncomingMessage) => {
+    const endedMsg = msg as Extract<WsIncomingMessage, { type: 'auction_ended_owner' }>
+    const hasWinner = endedMsg.has_winner
+    store.showToast({
+      type: hasWinner ? 'success' : 'info',
+      title: hasWinner ? 'Leilão encerrado!' : 'Leilão encerrado sem lances',
+      message: hasWinner
+        ? `Seu leilão "${endedMsg.auction_title}" foi encerrado com sucesso!`
+        : `Seu leilão "${endedMsg.auction_title}" foi encerrado sem lances.`,
+    })
+    store.incrementUnread()
+  })
+
   async function loadNotifications() {
-    if (!isAuthenticated.value) return
+    if (isLoading.value || !isAuthenticated.value) return
+    
+    isLoading.value = true
     try {
-      const response = await $fetch<{ notifications: Notification[]; unread_count: number }>(
-        `${config.public.apiBase}/notifications`,
-        { headers: { Authorization: `Bearer ${accessToken.value}` } }
-      )
-      notifications.value = response.notifications || []
-      unreadCount.value = response.unread_count || 0
-    } catch (e) {
-      console.error('Failed to load notifications:', e)
+      const response = await $fetch<{
+        notifications: Notification[]
+        unread_count: number
+      }>(`${config.public.apiBase}/notifications`, {
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      })
+      notifications.value = response.notifications
+      store.setUnread(response.unread_count)
+    } catch (error) {
+      console.error('Failed to load notifications:', error)
+    } finally {
+      isLoading.value = false
     }
   }
 
   async function markAsRead(notificationId: string) {
-    if (!isAuthenticated.value) return
     try {
       await $fetch(`${config.public.apiBase}/notifications/${notificationId}/read`, {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${accessToken.value}` }
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       })
       const notification = notifications.value.find(n => n.id === notificationId)
       if (notification && !notification.read_at) {
         notification.read_at = new Date().toISOString()
-        unreadCount.value = Math.max(0, unreadCount.value - 1)
+        store.setUnread(Math.max(0, store.unreadCount - 1))
       }
-    } catch (e) {
-      console.error('Failed to mark notification as read:', e)
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error)
+    }
+  }
+
+  async function markAllAsRead() {
+    const unread = notifications.value.filter(n => !n.read_at)
+    for (const n of unread) {
+      await markAsRead(n.id)
     }
   }
 
   return {
-    unreadCount,
+    unreadCount: computed(() => store.unreadCount),
     notifications,
     loadNotifications,
     markAsRead,
+    markAllAsRead,
   }
 }
 
@@ -129,6 +169,7 @@ export const useAuctionToast = () => {
     message: string
     duration?: number
   }) {
+    console.log('[AuctionToast] Showing toast:', options)
     toastState.value = { show: true, ...options }
     setTimeout(() => { toastState.value.show = false }, options.duration || 5000)
   }

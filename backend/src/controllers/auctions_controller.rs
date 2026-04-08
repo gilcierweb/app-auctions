@@ -501,7 +501,39 @@ pub async fn place_bid(
 
             // Notify auction owner (if not the bidder)
             if auction.owner_id != bidder_id {
-                let _ = container
+                println!("[NOTIFY] Creating notification for auction owner: {}", auction.owner_id);
+                
+                // Get owner's profile_id for WebSocket (WebSocket uses profile_id, not user_id)
+                let owner_profile = container
+                    .profiles
+                    .find_by_user_id(&auction.owner_id)
+                    .await
+                    .ok()
+                    .flatten();
+                
+                if let Some(ref profile) = owner_profile {
+                    println!("[NOTIFY] Found owner profile_id: {} for user_id: {}", profile.id, auction.owner_id);
+                    
+                    // Send WebSocket notification to owner in real-time
+                    let owner_ws_msg = WsMessage::new(
+                        "new_bid",
+                        serde_json::json!({
+                            "auction_id": auction_id,
+                            "bid_id": bid.id,
+                            "bidder_id": bidder_id,
+                            "bidder_name": bidder_name,
+                            "amount": amount.to_string(),
+                            "auction_title": auction.title,
+                            "is_owner": true,
+                            "owner_id": auction.owner_id.to_string(),
+                        }),
+                    );
+                    container.ws_state.send_to_user(profile.id, owner_ws_msg);
+                } else {
+                    println!("[NOTIFY] Warning: Could not find profile for owner user_id: {}", auction.owner_id);
+                }
+                
+                match container
                     .notifications
                     .create(&NewNotification {
                         user_id: auction.owner_id,
@@ -516,21 +548,38 @@ pub async fn place_bid(
                         }),
                         read_at: None,
                     })
-                    .await;
+                    .await
+                {
+                    Ok(n) => println!("[NOTIFY] Notification created: {:?}", n),
+                    Err(e) => println!("[NOTIFY] Failed to create notification: {}", e),
+                }
+            } else {
+                println!("[NOTIFY] Skipping owner notification - bidder is owner");
             }
 
             // Notify previous winner they were outbid
             if let Some(prev_winner_id) = previous_winner {
                 if prev_winner_id != bidder_id {
-                    let outbid_msg = WsMessage::new(
-                        "outbid",
-                        serde_json::json!({
-                            "auction_id": auction_id,
-                            "auction_title": auction.title,
-                            "new_amount": amount.to_string(),
-                        }),
-                    );
-                    container.ws_state.send_to_user(prev_winner_id, outbid_msg);
+                    // Get previous winner's profile_id for WebSocket
+                    let prev_winner_profile = container
+                        .profiles
+                        .find_by_user_id(&prev_winner_id)
+                        .await
+                        .ok()
+                        .flatten();
+                    
+                    if let Some(ref profile) = prev_winner_profile {
+                        let outbid_msg = WsMessage::new(
+                            "outbid",
+                            serde_json::json!({
+                                "auction_id": auction_id,
+                                "auction_title": auction.title,
+                                "new_amount": amount.to_string(),
+                            }),
+                        );
+                        println!("[NOTIFY] Sending outbid notification to prev winner profile_id: {}", profile.id);
+                        container.ws_state.send_to_user(profile.id, outbid_msg);
+                    }
 
                     let _ = container
                         .notifications
