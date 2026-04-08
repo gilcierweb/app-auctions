@@ -197,7 +197,7 @@ impl WsState {
         self.broadcast_to_all(message);
     }
 
-    fn broadcast_to_all(&self, message: WsMessage) {
+    pub fn broadcast_to_all(&self, message: WsMessage) {
         let conns = self.connections.lock().unwrap();
         for (_, info) in conns.iter() {
             let _ = info.addr.try_send(message.clone());

@@ -60,6 +60,32 @@ export const useWebSocket = () => {
             conversation_id: raw.payload.room,
             user_id: raw.payload.user_id || raw.payload.user,
           }
+        } else if (raw.msg_type === 'new_bid') {
+          msg = {
+            type: 'new_bid',
+            auction_id: raw.payload.auction_id,
+            bid_id: raw.payload.bid_id,
+            bidder_id: raw.payload.bidder_id,
+            bidder_name: raw.payload.bidder_name,
+            amount: raw.payload.amount,
+            auction_title: raw.payload.auction_title,
+          }
+        } else if (raw.msg_type === 'outbid') {
+          msg = {
+            type: 'outbid',
+            auction_id: raw.payload.auction_id,
+            auction_title: raw.payload.auction_title,
+            new_amount: raw.payload.new_amount,
+          }
+        } else if (raw.msg_type === 'auction_ended' || raw.msg_type === 'auction_won' || raw.msg_type === 'auction_ended_owner') {
+          msg = {
+            type: raw.msg_type,
+            auction_id: raw.payload.auction_id,
+            auction_title: raw.payload.auction_title,
+            winner_id: raw.payload.winner_id,
+            winning_amount: raw.payload.winning_amount,
+            has_winner: raw.payload.has_winner,
+          }
         } else {
           msg = raw
         }

@@ -78,7 +78,7 @@ export const useAuth = () => {
 
             // Determine redirect target
             const redirect = route.query.redirect as string
-            targetPath = redirect ? decodeURIComponent(redirect) : '/chat'
+            targetPath = redirect ? decodeURIComponent(redirect) : '/'
             loginSuccess = true
 
         } catch (e: any) {

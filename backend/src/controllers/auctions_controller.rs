@@ -4,11 +4,13 @@ use chrono::{DateTime, Utc};
 use diesel::{Connection, ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
 use uuid::Uuid;
 
-use crate::db::schema::{auction_bids, auctions};
+use crate::db::schema::{auction_bids, auctions, profiles};
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
 use crate::middleware::rbac;
 use crate::models::auction::{Auction, NewAuction};
+use crate::models::notification::NewNotification;
+use crate::ws::server::WsMessage;
 use crate::models::auction_bid::NewAuctionBid;
 use crate::models::auction_category::NewAuctionCategory;
 use crate::models::auction_favorite::NewAuctionFavorite;
@@ -88,7 +90,7 @@ pub struct SearchNearbyRequest {
 }
 
 enum PlaceBidOutcome {
-    Created(crate::models::auction_bid::AuctionBid),
+    Created(crate::models::auction_bid::AuctionBid, crate::models::auction::Auction, Option<Uuid>, bigdecimal::BigDecimal),
     TooLow,
     NotOpen,
 }
@@ -412,6 +414,19 @@ pub async fn place_bid(
     let bidder_id = user.claims().sub;
     let amount = body.amount.clone();
 
+    // Get bidder info for notifications
+    let bidder_profile = container
+        .profiles
+        .find_by_user_id(&bidder_id)
+        .await
+        .ok()
+        .flatten();
+    let bidder_name = bidder_profile
+        .as_ref()
+        .and_then(|p| p.nickname.clone())
+        .or_else(|| Some(user.claims().email.clone()))
+        .unwrap_or_else(|| "Usuário".to_string());
+
     let outcome = container
         .run(move |conn| {
             conn.transaction(|conn| {
@@ -442,6 +457,9 @@ pub async fn place_bid(
                     return Ok(PlaceBidOutcome::TooLow);
                 }
 
+                // Get previous winner for outbid notification
+                let previous_winner = highest.as_ref().map(|h| h.bidder_id);
+
                 diesel::update(
                     auction_bids::table
                         .filter(auction_bids::auction_id.eq(auction_id))
@@ -454,19 +472,86 @@ pub async fn place_bid(
                     .values(&NewAuctionBid {
                         auction_id,
                         bidder_id,
-                        amount,
+                        amount: amount.clone(),
                         is_winning: true,
                     })
                     .get_result::<crate::models::auction_bid::AuctionBid>(conn)?;
 
-                Ok(PlaceBidOutcome::Created(bid))
+                Ok(PlaceBidOutcome::Created(bid, auction, previous_winner, amount))
             })
         })
         .await
         .map_err(AppError::Database)?;
 
     match outcome {
-        PlaceBidOutcome::Created(bid) => Ok(HttpResponse::Created().json(bid)),
+        PlaceBidOutcome::Created(bid, auction, previous_winner, amount) => {
+            // WebSocket broadcast: new bid
+            let ws_msg = WsMessage::new(
+                "new_bid",
+                serde_json::json!({
+                    "auction_id": auction_id,
+                    "bid_id": bid.id,
+                    "bidder_id": bidder_id,
+                    "bidder_name": bidder_name,
+                    "amount": amount,
+                    "auction_title": auction.title,
+                }),
+            );
+            container.ws_state.broadcast_to_all(ws_msg);
+
+            // Notify auction owner (if not the bidder)
+            if auction.owner_id != bidder_id {
+                let _ = container
+                    .notifications
+                    .create(&NewNotification {
+                        user_id: auction.owner_id,
+                        notification_type: 1, // 1 = new bid on your auction
+                        title: "Novo lance no seu leilão".to_string(),
+                        payload: serde_json::json!({
+                            "auction_id": auction_id,
+                            "auction_title": auction.title,
+                            "bidder_name": bidder_name,
+                            "amount": amount.to_string(),
+                            "bid_id": bid.id,
+                        }),
+                        read_at: None,
+                    })
+                    .await;
+            }
+
+            // Notify previous winner they were outbid
+            if let Some(prev_winner_id) = previous_winner {
+                if prev_winner_id != bidder_id {
+                    let outbid_msg = WsMessage::new(
+                        "outbid",
+                        serde_json::json!({
+                            "auction_id": auction_id,
+                            "auction_title": auction.title,
+                            "new_amount": amount.to_string(),
+                        }),
+                    );
+                    container.ws_state.send_to_user(prev_winner_id, outbid_msg);
+
+                    let _ = container
+                        .notifications
+                        .create(&NewNotification {
+                            user_id: prev_winner_id,
+                            notification_type: 2, // 2 = outbid
+                            title: "Você foi superado!".to_string(),
+                            payload: serde_json::json!({
+                                "auction_id": auction_id,
+                                "auction_title": auction.title,
+                                "new_bidder_name": bidder_name,
+                                "new_amount": amount.to_string(),
+                            }),
+                            read_at: None,
+                        })
+                        .await;
+                }
+            }
+
+            Ok(HttpResponse::Created().json(bid))
+        }
         PlaceBidOutcome::TooLow => Err(AppError::Validation(t!("auctions.bid_too_low").into_owned())),
         PlaceBidOutcome::NotOpen => Err(AppError::BadRequest(t!("auctions.not_open").into_owned())),
     }
