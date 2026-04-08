@@ -214,7 +214,7 @@ const categories = ref<Category[]>([])
 // Load categories on mount
 onMounted(async () => {
   try {
-    const response = await $fetch<{categories: Category[]}>(`${config.public.apiBase}/auction-categories`)
+    const response = await authFetch<{categories: Category[]}>('/auction-categories')
     categories.value = response.categories || []
   } catch (e) {
     console.error('Error loading categories:', e)

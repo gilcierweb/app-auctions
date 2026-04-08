@@ -1,19 +1,29 @@
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
   const baseURL = config.public.apiBase || 'http://localhost:8080/api/v1'
+  const apiKey = config.public.apiKey || 'dev-api-key-change-in-production'
 
-  const authApi = async <T>(url: string, options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'; body?: any; headers?: Record<string, string> } = {}): Promise<T> => {
+  const apiFetch = async <T>(
+    url: string,
+    options: {
+      method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
+      body?: any
+      headers?: Record<string, string>
+      auth?: boolean
+    } = {}
+  ): Promise<T> => {
     const authStore = useAuthStore()
-    
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      'X-API-Key': apiKey,
     }
-    
-    if (authStore.accessToken) {
+
+    if (options.auth && authStore.accessToken) {
       headers['Authorization'] = `Bearer ${authStore.accessToken}`
     }
-    
+
     if (options.headers) {
       Object.assign(headers, options.headers)
     }
@@ -23,22 +33,29 @@ export default defineNuxtPlugin((nuxtApp) => {
         method: options.method || 'GET',
         headers,
         body: options.method !== 'GET' ? options.body : undefined,
+        credentials: 'include',
       })
       return response
     } catch (error: any) {
-      if (error.statusCode === 401 && authStore.refreshToken) {
+      if (options.auth && error.statusCode === 401 && authStore.refreshToken) {
         try {
           const refreshData = await $fetch<any>(`${baseURL}/auth/refresh`, {
             method: 'POST',
-            body: { refresh_token: authStore.refreshToken },
+            headers: {
+              'X-API-Key': apiKey,
+            },
+            credentials: 'include',
           })
-          // Use setTokens to properly update store (automatically persisted to cookies)
           authStore.setTokens(refreshData.access_token, refreshData.refresh_token)
-          
+
           const retryResponse = await $fetch<T>(`${baseURL}${url}`, {
             method: options.method || 'GET',
-            headers: { ...headers, Authorization: `Bearer ${refreshData.access_token}` },
+            headers: {
+              ...headers,
+              Authorization: `Bearer ${refreshData.access_token}`,
+            },
             body: options.method !== 'GET' ? options.body : undefined,
+            credentials: 'include',
           })
           return retryResponse
         } catch {
@@ -50,5 +67,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   }
 
-  nuxtApp.provide('api', authApi)
+  nuxtApp.provide('apiFetch', apiFetch)
+  nuxtApp.provide('api', apiFetch)
 })

@@ -60,9 +60,12 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         
         console.log('[AuthMiddleware] Attempting silent refresh via HttpOnly cookie...')
         const data = await fetcher<{ access_token: string, refresh_token: string }>(
-          `${config.public.apiBase}/auth/refresh`, 
-          { 
+          `${config.public.apiBase}/auth/refresh`,
+          {
             method: 'POST',
+            headers: {
+              'X-API-Key': config.public.apiKey,
+            },
             body: authStore.refreshToken ? { refresh_token: authStore.refreshToken } : {},
             credentials: 'include', // Crucial for HttpOnly cookies
           }

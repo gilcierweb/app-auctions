@@ -1,3 +1,4 @@
+pub mod api_key_middleware;
 pub mod auth;
 pub mod auth_middleware;
 pub mod rate_limit_middleware;

@@ -12,8 +12,10 @@ pub use crate::controllers::{
 };
 
 use actix_web::web;
+use std::sync::Arc;
+use crate::config::AppConfig;
 
-pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
+pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool, app_config: Arc<AppConfig>) {
     let openapi = ApiDoc::openapi();
 
     cfg.service(
@@ -21,6 +23,9 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool) {
     )
     .service(
         web::scope("/api/v1")
+            .wrap(crate::middleware::api_key_middleware::ApiKeyAuth::new(
+                app_config.api_key.clone(),
+            ))
             .wrap(crate::middleware::rate_limit_middleware::RateLimiter::new(
                 redis_pool.clone(),
                 crate::middleware::rate_limit_middleware::RATE_API,

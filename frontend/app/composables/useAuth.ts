@@ -35,6 +35,9 @@ export const useAuth = () => {
         try {
             const res = await $fetch(`${config.public.apiBase}/auth/register`, {
                 method: 'POST',
+                headers: {
+                    'X-API-Key': config.public.apiKey,
+                },
                 body: {
                     email,
                     password,
@@ -59,6 +62,9 @@ export const useAuth = () => {
         try {
             const data = await $fetch<AuthResponse | LoginRequiresOtpResponse>(`${config.public.apiBase}/auth/login`, {
                 method: 'POST',
+                headers: {
+                    'X-API-Key': config.public.apiKey,
+                },
                 body: { email, password, otp_code: otpCode || undefined },
                 credentials: 'include', // Crucial for HttpOnly cookies
             })
@@ -104,7 +110,10 @@ export const useAuth = () => {
             try {
                 await $fetch(`${config.public.apiBase}/auth/logout`, {
                     method: 'POST',
-                    headers: { Authorization: `Bearer ${token}` },
+                    headers: {
+                        'X-API-Key': config.public.apiKey,
+                        Authorization: `Bearer ${token}`
+                    },
                     credentials: 'include', // Clear the backend HttpOnly cookie
                 })
             } catch {
@@ -128,6 +137,9 @@ export const useAuth = () => {
             const fetcher = import.meta.client ? $fetch : useRequestFetch()
             const data = await fetcher<{ access_token: string }>(`${config.public.apiBase}/auth/refresh`, {
                 method: 'POST',
+                headers: {
+                    'X-API-Key': config.public.apiKey,
+                },
                 credentials: 'include',
             })
 
@@ -147,6 +159,9 @@ export const useAuth = () => {
         try {
             return await $fetch(`${config.public.apiBase}/auth/recover`, {
                 method: 'POST',
+                headers: {
+                    'X-API-Key': config.public.apiKey,
+                },
                 body: { email },
             })
         } catch (e: any) {
@@ -163,6 +178,9 @@ export const useAuth = () => {
         try {
             return await $fetch(`${config.public.apiBase}/auth/reset`, {
                 method: 'POST',
+                headers: {
+                    'X-API-Key': config.public.apiKey,
+                },
                 body: {
                     token,
                     password,
@@ -177,39 +195,13 @@ export const useAuth = () => {
         }
     }
 
-    /**
-     * Perform an authenticated API fetch with automatic token refresh.
-     */
-    async function authFetch<T>(url: string, opts: {
-        method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-        body?: any;
+    // Use $apiFetch from plugin - re-export with auth: true for convenience
+    const { $apiFetch } = useNuxtApp()
+    const authFetch = <T>(url: string, opts: {
+        method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
+        body?: any
         headers?: Record<string, string>
-    } = {}): Promise<T> {
-        let token = authStore.accessToken
-
-        const makeRequest = async (authToken: string): Promise<T> => {
-            return await $fetch<T>(`${config.public.apiBase}${url}`, {
-                method: opts.method || 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...opts.headers,
-                    Authorization: `Bearer ${authToken}`,
-                },
-                body: opts.body,
-            })
-        }
-
-        try {
-            return await makeRequest(token!)
-        } catch (e: any) {
-            if (e.response?.status === 401) {
-                token = await refreshAccessToken()
-                if (!token) throw new Error(t('auth.errors.unauthenticated'))
-                return await makeRequest(token)
-            }
-            throw e
-        }
-    }
+    } = {}) => $apiFetch<T>(url, { ...opts, auth: true })
 
     // Role helpers (non-breaking enhancements)
     const userRoles = computed<Role[]>(() => authStore.userRoles as Role[])

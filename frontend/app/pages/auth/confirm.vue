@@ -59,6 +59,9 @@ onMounted(async () => {
     await $fetch(`${config.public.apiBase}/auth/confirm`, {
       method: 'GET',
       query: { token },
+      headers: {
+        'X-API-Key': config.public.apiKey,
+      },
     })
     success.value = true
   } catch (e: any) {

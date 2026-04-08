@@ -309,6 +309,7 @@ export const useKeyStore = () => {
       }>(`${config.public.apiBase}/keys/${peerUserId}`, {
         headers: {
           'Content-Type': 'application/json',
+          'X-API-Key': config.public.apiKey,
           Authorization: `Bearer ${token}`,
         },
       })
@@ -375,6 +376,7 @@ export const useKeyStore = () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'X-API-Key': config.public.apiKey,
         Authorization: `Bearer ${accessToken}`,
       },
       body: {

@@ -1,3 +1,6 @@
+// -- API Types
+export type { ApiFetchFunction, ApiFetchOptions } from './api'
+
 // -- Route Meta for Authentication
 
 export interface AuthRouteMeta {

@@ -128,6 +128,7 @@ async fn main() -> std::io::Result<()> {
                 actix_web::http::header::CONTENT_TYPE,
                 actix_web::http::header::ACCEPT,
                 actix_web::http::header::ACCESS_CONTROL_REQUEST_HEADERS,
+                actix_web::http::header::HeaderName::from_static("x-api-key"),
             ])
             .supports_credentials()
             .max_age(3600);
@@ -148,7 +149,7 @@ async fn main() -> std::io::Result<()> {
             .wrap(Logger::new("%a \"%r\" %s %b %Dms"))
             .wrap(tracing_actix_web::TracingLogger::default())
             .wrap(actix_web::middleware::Compress::default())
-            .configure(|cfg| routes::router::config(cfg, pool_for_router.clone()))
+            .configure(|cfg| routes::router::config(cfg, pool_for_router.clone(), config.clone()))
             .default_service(web::route().to(not_found))
     })
         .bind((host, port))?

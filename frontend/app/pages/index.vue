@@ -762,6 +762,7 @@
 
 <script setup lang="ts">
 const config = useRuntimeConfig()
+const { authFetch } = useAuth()
 
 definePageMeta({ layout: 'landing' })
 
@@ -835,8 +836,8 @@ async function loadAuctions() {
   loading.value = true
   error.value = ''
   try {
-    const response = await $fetch<{ data: Auction[], total: number }>(
-      `${config.public.apiBase}/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc`
+    const response = await authFetch<{ data: Auction[], total: number }>(
+      `/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc`
     )
     console.log('API Response:', response)
     auctions.value = response.data || []

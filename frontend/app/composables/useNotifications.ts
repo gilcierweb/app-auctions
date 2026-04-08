@@ -97,6 +97,7 @@ export const useNotifications = () => {
         unread_count: number
       }>(`${config.public.apiBase}/notifications`, {
         headers: {
+          'X-API-Key': config.public.apiKey,
           Authorization: `Bearer ${accessToken.value}`,
         },
       })
@@ -114,6 +115,7 @@ export const useNotifications = () => {
       await $fetch(`${config.public.apiBase}/notifications/${notificationId}/read`, {
         method: 'PATCH',
         headers: {
+          'X-API-Key': config.public.apiKey,
           Authorization: `Bearer ${accessToken.value}`,
         },
       })

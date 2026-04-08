@@ -10,6 +10,9 @@ pub struct AppConfig {
     pub frontend_url: String,
     pub environment: Environment,
 
+    // API Key for frontend access
+    pub api_key: String,
+
     // Database
     pub database_url: String,
     pub db_pool_size: u32,
@@ -90,6 +93,9 @@ impl AppConfig {
                 "test" => Environment::Test,
                 _ => Environment::Development,
             },
+
+            api_key: env::var("API_KEY")
+                .unwrap_or_else(|_| "dev-api-key-change-in-production".to_string()),
 
             database_url: env::var("DATABASE_URL")?,
             db_pool_size: env::var("DB_POOL_SIZE")

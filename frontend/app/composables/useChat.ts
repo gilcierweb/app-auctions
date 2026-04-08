@@ -41,6 +41,7 @@ export const useChat = () => {
     return {
       Authorization: `Bearer ${authStore.accessToken}`,
       'Content-Type': 'application/json',
+      'X-API-Key': config.public.apiKey,
     }
   }
 

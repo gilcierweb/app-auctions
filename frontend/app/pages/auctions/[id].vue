@@ -416,9 +416,9 @@ async function loadAuction() {
 async function loadBids() {
   bidsLoading.value = true
   try {
-    // Use regular fetch - endpoint supports optional auth
-    const response = await $fetch<{ bids: AuctionBid[], total: number }>(
-      `${config.public.apiBase}/auctions/${auctionId.value}/bids`
+    // Use authFetch to include X-API-Key (endpoint supports optional JWT auth)
+    const response = await authFetch<{ bids: AuctionBid[], total: number }>(
+      `/auctions/${auctionId.value}/bids`
     )
     bids.value = response.bids || []
   } catch (e: any) {
@@ -449,29 +449,20 @@ async function placeBid() {
   if (!isValidBid.value) return
   bidding.value = true
   try {
-    const token = accessToken.value
-    
-    const response = await $fetch.raw(`${config.public.apiBase}/auctions/${auctionId.value}/bids`, {
+    await authFetch(`/auctions/${auctionId.value}/bids`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
       body: { amount: parseFloat(bidAmount.value).toFixed(2) },
     })
-    
-    if (response.ok) {
-      await loadAuction()
-      await loadBids()
-      closeModal()
-      useAlert().success('Lance realizado com sucesso!')
-    }
+
+    await loadAuction()
+    await loadBids()
+    closeModal()
+    useAlert().success('Lance realizado com sucesso!')
   } catch (e: any) {
     const status = e?.status || e?.response?.status
-    // For $fetch errors, the response data is in the error object itself
     const errorData = e?.response?._data?.error || e?._data?.error || e?.response?.data?.error
     const message = errorData?.message || e?._data?.message || e?.message || 'Erro ao realizar lance'
-    
+
     if (status === 401) {
       closeModal()
       const returnUrl = encodeURIComponent(route.fullPath)

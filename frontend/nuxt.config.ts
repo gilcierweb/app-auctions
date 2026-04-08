@@ -44,7 +44,8 @@ export default defineNuxtConfig({
             ],
         },
         // Transitions disabled temporarily to debug blank screen issue
-        pageTransition: { name: 'fade', mode: 'out-in' },
+        pageTransition: { name: 'fade', mode: 'out-in' },       
+  
     },
 
     // -- Runtime Config , 'nuxt-security'
@@ -84,6 +85,8 @@ export default defineNuxtConfig({
             stripeKey: process.env.NUXT_PUBLIC_STRIPE_KEY || '',
             // @ts-ignore
             appName: process.env.NUXT_PUBLIC_APP_NAME || 'Simple Chat',
+            // @ts-ignore
+            apiKey: process.env.NUXT_PUBLIC_API_KEY || 'dev-api-key-change-in-production',
         },
     },
 
