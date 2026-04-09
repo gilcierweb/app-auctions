@@ -11,81 +11,94 @@ export interface Notification {
   created_at: string
 }
 
+// Global flag to ensure handlers are registered only once
+let handlersRegistered = false
+
 export const useNotifications = () => {
   const store = useNotificationsStore()
   const notifications = ref<Notification[]>([])
   const isLoading = ref(false)
   const config = useRuntimeConfig()
-  const { accessToken, isAuthenticated } = useAuth()
+  const { accessToken, isAuthenticated, user } = useAuth()
   const { on } = useWebSocket()
 
-  // Listen for WebSocket auction events - always register handlers
-  const registerHandler = (type: string, handler: (msg: WsIncomingMessage) => void) => {
-    console.log('[Notifications] Registering handler for:', type)
+  // Register handlers only once globally
+  if (!handlersRegistered && import.meta.client) {
+    handlersRegistered = true
+    console.log('[Notifications] Registering auction event handlers (once)...')
+    
+    // new_bid handler - check if user is owner to increment badge
     on((msg: WsIncomingMessage) => {
-      console.log('[Notifications] Received WS message:', msg.type)
-      if (msg.type === type) {
-        console.log('[Notifications] Handler matched for:', type)
-        handler(msg)
+      if (msg.type !== 'new_bid') return
+      const bidMsg = msg as any
+      console.log('[Notifications] new_bid received, is_owner:', bidMsg.is_owner)
+      
+      // Only show toast and increment if user is the owner
+      if (bidMsg.is_owner === true) {
+        store.showToast({
+          type: 'info',
+          title: 'Novo Lance no Seu Leilão',
+          message: `${bidMsg.bidder_name} deu um lance de ${formatCurrency(bidMsg.amount)} em ${bidMsg.auction_title}`,
+        })
+        store.incrementUnread()
       }
     })
-  }
 
-  // Register handlers
-  console.log('[Notifications] Registering auction event handlers...')
-  // new_bid handler - check if user is owner to increment badge
-  registerHandler('new_bid', (msg: WsIncomingMessage) => {
-    const bidMsg = msg as any
-    console.log('[Notifications] new_bid handler executed, is_owner:', bidMsg.is_owner, 'msg:', bidMsg)
-    
-    // Always show toast
-    store.showToast({
-      type: 'info',
-      title: bidMsg.is_owner ? 'Novo Lance no Seu Leilão' : 'Novo Lance',
-      message: `${bidMsg.bidder_name} deu um lance de ${formatCurrency(bidMsg.amount)} em ${bidMsg.auction_title}`,
-    })
-    
-    // Only increment badge if this message has is_owner flag (sent specifically to owner)
-    if (bidMsg.is_owner === true) {
-      console.log('[Notifications] User IS owner, incrementing badge from', store.unreadCount, 'to', store.unreadCount + 1)
+    // outbid handler - only for the user who was outbid
+    on((msg: WsIncomingMessage) => {
+      if (msg.type !== 'outbid') return
+      const outbidMsg = msg as Extract<WsIncomingMessage, { type: 'outbid' }>
+      
+      // Only process if current user is the one being outbid
+      // Backend should send user_id in the message
+      const currentUserId = user.value?.id
+      if (outbidMsg.user_id && outbidMsg.user_id !== currentUserId) {
+        return // Not for this user
+      }
+      
+      store.showToast({
+        type: 'warning',
+        title: 'Você foi superado!',
+        message: `Seu lance em ${outbidMsg.auction_title} foi superado. Novo valor: ${formatCurrency(outbidMsg.new_amount)}`,
+      })
       store.incrementUnread()
-    } else {
-      console.log('[Notifications] User is NOT owner, badge stays at', store.unreadCount)
-    }
-  })
-
-  registerHandler('outbid', (msg: WsIncomingMessage) => {
-    const outbidMsg = msg as Extract<WsIncomingMessage, { type: 'outbid' }>
-    store.showToast({
-      type: 'warning',
-      title: 'Você foi superado!',
-      message: `Seu lance em ${outbidMsg.auction_title} foi superado. Novo valor: ${formatCurrency(outbidMsg.new_amount)}`,
     })
-    store.incrementUnread()
-  })
 
-  registerHandler('auction_won', (msg: WsIncomingMessage) => {
-    const wonMsg = msg as Extract<WsIncomingMessage, { type: 'auction_won' }>
-    store.showToast({
-      type: 'success',
-      title: 'Parabéns!',
-      message: `Você venceu o leilão "${wonMsg.auction_title}"!`,
+    // auction_won handler
+    on((msg: WsIncomingMessage) => {
+      if (msg.type !== 'auction_won') return
+      const wonMsg = msg as Extract<WsIncomingMessage, { type: 'auction_won' }>
+      
+      // Only for the winner
+      const currentUserId = user.value?.id
+      if (wonMsg.winner_id && wonMsg.winner_id !== currentUserId) {
+        return
+      }
+      
+      store.showToast({
+        type: 'success',
+        title: 'Parabéns!',
+        message: `Você venceu o leilão "${wonMsg.auction_title}"!`,
+      })
+      store.incrementUnread()
     })
-    store.incrementUnread()
-  })
 
-  registerHandler('auction_ended_owner', (msg: WsIncomingMessage) => {
-    const endedMsg = msg as Extract<WsIncomingMessage, { type: 'auction_ended_owner' }>
-    const hasWinner = endedMsg.has_winner
-    store.showToast({
-      type: hasWinner ? 'success' : 'info',
-      title: hasWinner ? 'Leilão encerrado!' : 'Leilão encerrado sem lances',
-      message: hasWinner
-        ? `Seu leilão "${endedMsg.auction_title}" foi encerrado com sucesso!`
-        : `Seu leilão "${endedMsg.auction_title}" foi encerrado sem lances.`,
+    // auction_ended_owner handler
+    on((msg: WsIncomingMessage) => {
+      if (msg.type !== 'auction_ended_owner') return
+      const endedMsg = msg as Extract<WsIncomingMessage, { type: 'auction_ended_owner' }>
+      const hasWinner = endedMsg.has_winner
+      
+      store.showToast({
+        type: hasWinner ? 'success' : 'info',
+        title: hasWinner ? 'Leilão encerrado!' : 'Leilão encerrado sem lances',
+        message: hasWinner
+          ? `Seu leilão "${endedMsg.auction_title}" foi encerrado com sucesso!`
+          : `Seu leilão "${endedMsg.auction_title}" foi encerrado sem lances.`,
+      })
+      store.incrementUnread()
     })
-    store.incrementUnread()
-  })
+  }
 
   async function loadNotifications() {
     if (isLoading.value || !isAuthenticated.value) return

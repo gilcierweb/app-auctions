@@ -88,8 +88,17 @@ export const useWebSocket = () => {
             auction_id: raw.payload.auction_id,
             auction_title: raw.payload.auction_title,
             new_amount: raw.payload.new_amount,
+            user_id: raw.payload.user_id,
           }
-        } else if (raw.msg_type === 'auction_ended' || raw.msg_type === 'auction_won' || raw.msg_type === 'auction_ended_owner') {
+        } else if (raw.msg_type === 'auction_won') {
+          msg = {
+            type: 'auction_won',
+            auction_id: raw.payload.auction_id,
+            auction_title: raw.payload.auction_title,
+            winning_amount: raw.payload.winning_amount,
+            winner_id: raw.payload.winner_id,
+          }
+        } else if (raw.msg_type === 'auction_ended' || raw.msg_type === 'auction_ended_owner') {
           msg = {
             type: raw.msg_type,
             auction_id: raw.payload.auction_id,
