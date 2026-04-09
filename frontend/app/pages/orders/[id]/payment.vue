@@ -236,14 +236,27 @@ interface OrderItem {
 
 const route = useRoute()
 const router = useRouter()
-const { authFetch } = useAuth()
+const { authFetch } = useAuth() // Mantido para ação de pagamento
 
-const order = ref<Order | null>(null)
+const orderId = computed(() => route.params.id as string)
+
+// SSR-friendly data fetching com useApi
+const { 
+  data: order, 
+  pending: loadingOrder, 
+  error: orderError 
+} = useApi<Order>(() => `/orders/${orderId.value}`, {
+  server: true,
+  watch: [orderId],
+  default: () => null,
+})
+
+// Order items - carregar lazy (não crítico para SSR inicial)
 const orderItems = ref<OrderItem[]>([])
-const loading = ref(true)
-const error = ref('')
-const processing = ref(false)
+const loadingItems = ref(false)
 
+// Payment form state
+const processing = ref(false)
 const paymentMethod = ref('credit_card')
 const card = ref({
   number: '',
@@ -252,7 +265,12 @@ const card = ref({
   holder: '',
 })
 
-const orderId = computed(() => route.params.id as string)
+// Computed combinado
+const loading = computed(() => loadingOrder.value || loadingItems.value)
+const error = computed(() => {
+  if (orderError.value) return 'Erro ao carregar o pedido. Tente novamente.'
+  return ''
+})
 
 const isValidPayment = computed(() => {
   if (paymentMethod.value === 'credit_card') {
@@ -273,18 +291,15 @@ function formatCurrency(value: string | null | undefined): string {
   }).format(num)
 }
 
-async function loadOrder() {
-  loading.value = true
-  error.value = ''
+async function loadOrderItems() {
+  loadingItems.value = true
   try {
-    order.value = await authFetch<Order>(`/orders/${orderId.value}`)
-    // Load order items
     const items = await authFetch<OrderItem[]>(`/orders/${orderId.value}/items`)
     orderItems.value = items
   } catch (e: any) {
-    error.value = 'Erro ao carregar o pedido. Tente novamente.'
+    console.error('Failed to load items:', e)
   } finally {
-    loading.value = false
+    loadingItems.value = false
   }
 }
 
@@ -315,7 +330,9 @@ async function processPayment() {
   }
 }
 
+// SSR: useApi já carrega order automaticamente no servidor
+// Cliente: Carrega items adicionais após montagem
 onMounted(() => {
-  loadOrder()
+  loadOrderItems()
 })
 </script>

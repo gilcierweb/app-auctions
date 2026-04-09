@@ -215,9 +215,11 @@ interface PaginationInfo {
   total_pages: number
 }
 
+// SSR-friendly data fetching com useApi
+// authFetch mantido para ações (POST buy-now)
 const { authFetch } = useAuth()
 
-// 1. First declare all reactive state
+// 1. Reactive state
 const filters = reactive({
   q: '',
   category_id: '',
@@ -226,27 +228,25 @@ const filters = reactive({
 
 const sort = ref('created_at:desc')
 const currentPage = ref(1)
-const loading = ref(false)
-const error = ref('')
 
-// 2. Then declare computed that depend on state
-// Build query params as computed for reactive URL
+// 2. Query params computed
 const queryParams = computed(() => {
   const parts = sort.value.split(':')
   const sortBy = parts[0] || 'created_at'
   const sortOrder = parts[1] || 'desc'
 
-  const params = new URLSearchParams()
-  params.append('page', currentPage.value.toString())
-  params.append('per_page', '12')
-  params.append('sort_by', sortBy)
-  params.append('sort_order', sortOrder)
+  const params: Record<string, string> = {
+    page: currentPage.value.toString(),
+    per_page: '12',
+    sort_by: sortBy,
+    sort_order: sortOrder,
+  }
 
-  if (filters.q) params.append('q', filters.q)
-  if (filters.category_id) params.append('category_id', filters.category_id)
-  if (filters.status) params.append('status', filters.status)
+  if (filters.q) params.q = filters.q
+  if (filters.category_id) params.category_id = filters.category_id
+  if (filters.status) params.status = filters.status
 
-  return params.toString()
+  return params
 })
 
 interface AuctionsResponse {
@@ -254,26 +254,29 @@ interface AuctionsResponse {
   pagination: PaginationInfo
 }
 
-// 3. useAsyncData with authFetch - gives us pending + cache + auth
-const { data, pending, error: fetchError, refresh } = useAsyncData<AuctionsResponse>(
-  () => `auctions-${queryParams.value}`, // cache key
-  () => authFetch<AuctionsResponse>(`/auctions/search?${queryParams.value}`),
-  {
-    server: false, // Don't run on SSR (authFetch needs client)
-    watch: [queryParams], // Auto refetch when params change
-    default: () => ({ data: [], pagination: { page: 1, per_page: 12, total: 0, total_pages: 0 } }),
-  }
-)
+// 3. useApi com SSR habilitado!
+const { 
+  data: auctionsData, 
+  pending, 
+  error: fetchError, 
+  refresh 
+} = useApi<AuctionsResponse>(() => `/auctions/search`, {
+  server: true, // ✅ SSR habilitado!
+  query: queryParams.value,
+  watch: [queryParams],
+  default: () => ({ data: [], pagination: { page: 1, per_page: 12, total: 0, total_pages: 0 } }),
+})
 
 // 4. Computed from fetched data
-const auctions = computed(() => data.value?.data || [])
-const pagination = computed(() => data.value?.pagination || null)
+const auctions = computed(() => auctionsData.value?.data || [])
+const pagination = computed(() => auctionsData.value?.pagination || null)
 
-// Sync fetchError with our error ref for template
-watch(fetchError, (err) => {
-  if (err) {
-    error.value = 'Erro ao carregar leilões. Tente novamente.'
+// Error message formatado
+const error = computed(() => {
+  if (fetchError.value) {
+    return 'Erro ao carregar leilões. Tente novamente.'
   }
+  return ''
 })
 
 const visiblePages = computed(() => {
@@ -325,7 +328,6 @@ function getStatusLabel(auction: Auction): string {
 }
 
 async function loadAuctions() {
-  error.value = ''
   await refresh()
 }
 

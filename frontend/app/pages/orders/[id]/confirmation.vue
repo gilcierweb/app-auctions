@@ -67,12 +67,18 @@ interface Order {
 }
 
 const route = useRoute()
-const { authFetch } = useAuth()
-
-const order = ref<Order | null>(null)
-const loading = ref(true)
-
 const orderId = computed(() => route.params.id as string)
+
+// SSR-friendly data fetching com useApi
+const { 
+  data: order, 
+  pending: loading, 
+  error: fetchError 
+} = useApi<Order>(() => `/orders/${orderId.value}`, {
+  server: true,
+  watch: [orderId],
+  default: () => null,
+})
 
 function formatCurrency(value: string | null | undefined): string {
   if (!value) return 'R$ 0,00'
@@ -83,17 +89,6 @@ function formatCurrency(value: string | null | undefined): string {
   }).format(num)
 }
 
-async function loadOrder() {
-  try {
-    order.value = await authFetch<Order>(`/orders/${orderId.value}`)
-  } catch (e) {
-    // Order not found
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(() => {
-  loadOrder()
-})
+// SSR: useApi já executa automaticamente no servidor
+// Cliente: Recebe dados via payload extraction
 </script>

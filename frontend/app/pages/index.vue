@@ -762,18 +762,9 @@
 
 <script setup lang="ts">
 const config = useRuntimeConfig()
-const { authFetch } = useAuth()
 
-definePageMeta({ layout: 'landing' })
-
-useHead({
-  title: 'AutoLeilão - A maior plataforma de leilões de veículos do Brasil',
-  meta: [
-    { name: 'description', content: 'Compre e venda veículos em leilões ao vivo. Carros, motos, caminhões com total segurança e transparência.' }
-  ]
-})
-
-interface Auction {
+// SSR-friendly data fetching com useApi
+interface FeaturedAuction {
   id: string
   title: string
   description?: string
@@ -790,9 +781,34 @@ interface Auction {
   owner?: { nickname?: string; email?: string }
 }
 
-const auctions = ref<Auction[]>([])
-const loading = ref(true)
-const error = ref('')
+// Carregar leilões em destaque com SSR
+const { 
+  data: auctionsData, 
+  pending: loading, 
+  error: fetchError,
+  refresh: refreshAuctions 
+} = useApi<{ data: FeaturedAuction[], total: number }>(
+  '/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc',
+  {
+    server: true,
+    default: () => ({ data: [], total: 0 }),
+  }
+)
+
+const auctions = computed(() => auctionsData.value?.data || [])
+const error = computed(() => {
+  if (fetchError.value) return 'Erro ao carregar leilões'
+  return ''
+})
+
+definePageMeta({ layout: 'landing' })
+
+useHead({
+  title: 'AutoLeilão - A maior plataforma de leilões de veículos do Brasil',
+  meta: [
+    { name: 'description', content: 'Compre e venda veículos em leilões ao vivo. Carros, motos, caminhões com total segurança e transparência.' }
+  ]
+})
 
 function formatCurrency(value: string | null | undefined, currency = 'BRL'): string {
   if (!value) return 'R$ 0,00'
@@ -820,39 +836,24 @@ function formatTimeRemaining(endAt: string): string {
   return `${hours}h ${minutes}m`
 }
 
-function getPrimaryImage(auction: Auction): string {
+function getPrimaryImage(auction: FeaturedAuction): string {
   if (auction.images && auction.images.length > 0) {
     const primary = auction.images.find(img => img.is_primary)
-    return primary?.url || auction.images[0].url
+    return primary?.url || auction.images[0]?.url || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&h=400&fit=crop'
   }
   return 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&h=400&fit=crop'
 }
 
-function getSellerName(auction: Auction): string {
+function getSellerName(auction: FeaturedAuction): string {
   return auction.owner?.nickname || auction.owner?.email?.split('@')[0] || 'Vendedor'
 }
 
 async function loadAuctions() {
-  loading.value = true
-  error.value = ''
-  try {
-    const response = await authFetch<{ data: Auction[], total: number }>(
-      `/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc`
-    )
-    console.log('API Response:', response)
-    auctions.value = response.data || []
-    console.log('Auctions loaded:', auctions.value.length)
-  } catch (e: any) {
-    error.value = 'Erro ao carregar leilões'
-    console.error('Failed to load auctions:', e)
-  } finally {
-    loading.value = false
-  }
+  await refreshAuctions()
 }
 
-onMounted(() => {
-  loadAuctions()
-})
+// SSR: useApi já executa automaticamente no servidor
+// Cliente: Recebe dados via payload extraction (sem novo fetch!)
 
 
 </script>

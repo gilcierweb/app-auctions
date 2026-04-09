@@ -158,10 +158,27 @@ interface AuctionCategory {
   name: string
 }
 
-const { authFetch } = useAuth()
-const auctions = ref<Auction[]>([])
-const categories = ref<AuctionCategory[]>([])
-const loading = ref(false)
+// SSR-friendly data fetching com useApi
+const { authFetch } = useAuth() // Mantido para ações (DELETE)
+
+const { 
+  data: auctionsData, 
+  pending: loading, 
+  error: auctionsError,
+  refresh: refreshAuctions 
+} = useApi<Auction[]>('/auctions', {
+  server: true,
+  default: () => [],
+})
+
+const { 
+  data: categoriesData,
+  refresh: refreshCategories 
+} = useApi<AuctionCategory[]>('/auction-categories', {
+  server: true,
+  default: () => [],
+})
+
 const selected = ref(new Set<string>())
 
 const filters = reactive({
@@ -169,6 +186,9 @@ const filters = reactive({
   category_id: '',
   status: -1,
 })
+
+const auctions = computed(() => auctionsData.value || [])
+const categories = computed(() => categoriesData.value || [])
 
 const filteredAuctions = computed(() => {
   return auctions.value.filter((item) => {
@@ -206,17 +226,12 @@ function formatDate(value: string) {
   return new Date(value).toLocaleString('pt-BR')
 }
 
-async function loadCategories() {
-  categories.value = await authFetch<AuctionCategory[]>('/auction-categories')
+async function loadAuctions() {
+  await refreshAuctions()
 }
 
-async function loadAuctions() {
-  loading.value = true
-  try {
-    auctions.value = await authFetch<Auction[]>('/auctions')
-  } finally {
-    loading.value = false
-  }
+async function loadCategories() {
+  await refreshCategories()
 }
 
 async function deleteAuction(id: string) {
@@ -226,13 +241,12 @@ async function deleteAuction(id: string) {
     await authFetch(`/auctions/${id}`, {
       method: 'DELETE',
     })
-    await loadAuctions()
+    await refreshAuctions()
   } catch (e: any) {
     alert('Erro ao excluir leilão: ' + (e?.data?.message || 'Erro desconhecido'))
   }
 }
 
-onMounted(async () => {
-  await Promise.all([loadCategories(), loadAuctions()])
-})
+// SSR: useApi já executa automaticamente no servidor
+// Cliente: Recebe dados via payload extraction (sem novo fetch!)
 </script>

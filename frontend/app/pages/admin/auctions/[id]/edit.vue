@@ -79,10 +79,9 @@ const form = ref({
   currency: 'BRL',
 })
 
-const loading = ref(true)
 const saving = ref(false)
-const error = ref('')
 const success = ref(false)
+const formError = ref('') // Erros de formulário (submit)
 
 interface Category {
   id: string
@@ -105,40 +104,57 @@ interface Auction {
   currency: string
 }
 
-const categories = ref<Category[]>([])
+// SSR-friendly data fetching com useApi
+const auctionIdComputed = computed(() => route.params.id as string)
 
-// Load categories and auction data
-onMounted(async () => {
-  try {
-    const [categoriesData, auctionData] = await Promise.all([
-      authFetch<{ categories: Category[] }>('/auction-categories'),
-      authFetch<Auction>(`/auctions/${auctionId}`)
-    ])
-
-    categories.value = categoriesData.categories || []
-
-    // Populate form with auction data
-    form.value = {
-      title: auctionData.title,
-      category_id: auctionData.category_id,
-      description: auctionData.description || '',
-      starting_price: auctionData.starting_price,
-      min_increment: auctionData.min_increment,
-      reserve_price: auctionData.reserve_price || '',
-      buy_now_price: auctionData.buy_now_price || '',
-      status: auctionData.status,
-      start_at: formatDateTimeLocal(auctionData.start_at),
-      end_at: formatDateTimeLocal(auctionData.end_at),
-      location_text: auctionData.location_text || '',
-      currency: auctionData.currency,
-    }
-  } catch (e: any) {
-    error.value = 'Erro ao carregar dados do leilão'
-    console.error('Error loading auction:', e)
-  } finally {
-    loading.value = false
-  }
+const { 
+  data: categoriesData,
+  pending: loadingCategories 
+} = useApi<{ categories: Category[] }>('/auction-categories', {
+  server: true,
+  default: () => ({ categories: [] }),
 })
+
+const {
+  data: auctionData,
+  pending: loadingAuction,
+  error: auctionError,
+} = useApi<Auction>(() => `/auctions/${auctionIdComputed.value}`, {
+  server: true,
+  watch: [auctionIdComputed],
+  default: () => null,
+})
+
+const categories = computed(() => categoriesData.value?.categories || [])
+const loading = computed(() => loadingCategories.value || loadingAuction.value)
+
+// Error message combinado (fetch + form)
+const error = computed(() => {
+  if (auctionError.value) {
+    return 'Erro ao carregar dados do leilão'
+  }
+  return formError.value
+})
+
+// Populate form when auction data arrives
+watch(auctionData, (auction) => {
+  if (auction) {
+    form.value = {
+      title: auction.title,
+      category_id: auction.category_id,
+      description: auction.description || '',
+      starting_price: auction.starting_price,
+      min_increment: auction.min_increment,
+      reserve_price: auction.reserve_price || '',
+      buy_now_price: auction.buy_now_price || '',
+      status: auction.status,
+      start_at: formatDateTimeLocal(auction.start_at),
+      end_at: formatDateTimeLocal(auction.end_at),
+      location_text: auction.location_text || '',
+      currency: auction.currency,
+    }
+  }
+}, { immediate: true })
 
 function formatDateTimeLocal(dateStr: string): string {
   const date = new Date(dateStr)
@@ -147,7 +163,7 @@ function formatDateTimeLocal(dateStr: string): string {
 
 async function handleSubmit() {
   saving.value = true
-  error.value = ''
+  formError.value = ''
   success.value = false
 
   try {
@@ -174,7 +190,7 @@ async function handleSubmit() {
       router.push('/admin/auctions')
     }, 1500)
   } catch (e: any) {
-    error.value = e?.data?.message || 'Erro ao atualizar leilão. Tente novamente.'
+    formError.value = e?.data?.message || 'Erro ao atualizar leilão. Tente novamente.'
     console.error('Error updating auction:', e)
   } finally {
     saving.value = false

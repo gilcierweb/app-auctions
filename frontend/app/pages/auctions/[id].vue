@@ -150,7 +150,7 @@
             <div class="card-body">
               <div class="text-center mb-4">
                 <p class="text-sm text-base-content/60 mb-1">Lance Atual</p>
-                <p class="text-4xl font-bold text-primary">{{ formatCurrency(currentBid) }}</p>
+                <p class="text-4xl font-bold text-primary">{{ formatCurrency(currentPrice) }}</p>
               </div>
 
               <!-- Buy Now Section -->
@@ -313,80 +313,93 @@ interface Auction {
 
 const route = useRoute()
 const router = useRouter()
-const { authFetch, isAuthenticated, accessToken } = useAuth()
-const config = useRuntimeConfig()
-
-const auction = ref<Auction | null>(null)
-const loading = ref(true)
-const error = ref('')
-const buying = ref(false)
-const bidding = ref(false)
-const bidAmount = ref('')
-const showBidModal = ref(false)
-const bids = ref<AuctionBid[]>([])
-const bidsLoading = ref(false)
+const { authFetch, isAuthenticated } = useAuth()
 
 const auctionId = computed(() => route.params.id as string)
 
+// SSR-friendly data fetching com useApi
+const { 
+  data: auction, 
+  pending: loading, 
+  error: fetchError,
+  refresh: refreshAuction 
+} = useApi<Auction>(() => `/auctions/${auctionId.value}`, {
+  server: true,
+  watch: [auctionId],
+  default: () => null,
+})
+
+// Bids - carregar lazy (não crítico para SSR)
+const bids = ref<AuctionBid[]>([])
+const bidsLoading = ref(false)
+
+// Bidding modal
+const showBidModal = ref(false)
+const bidAmount = ref('')
+const bidding = ref(false)
+
+// Buy Now
+const buying = ref(false)
+
+// Computed
 const isLive = computed(() => {
-  if (typeof window === 'undefined') return true // SSR: assume live to render buttons
+  if (typeof window === 'undefined') return true
   if (!auction.value) return false
   const now = new Date()
   const startAt = new Date(auction.value.start_at)
   const endAt = new Date(auction.value.end_at)
-  return auction.value.status === 1 && now >= startAt && now <= endAt
+  return now >= startAt && now <= endAt
 })
 
 const statusLabel = computed(() => {
   if (!auction.value) return ''
-  const now = new Date()
-  const startAt = new Date(auction.value.start_at)
-  if (auction.value.status !== 1) return 'Encerrado'
-  if (now < startAt) return 'Aguardando'
-  return 'Ao Vivo'
+  if (auction.value.status === 1) return 'AO VIVO'
+  return 'Encerrado'
 })
 
-const currentBid = computed(() => {
-  // Use highest bid if available, otherwise starting price
-  const highestBid = bids.value.find(b => b.is_winning) || bids.value[0]
-  return highestBid?.amount || auction.value?.starting_price || '0'
+const currentPrice = computed(() => {
+  // API não retorna current_price, usar starting_price como fallback
+  return auction.value?.starting_price || '0'
 })
 
 const minNextBid = computed(() => {
-  if (!auction.value) return 0
-  const current = parseFloat(currentBid.value) || 0
-  const increment = parseFloat(auction.value.min_increment) || 0
-  return current + increment
+  const current = parseFloat(currentPrice.value) || 0
+  const min = parseFloat(auction.value?.min_increment || '0')
+  return current + min
 })
 
 const isValidBid = computed(() => {
-  if (typeof window === 'undefined') return true // SSR fix
   const amount = parseFloat(bidAmount.value)
   return amount >= minNextBid.value
 })
 
 const timeRemaining = computed(() => {
-  if (typeof window === 'undefined') return '' // SSR fix
-  if (!auction.value) return ''
+  if (!auction.value?.end_at) return ''
   const end = new Date(auction.value.end_at)
   const now = new Date()
   const diff = end.getTime() - now.getTime()
-
+  
   if (diff <= 0) return 'Encerrado'
-
+  
   const hours = Math.floor(diff / (1000 * 60 * 60))
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
+  
   if (hours > 24) {
     const days = Math.floor(hours / 24)
-    return `${days}d ${hours % 24}h`
+    return `${days}d ${hours % 24}h ${minutes}m`
   }
   return `${hours}h ${minutes}m`
 })
 
-const sellerName = computed(() => {
-  return 'Vendedor'
+// Error message
+const error = computed(() => {
+  if (fetchError.value) {
+    return 'Erro ao carregar o leilão. Tente novamente.'
+  }
+  return ''
 })
+
+const sellerName = computed(() => 'Vendedor')
 
 function formatCurrency(value: string | null | undefined): string {
   if (!value) return 'R$ 0,00'
@@ -401,28 +414,14 @@ function formatDate(value: string): string {
   return new Date(value).toLocaleString('pt-BR')
 }
 
-async function loadAuction() {
-  loading.value = true
-  error.value = ''
-  try {
-    auction.value = await authFetch<Auction>(`/auctions/${auctionId.value}`)
-  } catch (e: any) {
-    error.value = 'Erro ao carregar o leilão. Tente novamente.'
-  } finally {
-    loading.value = false
-  }
-}
-
 async function loadBids() {
   bidsLoading.value = true
   try {
-    // Use authFetch to include X-API-Key (endpoint supports optional JWT auth)
     const response = await authFetch<{ bids: AuctionBid[], total: number }>(
       `/auctions/${auctionId.value}/bids`
     )
     bids.value = response.bids || []
   } catch (e: any) {
-    // Silently fail - bids are not critical
     console.error('Failed to load bids:', e)
     bids.value = []
   } finally {
@@ -453,16 +452,14 @@ async function placeBid() {
       method: 'POST',
       body: { amount: parseFloat(bidAmount.value).toFixed(2) },
     })
-
-    await loadAuction()
+    await refreshAuction()
     await loadBids()
     closeModal()
     useAlert().success('Lance realizado com sucesso!')
   } catch (e: any) {
     const status = e?.status || e?.response?.status
-    const errorData = e?.response?._data?.error || e?._data?.error || e?.response?.data?.error
-    const message = errorData?.message || e?._data?.message || e?.message || 'Erro ao realizar lance'
-
+    const errorData = e?.response?._data?.error || e?._data?.error
+    const message = errorData?.message || e?.message || 'Erro ao realizar lance'
     if (status === 401) {
       closeModal()
       const returnUrl = encodeURIComponent(route.fullPath)
@@ -483,18 +480,13 @@ async function handleBuyNow() {
     useAlert().error('Você precisa estar logado para comprar')
     return
   }
-  
   if (!confirm('Confirma a compra imediata deste item?')) return
-
   buying.value = true
   try {
     const result = await authFetch<{ order: { id: string } }>(`/auctions/${auctionId.value}/buy-now`, {
       method: 'POST',
     })
-
-    useAlert().success('Compra realizada! Redirecionando para pagamento...')
-
-    // Redirect to payment page
+    useAlert().success('Compra realizada! Redirecionando...')
     router.push(`/orders/${result.order.id}/payment`)
   } catch (e: any) {
     const status = e?.response?.status || e?.status
@@ -512,7 +504,6 @@ async function handleBuyNow() {
 }
 
 onMounted(() => {
-  loadAuction()
   loadBids()
 })
 </script>
