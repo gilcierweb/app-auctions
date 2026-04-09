@@ -54,6 +54,10 @@ export function useApi<T>(
   // Construir URL completa
   const fullUrl = computed(() => {
     const path = typeof url === 'function' ? url() : url
+    // Guarda contra path invalido (null, undefined, vazio, placeholder, invalid, ou empty)
+    if (!path || path === 'null' || path === 'undefined' || path === '' || path.includes('/invalid') || path.includes('/placeholder') || path.includes('/empty')) {
+      return '' // Retorna string vazia para impedir requisição inválida
+    }
     const queryString = options.query 
       ? '?' + new URLSearchParams(options.query).toString()
       : ''
@@ -115,8 +119,11 @@ export function useAuthApi<T>(
     ...options,
     onResponseError({ response }) {
       if (response.status === 401) {
-        authStore.logout()
-        router.push('/auth/login')
+        // Nao faz logout automatico - deixa o middleware/auth.global.ts tratar
+        // Apenas redireciona para login se necessario
+        if (!authStore.isAuthenticated) {
+          router.push('/auth/login')
+        }
       }
     },
   })

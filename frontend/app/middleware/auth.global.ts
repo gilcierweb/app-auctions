@@ -48,14 +48,18 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // Read auth directly from the Pinia store.
   const authStore = useAuthStore()
 
-  // Session Hydration: If accessToken is missing or expired, but we have a user (from persist)
-  if ((!authStore.accessToken || authStore.isTokenExpired) && authStore.user && path !== '/auth/login') {
+  // Session Hydration: Sempre tentar refresh se temos user mas nao temos token valido
+  // O refresh token esta no cookie HttpOnly - nao depende do store!
+  const shouldAttemptRefresh = (!authStore.accessToken || authStore.isTokenExpired) 
+    && authStore.user 
+    && path !== '/auth/login'
+  
+  if (shouldAttemptRefresh) {
     // SILENT REFRESH via Proxy /api/proxy
     // O proxy permite que o SSR acesse cookies HttpOnly via useRequestHeaders
-    // Isso elimina o "defer to client" e permite SSR com autenticação real
     if (import.meta.client) {
       try {
-        console.log('[AuthMiddleware] Attempting silent refresh via HttpOnly cookie...')
+        console.log('[Auth] Silent refresh...')
         
         // Usar proxy /api/proxy para preservar cookies HttpOnly
         const data = await $fetch<{ access_token: string, refresh_token: string }>(
@@ -68,21 +72,15 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         )
         
         authStore.setTokens(data.access_token, data.refresh_token)
-      } catch (e) {
-        console.error('[AuthMiddleware] Silent refresh failed on client:', e)
-        // Only logout if on client and the refresh actually failed (invalid session)
-        if (requiresAuth) {
-          authStore.logout()
-        }
+        console.log('[Auth] Refresh OK')
+      } catch (e: any) {
+        // Silent fail - não desloga automaticamente
       } finally {
-        // Hydration phase is over, back to strict token checks
         authStore.isInitialHydration = false
       }
     } else {
-      // On Server (SSR): Usar o proxy que consegue acessar cookies via useRequestHeaders
-      // Isso permite SSR com autenticação real, não mais "defer to client"
+      // On Server (SSR): Tentar refresh via proxy
       try {
-        console.log('[AuthMiddleware] SSR: attempting silent refresh via proxy...')
         
         // O proxy /api/proxy vai usar useRequestHeaders(['cookie']) para pegar cookies
         const data = await $fetch<{ access_token: string, refresh_token: string }>(
@@ -95,13 +93,13 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         )
         
         authStore.setTokens(data.access_token, data.refresh_token)
-        console.log('[AuthMiddleware] SSR: silent refresh successful')
-      } catch (e) {
-        console.log('[AuthMiddleware] SSR: silent refresh failed (will retry on client):', e)
-        // Não faz logout no SSR - deixa o cliente tentar
+      } catch {
+        // SSR refresh falhou - cliente vai tentar
         authStore.isInitialHydration = false
       }
     }
+  } else {
+    authStore.isInitialHydration = false
   }
 
   const isAuthenticated = authStore.isAuthenticated && !authStore.isTokenExpired

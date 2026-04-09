@@ -78,13 +78,16 @@ export const useAuth = () => {
                 }
             }
 
+            // Type guard: agora sabemos que é AuthResponse
+            const authData = data as AuthResponse
+
             // Store tokens in Pinia (access_token stays in memory)
-            authStore.setTokens(data.access_token, data.refresh_token)
-            authStore.setUser(data.user)
+            authStore.setTokens(authData.access_token, authData.refresh_token)
+            authStore.setUser(authData.user)
 
             // Upload keys if not yet done
             const keyStore = useKeyStore()
-            await keyStore.ensureKeys(data.access_token)
+            await keyStore.ensureKeys(authData.access_token)
 
             // Determine redirect target
             const redirect = route.query.redirect as string
@@ -134,8 +137,8 @@ export const useAuth = () => {
 
     async function refreshAccessToken(): Promise<string | null> {
         try {
-            const fetcher = import.meta.client ? $fetch : useRequestFetch()
-            const data = await fetcher<{ access_token: string }>(`${config.public.apiBase}/auth/refresh`, {
+            // Usar proxy /api/proxy para refresh (preserva cookies HttpOnly)
+            const data = await $fetch<{ access_token: string }>('/api/proxy/auth/refresh', {
                 method: 'POST',
                 headers: {
                     'X-API-Key': config.public.apiKey,
@@ -148,7 +151,7 @@ export const useAuth = () => {
 
             return data.access_token
         } catch {
-            await logout(true)
+            // Nao faz logout - apenas retorna null para o caller tratar
             return null
         }
     }

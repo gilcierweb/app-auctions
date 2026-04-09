@@ -214,9 +214,12 @@ const {
   pending: loading, 
   error: fetchError,
   refresh: refreshAuction 
-} = useApi<Auction>(() => `/auctions/${auctionId.value}`, {
-  server: true,
-  watch: [auctionId], // Recarrega quando ID muda
+} = useApi<Auction>(() => {
+  const id = auctionId.value
+  return id && id !== 'undefined' ? `/auctions/${id}` : '/auctions/invalid'
+}, {
+  server: false, // Client-side only
+  watch: [auctionId],
   default: () => null,
 })
 

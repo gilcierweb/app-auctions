@@ -240,13 +240,16 @@ const { authFetch } = useAuth() // Mantido para ação de pagamento
 
 const orderId = computed(() => route.params.id as string)
 
-// SSR-friendly data fetching com useApi
+// Data fetching com useApi (client-side only)
 const { 
   data: order, 
   pending: loadingOrder, 
   error: orderError 
-} = useApi<Order>(() => `/orders/${orderId.value}`, {
-  server: true,
+} = useApi<Order>(() => {
+  const id = orderId.value
+  return id && id !== 'undefined' ? `/orders/${id}` : '/orders/invalid'
+}, {
+  server: false, // Client-side only
   watch: [orderId],
   default: () => null,
 })

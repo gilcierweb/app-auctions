@@ -48,56 +48,62 @@
           </span>
         </NuxtLink>
 
-        <!-- Admin Dashboard Link - show only for admin, seller, or moderator -->
-        <NuxtLink v-if="canAccessAdmin" to="/admin/dashboard" class="btn btn-ghost btn-circle hidden sm:flex" title="Painel Admin">
-          <span class="icon-[tabler--dashboard] size-5"></span>
-        </NuxtLink>
+        <ClientOnly>
+          <!-- Admin Dashboard Link - show only for admin, seller, or moderator -->
+          <NuxtLink v-if="canAccessAdmin" to="/admin/dashboard" class="btn btn-ghost btn-circle hidden sm:flex" title="Painel Admin">
+            <span class="icon-[tabler--dashboard] size-5"></span>
+          </NuxtLink>
 
-        <!-- Auth buttons - show login/register when not authenticated -->
-        <template v-if="!isAuthenticated">
-          <NuxtLink class="btn btn-ghost hidden sm:flex" to="/auth/login">Entrar</NuxtLink>
-        </template>
-        <!-- Logout button - show when authenticated -->
-        <template v-else>
-          <button class="btn btn-ghost hidden sm:flex" @click="handleLogout">
-            <span class="icon-[tabler--logout] size-5"></span>
-            <span class="hidden sm:inline">Sair</span>
-          </button>
-        </template>
+          <!-- Auth buttons - show login/register when not authenticated -->
+          <template v-if="!isAuthenticated">
+            <NuxtLink class="btn btn-ghost hidden sm:flex" to="/auth/login">Entrar</NuxtLink>
+          </template>
+          <!-- Logout button - show when authenticated -->
+          <template v-else>
+            <button class="btn btn-ghost hidden sm:flex" @click="handleLogout">
+              <span class="icon-[tabler--logout] size-5"></span>
+              <span class="hidden sm:inline">Sair</span>
+            </button>
+          </template>
+        </ClientOnly>
         
-        <div class="dropdown relative inline-flex md:hidden">
-          <button id="dropdown-nav" type="button" class="dropdown-toggle btn btn-text btn-secondary btn-square" aria-haspopup="menu" aria-expanded="false" aria-label="Menu">
-            <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
-            <span class="icon-[tabler--x] dropdown-open:block hidden size-5"></span>
-          </button>
-          <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-60" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-nav">
-            <li><NuxtLink class="dropdown-item" to="/#auctions">Leilões</NuxtLink></li>
-            <li><NuxtLink class="dropdown-item" to="/#categories">Categorias</NuxtLink></li>
-            <li><NuxtLink class="dropdown-item" to="/#how-it-works">Como Funciona</NuxtLink></li>
-            <li><NuxtLink class="dropdown-item" to="/#faq">FAQ</NuxtLink></li>
-            <li v-if="canAccessAdmin"><NuxtLink class="dropdown-item" to="/admin/dashboard">Painel Admin</NuxtLink></li>
-            <li class="dropdown-footer gap-2">
-              <NuxtLink v-if="!isAuthenticated" to="/auth/login" class="btn btn-primary btn-soft w-full">Entrar</NuxtLink>
-              <button v-else class="btn btn-primary btn-soft w-full" @click="handleLogout">Sair</button>
-            </li>
-          </ul>
-        </div>
-        <!-- Create auction button - show only for admin, seller, or bidder roles -->
-        <NuxtLink v-if="canCreateAuction" class="btn btn-primary max-md:btn-square" to="/auctions/new">
-          <span class="max-md:hidden flex items-center gap-1">
-            <span class="icon-[tabler--plus]"></span>
-            Criar Leilão
-          </span>
-          <span class="icon-[tabler--plus] md:hidden"></span>
-        </NuxtLink>
-        <!-- Register button - show when not authenticated -->
-        <NuxtLink v-else-if="!isAuthenticated" class="btn btn-primary max-md:btn-square" to="/auth/register">
-          <span class="max-md:hidden flex items-center gap-1">
-            <span class="icon-[tabler--plus]"></span>
-            Registrar
-          </span>
-          <span class="icon-[tabler--plus] md:hidden"></span>
-        </NuxtLink>
+        <ClientOnly>
+          <div class="dropdown relative inline-flex md:hidden">
+            <button id="dropdown-nav" type="button" class="dropdown-toggle btn btn-text btn-secondary btn-square" aria-haspopup="menu" aria-expanded="false" aria-label="Menu">
+              <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
+              <span class="icon-[tabler--x] dropdown-open:block hidden size-5"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-60" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-nav">
+              <li><NuxtLink class="dropdown-item" to="/#auctions">Leilões</NuxtLink></li>
+              <li><NuxtLink class="dropdown-item" to="/#categories">Categorias</NuxtLink></li>
+              <li><NuxtLink class="dropdown-item" to="/#how-it-works">Como Funciona</NuxtLink></li>
+              <li><NuxtLink class="dropdown-item" to="/#faq">FAQ</NuxtLink></li>
+              <li v-if="canAccessAdmin"><NuxtLink class="dropdown-item" to="/admin/dashboard">Painel Admin</NuxtLink></li>
+              <li class="dropdown-footer gap-2">
+                <NuxtLink v-if="!isAuthenticated" to="/auth/login" class="btn btn-primary btn-soft w-full">Entrar</NuxtLink>
+                <button v-else class="btn btn-primary btn-soft w-full" @click="handleLogout">Sair</button>
+              </li>
+            </ul>
+          </div>
+        </ClientOnly>
+        <ClientOnly>
+          <!-- Create auction button - show only for admin, seller, or bidder roles -->
+          <NuxtLink v-if="canCreateAuction" class="btn btn-primary max-md:btn-square" to="/auctions/new">
+            <span class="max-md:hidden flex items-center gap-1">
+              <span class="icon-[tabler--plus]"></span>
+              Criar Leilão
+            </span>
+            <span class="icon-[tabler--plus] md:hidden"></span>
+          </NuxtLink>
+          <!-- Register button - show when not authenticated -->
+          <NuxtLink v-else-if="!isAuthenticated" class="btn btn-primary max-md:btn-square" to="/auth/register">
+            <span class="max-md:hidden flex items-center gap-1">
+              <span class="icon-[tabler--plus]"></span>
+              Registrar
+            </span>
+            <span class="icon-[tabler--plus] md:hidden"></span>
+          </NuxtLink>
+        </ClientOnly>
       </div>
     </nav>
   </div>

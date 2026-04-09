@@ -16,6 +16,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 use validator::Validate;
 
+const PATH_COOKIE_HTTP_ONLY: &str = "/api";
 // --Request/Response DTOs
 
 #[derive(Debug, Deserialize, Validate, ToSchema)]
@@ -329,8 +330,9 @@ pub async fn login(
         .map_err(AppError::Database)?;
 
     // Create HttpOnly cookie for the refresh token
+    // Path /api para incluir /api/v1/auth e /api/proxy
     let mut cookie = Cookie::build("refresh_token", refresh_token_plain.clone())
-        .path("/api/v1/auth")
+        .path(PATH_COOKIE_HTTP_ONLY)
         .http_only(true)
         .same_site(SameSite::Lax)
         .max_age(CookieDuration::seconds(container.config.jwt_refresh_expiry_secs as i64))
@@ -451,9 +453,9 @@ pub async fn refresh(
         .await
         .map_err(AppError::Database)?;
 
-    // Refresh cookie
+    // Refresh cookie - path /api para incluir /api/proxy
     let mut cookie = Cookie::build("refresh_token", new_refresh_plain.clone())
-        .path("/api/v1/auth")
+        .path(PATH_COOKIE_HTTP_ONLY)
         .http_only(true)
         .same_site(SameSite::Lax)
         .max_age(CookieDuration::seconds(container.config.jwt_refresh_expiry_secs as i64))
@@ -502,9 +504,9 @@ pub async fn logout(
         }
     }
 
-    // Clear the HttpOnly cookie
+    // Clear the HttpOnly cookie - path /api para incluir /api/proxy
     let cookie = Cookie::build("refresh_token", "")
-        .path("/api/v1/auth")
+        .path(PATH_COOKIE_HTTP_ONLY)
         .max_age(CookieDuration::seconds(0))
         .finish();
 
@@ -586,7 +588,7 @@ pub async fn reset_password(
         .map_err(AppError::Database)?;
 
     let clear_cookie = Cookie::build("refresh_token", "")
-        .path("/api/v1/auth")
+        .path(PATH_COOKIE_HTTP_ONLY)
         .max_age(CookieDuration::seconds(0))
         .finish();
 
@@ -755,7 +757,7 @@ pub async fn change_password(
         .map_err(AppError::Database)?;
 
     let clear_cookie = Cookie::build("refresh_token", "")
-        .path("/api/v1/auth")
+        .path(PATH_COOKIE_HTTP_ONLY)
         .max_age(CookieDuration::seconds(0))
         .finish();
 

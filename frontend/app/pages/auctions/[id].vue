@@ -1,19 +1,19 @@
 <template>
   <div class="min-h-screen bg-base-100">
-    <div class="container mx-auto px-4 py-8">
-      <!-- Loading State -->
-      <div v-if="loading" class="flex justify-center py-20">
-        <span class="loading loading-spinner loading-lg text-primary"></span>
-      </div>
+      <div class="container mx-auto px-4 py-8">
+        <!-- Loading State -->
+        <div v-if="loading" class="flex justify-center py-20">
+          <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
 
-      <!-- Error State -->
-      <div v-else-if="error" class="alert alert-error max-w-2xl mx-auto">
-        <span class="icon-[tabler--alert-circle] size-6"></span>
-        <span>{{ error }}</span>
-      </div>
+        <!-- Error State -->
+        <div v-else-if="error" class="alert alert-error max-w-2xl mx-auto">
+          <span class="icon-[tabler--alert-circle] size-6"></span>
+          <span>{{ error }}</span>
+        </div>
 
-      <!-- Auction Detail -->
-      <div v-else-if="auction" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Auction Detail -->
+        <div v-else-if="auction" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Left Column: Images & Info -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Breadcrumb -->
@@ -154,47 +154,51 @@
               </div>
 
               <!-- Buy Now Section -->
-              <div v-if="auction.buy_now_price && isLive" class="divider">ou</div>
+              <ClientOnly>
+                <div v-if="auction.buy_now_price && isLive" class="divider">ou</div>
 
-              <div v-if="auction.buy_now_price && isLive" class="text-center mb-4">
-                <p class="text-sm text-base-content/60 mb-1">Comprar Agora</p>
-                <p class="text-3xl font-bold text-success">{{ formatCurrency(auction.buy_now_price) }}</p>
-              </div>
+                <div v-if="auction.buy_now_price && isLive" class="text-center mb-4">
+                  <p class="text-sm text-base-content/60 mb-1">Comprar Agora</p>
+                  <p class="text-3xl font-bold text-success">{{ formatCurrency(auction.buy_now_price) }}</p>
+                </div>
+              </ClientOnly>
 
               <!-- Action Buttons -->
-              <div class="space-y-3">
-                <button
-                  v-show="isLive"
-                  class="btn btn-primary btn-lg w-full gap-2"
-                  aria-haspopup="dialog"
-                  aria-expanded="false"
-                  aria-controls="bid-modal"
-                  @click="openModal"
-                  :disabled="buying"
-                >
-                  <span class="icon-[tabler--gavel] size-5"></span>
-                  Dar Lance
-                </button>
+              <ClientOnly>
+                <div class="space-y-3">
+                  <button
+                    v-show="isLive"
+                    class="btn btn-primary btn-lg w-full gap-2"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="bid-modal"
+                    @click="openModal"
+                    :disabled="buying"
+                  >
+                    <span class="icon-[tabler--gavel] size-5"></span>
+                    Dar Lance
+                  </button>
 
-                <button
-                  v-show="auction.buy_now_price && isLive"
-                  class="btn btn-success btn-lg w-full gap-2"
-                  @click="handleBuyNow"
-                  :disabled="buying"
-                >
-                  <span v-if="buying" class="loading loading-spinner loading-sm"></span>
-                  <span v-else class="icon-[tabler--shopping-cart] size-5"></span>
-                  {{ buying ? 'Processando...' : 'Comprar Agora' }}
-                </button>
+                  <button
+                    v-show="auction.buy_now_price && isLive"
+                    class="btn btn-success btn-lg w-full gap-2"
+                    @click="handleBuyNow"
+                    :disabled="buying"
+                  >
+                    <span v-if="buying" class="loading loading-spinner loading-sm"></span>
+                    <span v-else class="icon-[tabler--shopping-cart] size-5"></span>
+                    {{ buying ? 'Processando...' : 'Comprar Agora' }}
+                  </button>
 
-                <button
-                  v-show="!isLive"
-                  class="btn btn-disabled btn-lg w-full"
-                  disabled
-                >
-                  Leilão Encerrado
-                </button>
-              </div>
+                  <button
+                    v-show="!isLive"
+                    class="btn btn-disabled btn-lg w-full"
+                    disabled
+                  >
+                    Leilão Encerrado
+                  </button>
+                </div>
+              </ClientOnly>
 
               <!-- Auction End Info -->
               <div class="mt-4 p-3 bg-base-200 rounded-lg">
@@ -315,17 +319,23 @@ const route = useRoute()
 const router = useRouter()
 const { authFetch, isAuthenticated } = useAuth()
 
-const auctionId = computed(() => route.params.id as string)
+// Data fetching com SSR - aguardar ID valido
+const auctionId = computed(() => {
+  const id = route.params.id as string
+  return id && id !== 'undefined' ? id : ''
+})
 
-// SSR-friendly data fetching com useApi
 const { 
   data: auction, 
   pending: loading, 
   error: fetchError,
   refresh: refreshAuction 
-} = useApi<Auction>(() => `/auctions/${auctionId.value}`, {
-  server: true,
-  watch: [auctionId],
+} = useApi<Auction>(() => {
+  const id = auctionId.value
+  // Só retorna URL quando ID é valido
+  return id ? `/auctions/${id}` : ''
+}, {
+  server: true, // SSR para carregamento rápido
   default: () => null,
 })
 
@@ -340,6 +350,13 @@ const bidding = ref(false)
 
 // Buy Now
 const buying = ref(false)
+
+// Carregar bids quando auction for carregado
+watch(auction, (auctionData) => {
+  if (auctionData) {
+    loadBids()
+  }
+}, { immediate: true })
 
 // Computed
 const isLive = computed(() => {
@@ -358,7 +375,10 @@ const statusLabel = computed(() => {
 })
 
 const currentPrice = computed(() => {
-  // API não retorna current_price, usar starting_price como fallback
+  // Usar o maior lance atual, ou starting_price como fallback
+  if (bids.value && bids.value.length > 0 && bids.value[0]) {
+    return bids.value[0].amount // Primeiro lance é o maior (ordenado)
+  }
   return auction.value?.starting_price || '0'
 })
 
@@ -391,7 +411,7 @@ const timeRemaining = computed(() => {
   return `${hours}h ${minutes}m`
 })
 
-// Error message
+// Error message - so mostra erro quando tem dados de erro real
 const error = computed(() => {
   if (fetchError.value) {
     return 'Erro ao carregar o leilão. Tente novamente.'
@@ -503,7 +523,5 @@ async function handleBuyNow() {
   }
 }
 
-onMounted(() => {
-  loadBids()
-})
+// onMounted não necessario - loadBids chamado via watch(auction)
 </script>

@@ -39,7 +39,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     } catch (error: any) {
       if (options.auth && error.statusCode === 401 && authStore.refreshToken) {
         try {
-          const refreshData = await $fetch<any>(`${baseURL}/auth/refresh`, {
+          // Usar proxy /api/proxy para refresh (preserva cookies HttpOnly)
+          const refreshData = await $fetch<any>('/api/proxy/auth/refresh', {
             method: 'POST',
             headers: {
               'X-API-Key': apiKey,
@@ -59,7 +60,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           })
           return retryResponse
         } catch {
-          await authStore.logout()
+          // Nao faz logout - apenas propaga o erro para o caller tratar
           throw createError({ statusCode: 401, statusMessage: 'Session expired' })
         }
       }

@@ -21,6 +21,9 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool, ap
     cfg.service(
         SwaggerUi::new("/swagger-ui/{_:.*}").url("/api-docs/openapi.json", openapi.clone()),
     )
+    // WebSocket route - OUTSIDE /api/v1 scope (no API key middleware)
+    // Authentication is done via JWT token in the first message
+    .service(web::resource("/ws").route(web::get().to(crate::ws::server::ws_handler)))
     .service(
         web::scope("/api/v1")
             .wrap(crate::middleware::api_key_middleware::ApiKeyAuth::new(
@@ -122,9 +125,7 @@ pub fn config(cfg: &mut web::ServiceConfig, redis_pool: deadpool_redis::Pool, ap
             // Keys routes
             .service(keys_controller::upload_keys)
             .service(keys_controller::get_prekey_bundle)
-            // WebSocket token endpoint
-            .service(ws_controller::get_ws_token)
-            // WebSocket route (inside /api/v1 scope)
-            .service(web::resource("/ws").route(web::get().to(crate::ws::server::ws_handler))),
+            // WebSocket token endpoint (still needs API key for HTTP)
+            .service(ws_controller::get_ws_token),
     );
 }

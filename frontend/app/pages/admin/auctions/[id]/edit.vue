@@ -119,8 +119,11 @@ const {
   data: auctionData,
   pending: loadingAuction,
   error: auctionError,
-} = useApi<Auction>(() => `/auctions/${auctionIdComputed.value}`, {
-  server: true,
+} = useApi<Auction>(() => {
+  const id = auctionIdComputed.value
+  return id && id !== 'undefined' ? `/auctions/${id}` : '/auctions/invalid'
+}, {
+  server: false, // Client-side only
   watch: [auctionIdComputed],
   default: () => null,
 })
