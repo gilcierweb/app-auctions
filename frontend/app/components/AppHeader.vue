@@ -47,7 +47,12 @@
             {{ store.unreadCount > 9 ? '9+' : store.unreadCount }}
           </span>
         </NuxtLink>
-        
+
+        <!-- Admin Dashboard Link - show only for admin, seller, or moderator -->
+        <NuxtLink v-if="canAccessAdmin" to="/admin/dashboard" class="btn btn-ghost btn-circle hidden sm:flex" title="Painel Admin">
+          <span class="icon-[tabler--dashboard] size-5"></span>
+        </NuxtLink>
+
         <!-- Auth buttons - show login/register when not authenticated -->
         <template v-if="!isAuthenticated">
           <NuxtLink class="btn btn-ghost hidden sm:flex" to="/auth/login">Entrar</NuxtLink>
@@ -70,6 +75,7 @@
             <li><NuxtLink class="dropdown-item" to="/#categories">Categorias</NuxtLink></li>
             <li><NuxtLink class="dropdown-item" to="/#how-it-works">Como Funciona</NuxtLink></li>
             <li><NuxtLink class="dropdown-item" to="/#faq">FAQ</NuxtLink></li>
+            <li v-if="canAccessAdmin"><NuxtLink class="dropdown-item" to="/admin/dashboard">Painel Admin</NuxtLink></li>
             <li class="dropdown-footer gap-2">
               <NuxtLink v-if="!isAuthenticated" to="/auth/login" class="btn btn-primary btn-soft w-full">Entrar</NuxtLink>
               <button v-else class="btn btn-primary btn-soft w-full" @click="handleLogout">Sair</button>
@@ -108,6 +114,11 @@ const { isAuthenticated, logout, hasAnyRole } = useAuth()
 // Check if user can create auctions (admin, seller, or bidder)
 const canCreateAuction = computed(() => {
   return hasAnyRole.value(['admin', 'seller', 'bidder'])
+})
+
+// Check if user can access admin panel (admin, seller, or moderator)
+const canAccessAdmin = computed(() => {
+  return isAuthenticated.value && hasAnyRole.value(['admin', 'seller', 'moderator'])
 })
 
 // Wrapper for logout to handle click events properly

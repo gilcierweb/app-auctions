@@ -10,16 +10,10 @@
           <span class="icon-[tabler--refresh] size-4"></span>
           Atualizar
         </button>
-        <button
-          class="btn join-item btn-primary"
-          aria-haspopup="dialog"
-          aria-expanded="false"
-          aria-controls="auction-modal"
-          data-overlay="#auction-modal"
-        >
+        <NuxtLink to="/admin/auctions/new" class="btn join-item btn-primary">
           <span class="icon-[tabler--plus] size-4"></span>
           Novo Leilão
-        </button>
+        </NuxtLink>
       </div>
     </div>
 
@@ -96,6 +90,7 @@
             <th>Fim</th>
             <th>Lance Min.</th>
             <th>Visualizações</th>
+            <th>Ações</th>
           </tr>
           </thead>
           <tbody>
@@ -115,122 +110,25 @@
             <td>{{ formatDate(item.end_at) }}</td>
             <td>{{ item.min_increment }}</td>
             <td>{{ item.view_count }}</td>
+            <td>
+              <div class="flex gap-1">
+                <NuxtLink :to="`/admin/auctions/${item.id}`" class="btn btn-ghost btn-xs btn-square" title="Visualizar">
+                  <span class="icon-[tabler--eye] size-4"></span>
+                </NuxtLink>
+                <NuxtLink :to="`/admin/auctions/${item.id}/edit`" class="btn btn-ghost btn-xs btn-square" title="Editar">
+                  <span class="icon-[tabler--edit] size-4"></span>
+                </NuxtLink>
+                <button class="btn btn-ghost btn-xs btn-square text-error" title="Excluir" @click="deleteAuction(item.id)">
+                  <span class="icon-[tabler--trash] size-4"></span>
+                </button>
+              </div>
+            </td>
           </tr>
           <tr v-if="!loading && filteredAuctions.length === 0">
-            <td colspan="8" class="text-center text-base-content/60">Nenhum leilão para os filtros aplicados.</td>
+            <td colspan="9" class="text-center text-base-content/60">Nenhum leilão para os filtros aplicados.</td>
           </tr>
           </tbody>
         </table>
-      </div>
-    </div>
-
-    <div
-      id="auction-modal"
-      class="overlay modal overlay-open:opacity-100 overlay-open:duration-300 hidden"
-      role="dialog"
-      tabindex="-1"
-    >
-      <div class="modal-dialog modal-dialog-lg">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h3 class="modal-title">Criar Leilão</h3>
-            <button
-              type="button"
-              class="btn btn-text btn-circle btn-sm absolute end-3 top-3"
-              aria-label="Close"
-              data-overlay="#auction-modal"
-            >
-              <span class="icon-[tabler--x] size-4"></span>
-            </button>
-          </div>
-          <div class="modal-body space-y-4">
-            <div class="grid gap-3 md:grid-cols-2">
-              <div>
-                <label class="label"><span class="label-text">Título</span></label>
-                <input v-model="form.title" class="input" placeholder="Ex: BMW X5 2023" />
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Categoria</span></label>
-                <select v-model="form.category_id" class="select">
-                  <option value="">Selecione...</option>
-                  <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                </select>
-              </div>
-              <div class="md:col-span-2">
-                <label class="label"><span class="label-text">Descrição</span></label>
-                <textarea v-model="form.description" class="textarea" rows="3" placeholder="Detalhes do item em leilão"></textarea>
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Preço Inicial</span></label>
-                <input v-model="form.starting_price" class="input" placeholder="1000.00" />
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Incremento Mínimo</span></label>
-                <input v-model="form.min_increment" class="input" placeholder="100.00" />
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Moeda</span></label>
-                <select v-model="form.currency" class="select">
-                  <option value="USD">USD</option>
-                  <option value="BRL">BRL</option>
-                  <option value="EUR">EUR</option>
-                </select>
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Reserva</span></label>
-                <input v-model="form.reserve_price" class="input" placeholder="Opcional" />
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Início</span></label>
-                <input v-model="form.start_at" class="input" type="datetime-local" />
-              </div>
-              <div>
-                <label class="label"><span class="label-text">Fim</span></label>
-                <input v-model="form.end_at" class="input" type="datetime-local" />
-              </div>
-            </div>
-
-            <div class="rounded-box border border-base-300 p-3">
-              <p class="mb-2 text-sm font-medium">Configurações</p>
-              <div class="grid gap-2 md:grid-cols-2">
-                <label class="label cursor-pointer justify-start gap-3">
-                  <input v-model="form.is_featured" type="checkbox" class="switch switch-primary" />
-                  <span class="label-text">Destaque na Home</span>
-                </label>
-                <label class="label cursor-pointer justify-start gap-3">
-                  <input v-model="form.accept_terms" type="checkbox" class="checkbox checkbox-primary" />
-                  <span class="label-text">Confirmo os termos de publicação</span>
-                </label>
-              </div>
-              <div class="mt-2">
-                <p class="mb-1 text-sm">Tipo de anúncio</p>
-                <div class="join">
-                  <label class="btn join-item">
-                    <input v-model="form.auction_mode" class="radio radio-primary mr-2" type="radio" value="normal" />
-                    Normal
-                  </label>
-                  <label class="btn join-item">
-                    <input v-model="form.auction_mode" class="radio radio-primary mr-2" type="radio" value="live" />
-                    Live
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label class="label"><span class="label-text">Imagens</span></label>
-              <input class="file-input" type="file" multiple @change="onFileChange" />
-              <p class="mt-1 text-xs text-base-content/60">Após criar, as imagens serão registradas em `/auctions/{id}/images`.</p>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-soft btn-secondary" data-overlay="#auction-modal">Cancelar</button>
-            <button type="button" class="btn btn-primary" :disabled="submitting" @click="createAuction">
-              <span class="icon-[tabler--device-floppy] size-4"></span>
-              Salvar Leilão
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -264,30 +162,12 @@ const { authFetch } = useAuth()
 const auctions = ref<Auction[]>([])
 const categories = ref<AuctionCategory[]>([])
 const loading = ref(false)
-const submitting = ref(false)
 const selected = ref(new Set<string>())
-const imageFiles = ref<File[]>([])
 
 const filters = reactive({
   search: '',
   category_id: '',
   status: -1,
-})
-
-const form = reactive({
-  title: '',
-  category_id: '',
-  description: '',
-  starting_price: '1000.00',
-  min_increment: '100.00',
-  reserve_price: '',
-  buy_now_price: '',
-  currency: 'USD',
-  start_at: '',
-  end_at: '',
-  is_featured: false,
-  accept_terms: false,
-  auction_mode: 'normal',
 })
 
 const filteredAuctions = computed(() => {
@@ -322,17 +202,8 @@ function resetFilters() {
   filters.status = -1
 }
 
-function onFileChange(event: Event) {
-  const target = event.target as HTMLInputElement
-  imageFiles.value = target.files ? Array.from(target.files) : []
-}
-
 function formatDate(value: string) {
   return new Date(value).toLocaleString('pt-BR')
-}
-
-function toApiDate(value: string) {
-  return value ? new Date(value).toISOString() : new Date().toISOString()
 }
 
 async function loadCategories() {
@@ -348,42 +219,16 @@ async function loadAuctions() {
   }
 }
 
-async function createAuction() {
-  if (!form.accept_terms) return
+async function deleteAuction(id: string) {
+  if (!confirm('Tem certeza que deseja excluir este leilão?')) return
 
-  submitting.value = true
   try {
-    const created = await authFetch<Auction>('/auctions', {
-      method: 'POST',
-      body: {
-        category_id: form.category_id || null,
-        title: form.title,
-        description: form.description || null,
-        start_at: toApiDate(form.start_at),
-        end_at: toApiDate(form.end_at),
-        starting_price: form.starting_price,
-        min_increment: form.min_increment,
-        reserve_price: form.reserve_price || null,
-        buy_now_price: form.buy_now_price || null,
-        currency: form.currency,
-      },
+    await authFetch(`/auctions/${id}`, {
+      method: 'DELETE',
     })
-
-    for (const [index, file] of imageFiles.value.entries()) {
-      await authFetch(`/auctions/${created.id}/images`, {
-        method: 'POST',
-        body: {
-          storage_provider: 1,
-          url: file.name,
-          sort_order: index,
-          is_primary: index === 0,
-        },
-      })
-    }
-
     await loadAuctions()
-  } finally {
-    submitting.value = false
+  } catch (e: any) {
+    alert('Erro ao excluir leilão: ' + (e?.data?.message || 'Erro desconhecido'))
   }
 }
 

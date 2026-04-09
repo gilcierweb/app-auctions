@@ -7,14 +7,14 @@
         <p class="text-base-content/70">Visão geral da plataforma</p>
       </div>
       <div class="flex gap-2">
-        <button class="btn btn-soft btn-primary">
-          <span class="icon-[tabler--refresh] size-4"></span>
+        <button class="btn btn-soft btn-primary" :disabled="loading" @click="loadDashboard">
+          <span class="icon-[tabler--refresh] size-4" :class="{ 'animate-spin': loading }"></span>
           Atualizar
         </button>
-        <button class="btn btn-primary">
+        <NuxtLink to="/admin/auctions/new" class="btn btn-primary">
           <span class="icon-[tabler--plus] size-4"></span>
           Novo Leilão
-        </button>
+        </NuxtLink>
       </div>
     </div>
 
@@ -30,7 +30,7 @@
             </div>
             <div>
               <p class="text-base-content/60 text-sm">Leilões Ativos</p>
-              <p class="text-2xl font-bold">24</p>
+              <p class="text-2xl font-bold">{{ stats.activeAuctions }}</p>
             </div>
           </div>
         </div>
@@ -44,8 +44,8 @@
               </div>
             </div>
             <div>
-              <p class="text-base-content/60 text-sm">Usuários</p>
-              <p class="text-2xl font-bold">1,284</p>
+              <p class="text-base-content/60 text-sm">Total Leilões</p>
+              <p class="text-2xl font-bold">{{ stats.totalAuctions }}</p>
             </div>
           </div>
         </div>
@@ -147,93 +147,80 @@
         <h3 class="card-title">Leilões Recentes</h3>
         <NuxtLink to="/admin/auctions" class="btn btn-text btn-sm">Ver todos</NuxtLink>
       </div>
-      <div class="overflow-x-auto">
-        <table class="table">
-          <thead>
-          <tr>
-            <th>Veículo</th>
-            <th>Vendedor</th>
-            <th>Lance Atual</th>
-            <th>Status</th>
-            <th>Termina em</th>
-            <th>Ações</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr>
-            <td>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="size-10 rounded-lg">
-                    <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=100&h=100&fit=crop"
-                         alt="car"/>
+      <div class="card-body p-4">
+        <!-- Loading -->
+        <div v-if="loading" class="flex justify-center py-8">
+          <span class="loading loading-spinner loading-lg"></span>
+        </div>
+
+        <!-- Error -->
+        <div v-else-if="error" class="alert alert-error">
+          <span class="icon-[tabler--alert-circle] size-5"></span>
+          <span>{{ error }}</span>
+        </div>
+
+        <!-- Empty State -->
+        <div v-else-if="recentAuctions.length === 0" class="text-center py-8">
+          <span class="icon-[tabler--gavel-off] size-12 text-base-content/20"></span>
+          <h3 class="text-lg font-medium mt-2">Nenhum leilão</h3>
+          <p class="text-base-content/60 text-sm mt-1">Crie um novo leilão para começar</p>
+          <NuxtLink to="/admin/auctions/new" class="btn btn-primary btn-sm mt-4">
+            <span class="icon-[tabler--plus] size-4"></span>
+            Criar Leilão
+          </NuxtLink>
+        </div>
+
+        <!-- Table -->
+        <div v-else class="overflow-x-auto">
+          <table class="table">
+            <thead>
+            <tr>
+              <th>Veículo</th>
+              <th>Vendedor</th>
+              <th>Lance Atual</th>
+              <th>Status</th>
+              <th>Termina em</th>
+              <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+              <tr v-for="auction in recentAuctions" :key="auction.id" class="hover:bg-base-200/50">
+                <td>
+                  <div class="flex items-center gap-3">
+                    <div class="avatar">
+                      <div class="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <span class="icon-[tabler--car] size-5 text-primary"></span>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="font-medium">{{ auction.title }}</p>
+                      <p class="text-xs text-base-content/60">{{ auction.location_text || 'Local não informado' }}</p>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <p class="font-medium">BMW X5 xDrive30i</p>
-                  <p class="text-xs text-base-content/60">2023 • 15.000 km</p>
-                </div>
-              </div>
-            </td>
-            <td>João Silva</td>
-            <td class="font-semibold text-primary">R$ 285.000</td>
-            <td><span class="badge badge-soft badge-success">Ativo</span></td>
-            <td>2h 34m</td>
-            <td>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--eye] size-4"></span></button>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--pencil] size-4"></span></button>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="size-10 rounded-lg">
-                    <img src="https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=100&h=100&fit=crop"
-                         alt="car"/>
+                </td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="icon-[tabler--user] size-4 text-base-content/50"></span>
+                    <span class="font-mono text-xs">{{ auction.owner_id.slice(0, 8) }}...</span>
                   </div>
-                </div>
-                <div>
-                  <p class="font-medium">Harley Davidson Fat Boy</p>
-                  <p class="text-xs text-base-content/60">2022 • 8.500 km</p>
-                </div>
-              </div>
-            </td>
-            <td>Maria Santos</td>
-            <td class="font-semibold text-primary">R$ 68.500</td>
-            <td><span class="badge badge-soft badge-warning">Encerrando</span></td>
-            <td>45m</td>
-            <td>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--eye] size-4"></span></button>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--pencil] size-4"></span></button>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="size-10 rounded-lg">
-                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100&h=100&fit=crop"
-                         alt="car"/>
+                </td>
+                <td class="font-semibold text-primary">{{ formatCurrency(auction.current_price || auction.starting_price, auction.currency) }}</td>
+                <td><span :class="getStatusBadgeClass(auction.status)">{{ getStatusLabel(auction.status) }}</span></td>
+                <td>{{ getTimeRemaining(auction.end_at) }}</td>
+                <td>
+                  <div class="flex gap-1">
+                    <NuxtLink :to="`/admin/auctions/${auction.id}`" class="btn btn-circle btn-text btn-sm" title="Visualizar">
+                      <span class="icon-[tabler--eye] size-4"></span>
+                    </NuxtLink>
+                    <NuxtLink :to="`/admin/auctions/${auction.id}/edit`" class="btn btn-circle btn-text btn-sm" title="Editar">
+                      <span class="icon-[tabler--pencil] size-4"></span>
+                    </NuxtLink>
                   </div>
-                </div>
-                <div>
-                  <p class="font-medium">Porsche 911 Carrera</p>
-                  <p class="text-xs text-base-content/60">2024 • 0 km</p>
-                </div>
-              </div>
-            </td>
-            <td>Carlos Mendes</td>
-            <td class="font-semibold text-primary">R$ 520.000</td>
-            <td><span class="badge badge-soft badge-info">Novo</span></td>
-            <td>5h 12m</td>
-            <td>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--eye] size-4"></span></button>
-              <button class="btn btn-circle btn-text btn-sm"><span class="icon-[tabler--pencil] size-4"></span></button>
-            </td>
-          </tr>
-          </tbody>
-        </table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -246,5 +233,85 @@ definePageMeta({
   requiredRoles: ['admin'],
 })
 
-const {t} = useI18n()
+interface Auction {
+  id: string
+  title: string
+  starting_price: number
+  current_price?: number
+  min_increment: number
+  status: number
+  start_at: string
+  end_at: string
+  owner_id: string
+  category_id?: string
+  location_text?: string
+  currency: string
+}
+
+const { authFetch } = useAuth()
+const loading = ref(false)
+const error = ref('')
+
+const recentAuctions = ref<Auction[]>([])
+
+const stats = computed(() => ({
+  totalAuctions: recentAuctions.value.length,
+  activeAuctions: recentAuctions.value.filter(a => a.status === 1).length
+}))
+
+function getStatusBadgeClass(status: number): string {
+  const classes: Record<number, string> = {
+    1: 'badge badge-soft badge-success',
+    2: 'badge badge-soft badge-warning',
+    3: 'badge badge-soft badge-error',
+    4: 'badge badge-soft badge-ghost'
+  }
+  return classes[status] || 'badge badge-soft'
+}
+
+function getStatusLabel(status: number): string {
+  const labels: Record<number, string> = {
+    1: 'Ativo',
+    2: 'Pausado',
+    3: 'Encerrado',
+    4: 'Cancelado'
+  }
+  return labels[status] || `Status ${status}`
+}
+
+function formatCurrency(value: number, currency: string = 'BRL'): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(value)
+}
+
+function getTimeRemaining(endAt: string): string {
+  const end = new Date(endAt)
+  const now = new Date()
+  const diff = end.getTime() - now.getTime()
+
+  if (diff <= 0) return 'Encerrado'
+
+  const hours = Math.floor(diff / (1000 * 60 * 60))
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+
+  if (hours > 0) return `${hours}h ${minutes}m`
+  return `${minutes}m`
+}
+
+async function loadDashboard() {
+  loading.value = true
+  error.value = ''
+
+  try {
+    const response = await authFetch<Auction[]>('/auctions')
+    // Pegar apenas os 5 primeiros leilões mais recentes
+    recentAuctions.value = (response || []).slice(0, 5)
+  } catch (e: any) {
+    error.value = e?.data?.message || 'Erro ao carregar dados'
+    console.error('Error loading dashboard:', e)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadDashboard)
 </script>
