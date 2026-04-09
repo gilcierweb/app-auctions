@@ -248,16 +248,31 @@ interface Auction {
   currency: string
 }
 
-const { authFetch } = useAuth()
-const loading = ref(false)
-const error = ref('')
+// SSR-friendly data fetching com useApi - evita double fetch
+const { data: auctionsData, pending: loading, error: fetchError, refresh: refreshAuctions } = useApi<Auction[]>('/auctions', {
+  server: true,  // Executa no SSR
+  default: () => [],
+})
 
-const recentAuctions = ref<Auction[]>([])
+// Computed para os 5 leilões mais recentes
+const recentAuctions = computed(() => (auctionsData.value || []).slice(0, 5))
 
+// Stats reativos
 const stats = computed(() => ({
-  totalAuctions: recentAuctions.value.length,
-  activeAuctions: recentAuctions.value.filter(a => a.status === 1).length
+  totalAuctions: auctionsData.value?.length || 0,
+  activeAuctions: auctionsData.value?.filter(a => a.status === 1).length || 0
 }))
+
+// Error message formatado
+const error = computed(() => {
+  if (!fetchError.value) return ''
+  return fetchError.value?.data?.message || 'Erro ao carregar dados'
+})
+
+// Função de refresh manual
+async function loadDashboard() {
+  await refreshAuctions()
+}
 
 function getStatusBadgeClass(status: number): string {
   const classes: Record<number, string> = {
@@ -297,21 +312,6 @@ function getTimeRemaining(endAt: string): string {
   return `${minutes}m`
 }
 
-async function loadDashboard() {
-  loading.value = true
-  error.value = ''
-
-  try {
-    const response = await authFetch<Auction[]>('/auctions')
-    // Pegar apenas os 5 primeiros leilões mais recentes
-    recentAuctions.value = (response || []).slice(0, 5)
-  } catch (e: any) {
-    error.value = e?.data?.message || 'Erro ao carregar dados'
-    console.error('Error loading dashboard:', e)
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(loadDashboard)
+// SSR: useApi já executa automaticamente no servidor
+// Cliente: Recebe dados via payload extraction (sem novo fetch!)
 </script>

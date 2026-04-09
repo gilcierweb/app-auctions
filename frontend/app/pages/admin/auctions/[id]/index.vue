@@ -204,11 +204,33 @@ interface Auction {
 
 const route = useRoute()
 const router = useRouter()
-const { authFetch } = useAuth()
+const { authFetch } = useAuth() // Mantido para ações (DELETE)
 
-const auction = ref<Auction | null>(null)
-const loading = ref(true)
-const error = ref('')
+// SSR-friendly data fetching com useApi
+const auctionId = computed(() => route.params.id as string)
+
+const { 
+  data: auction, 
+  pending: loading, 
+  error: fetchError,
+  refresh: refreshAuction 
+} = useApi<Auction>(() => `/auctions/${auctionId.value}`, {
+  server: true,
+  watch: [auctionId], // Recarrega quando ID muda
+  default: () => null,
+})
+
+// Error message formatado (fetch error)
+const fetchErrorMessage = computed(() => {
+  if (!fetchError.value) return ''
+  return fetchError.value?.data?.message || 'Erro ao carregar leilão'
+})
+
+// Error local para ações (delete, etc)
+const actionError = ref('')
+
+// Error combinado para template
+const error = computed(() => fetchErrorMessage.value || actionError.value)
 
 const statusMap: Record<number, { label: string; class: string }> = {
   1: { label: 'Ativo', class: 'badge badge-soft badge-success' },
@@ -242,31 +264,19 @@ function formatDate(dateStr: string): string {
   })
 }
 
-async function loadAuction() {
-  loading.value = true
-  error.value = ''
-
-  try {
-    const response = await authFetch<Auction>(`/auctions/${route.params.id}`)
-    auction.value = response
-  } catch (e: any) {
-    error.value = e?.data?.message || 'Erro ao carregar leilão'
-    console.error('Error loading auction:', e)
-  } finally {
-    loading.value = false
-  }
-}
-
 async function deleteAuction() {
   if (!confirm('Tem certeza que deseja excluir este leilão? Esta ação não pode ser desfeita.')) return
 
+  actionError.value = ''
   try {
     await authFetch(`/auctions/${route.params.id}`, { method: 'DELETE' })
     router.push('/admin/auctions')
   } catch (e: any) {
-    error.value = e?.data?.message || 'Erro ao excluir leilão'
+    actionError.value = e?.data?.message || 'Erro ao excluir leilão'
   }
 }
 
-onMounted(loadAuction)
+// SSR: useApi já executa automaticamente no servidor
+// Cliente: Recebe dados via payload extraction (sem novo fetch!)
+// Quando route.params.id muda, useApi recarrega automaticamente (watch)
 </script>

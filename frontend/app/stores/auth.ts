@@ -135,8 +135,10 @@ export const useAuthStore = defineStore('auth', () => {
     isInitialHydration,
   }
 }, {
-  // Persistence via cookies - only safe profile/role info
+  // Persistence via cookies - NUNCA persistir tokens!
+  // Tokens (access/refresh) ficam em memória (ref) ou HttpOnly cookies (backend)
   persist: {
-    pick: ['user', 'profile', 'userRoles']
+    pick: ['user', 'profile', 'userRoles']  // Apenas dados públicos
+    // accessToken e refreshToken NÃO estão na lista - memória apenas
   }
 })
