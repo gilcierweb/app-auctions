@@ -96,11 +96,17 @@ where
         let redis = self.redis.clone();
         let limit = self.limit.clone();
 
-        let client_key = req
-            .connection_info()
-            .realip_remote_addr()
-            .unwrap_or("unknown")
-            .to_string();
+        let client_key = if let Some(forwarded) = req.headers().get("x-forwarded-for") {
+            if let Ok(forwarded_str) = forwarded.to_str() {
+                forwarded_str.split(',').next().map(|s| s.trim().to_string()).unwrap_or_else(|| {
+                    req.connection_info().realip_remote_addr().unwrap_or("unknown").to_string()
+                })
+            } else {
+                req.connection_info().realip_remote_addr().unwrap_or("unknown").to_string()
+            }
+        } else {
+            req.connection_info().realip_remote_addr().unwrap_or("unknown").to_string()
+        };
 
         Box::pin(async move {
             let key = format!("{}:{}", limit.key_prefix, client_key);
