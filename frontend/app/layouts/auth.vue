@@ -20,7 +20,7 @@
         <div class="flex items-center justify-center gap-3">
           <NuxtLink to="/" class="flex items-center gap-3">
             <span class="icon-[tabler--car] text-4xl text-primary"></span>
-            <h2 class="text-base-content text-xl font-bold">AutoLeilão</h2>
+            <h2 class="text-base-content text-xl font-bold">App Auctions</h2>
           </NuxtLink>
         </div>
         

@@ -20,7 +20,7 @@
               Encontre seu <span class="text-primary">veículo ideal</span> pelo melhor preço
             </h1>
             <p class="text-lg text-base-content/70 mb-8 max-w-xl mx-auto lg:mx-0">
-              A maior plataforma de leilões de veículos do Brasil. Carros, motos, caminhões e mais com total segurança e transparência.
+              Auction Platform. Carros, motos, caminhões e mais com total segurança e transparência.
             </p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <NuxtLink class="btn btn-primary btn-lg gap-2" to="/auctions">
@@ -551,7 +551,7 @@
                       <div class="bg-base-100 rounded-2xl p-4 h-full flex flex-col">
                         <div class="flex items-center gap-2 mb-4">
                           <span class="icon-[carbon--vehicle--filled] text-primary"></span>
-                          <span class="font-bold text-sm">AutoLeilão</span>
+                          <span class="font-bold text-sm">App Auctions</span>
                         </div>
                         <div class="space-y-2 flex-1">
                           <div class="h-20 bg-base-200 rounded-lg"></div>
@@ -691,10 +691,10 @@
           <div>
             <a class="flex items-center gap-2 text-xl font-bold mb-4" href="#">
               <span class="icon-[carbon--vehicle--filled] text-2xl text-primary"></span>
-              <span>AutoLeilão</span>
+              <span>App Auctions</span>
             </a>
             <p class="text-neutral-content/70 text-sm mb-4">
-              A plataforma de leilões de veículos mais confiável do Brasil. Conectando vendedores e compradores desde 2023.
+             Auction Platform for buying and selling items.
             </p>
             <div class="flex gap-3">
               <a href="#" class="btn btn-circle btn-sm bg-neutral-content/10 hover:bg-neutral-content/20">
@@ -744,7 +744,7 @@
         </div>
         <div class="border-t border-neutral-content/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p class="text-sm text-neutral-content/60">
-            © 2024 AutoLeilão. Todos os direitos reservados.
+            © {{ new Date().getFullYear() }} App Auctions. Todos os direitos reservados.
           </p>
           <div class="flex items-center gap-4">
             <span class="text-sm text-neutral-content/60">Formas de pagamento:</span>
@@ -804,9 +804,9 @@ const error = computed(() => {
 definePageMeta({ layout: 'landing' })
 
 useHead({
-  title: 'AutoLeilão - A maior plataforma de leilões de veículos do Brasil',
+  title: 'App Auctions - Auction Platform',
   meta: [
-    { name: 'description', content: 'Compre e venda veículos em leilões ao vivo. Carros, motos, caminhões com total segurança e transparência.' }
+    { name: 'description', content: 'App Auctions - Auction Platform for buying and selling items' }
   ]
 })
 

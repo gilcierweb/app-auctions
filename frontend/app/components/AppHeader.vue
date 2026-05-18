@@ -28,7 +28,7 @@
       <div class="navbar-start max-md:w-1/4">
         <NuxtLink class="link text-base-content link-neutral text-xl font-bold no-underline flex items-center gap-2" to="/">
           <span class="icon-[tabler--car] text-2xl text-primary"></span>
-          <span class="gradient-text max-sm:hidden">AutoLeilão</span>
+          <span class="gradient-text max-sm:hidden">App Auctions</span>
         </NuxtLink>
       </div>
       <div class="navbar-center max-md:hidden">
