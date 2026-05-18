@@ -10,7 +10,7 @@
 
 > Modern and scalable online auction platform, with an initial focus on vehicles, connecting sellers and buyers in real time.
 
-![App Auctions Preview](./docs/preview.png)
+![App Auctions Preview](./frontend/app/assets/images/screenshot.webp)
 
 ## 📋 Table of Contents
 
