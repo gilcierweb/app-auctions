@@ -145,6 +145,7 @@ async fn main() -> std::io::Result<()> {
             .app_data(container.clone())
             .app_data(ws_state.clone())
             .app_data(web::JsonConfig::default().limit(1024 * 1024))
+            .wrap(crate::middleware::security_context::SecurityContextMiddleware::default())
             .wrap(cors)
             .wrap(Logger::new("%a \"%r\" %s %b %Dms"))
             .wrap(tracing_actix_web::TracingLogger::default())

@@ -1,4 +1,4 @@
-# AutoLeilão - Plataforma de Leilões de Veículos
+# App Auctions - Auction Platform
 
 [![Nuxt.js](https://img.shields.io/badge/Nuxt.js-4.4.2-00DC82?logo=nuxt.js)](https://nuxt.com)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.5-4FC08D?logo=vue.js)](https://vuejs.org)
@@ -8,67 +8,67 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docker.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Plataforma moderna e escalável para leilões de veículos novos e usados, conectando vendedores e compradores em tempo real.
+> Modern and scalable online auction platform, with an initial focus on vehicles, connecting sellers and buyers in real time.
 
-![AutoLeilão Preview](./docs/preview.png)
+![App Auctions Preview](./docs/preview.png)
 
-## 📋 Índice
+## 📋 Table of Contents
 
-- [Visão Geral](#-visão-geral)
-- [Funcionalidades](#-funcionalidades)
-- [Arquitetura](#-arquitetura)
-- [Tecnologias](#-tecnologias)
-- [Pré-requisitos](#-pré-requisitos)
-- [Instalação](#-instalação)
-- [Configuração](#-configuração)
-- [Uso](#-uso)
-- [Estrutura do Projeto](#-estrutura-do-projeto)
+- [Overview](#-overview)
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Technologies](#-technologies)
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Usage](#-usage)
+- [Project Structure](#-project-structure)
 - [API Documentation](#-api-documentation)
-- [Contribuição](#-contribuição)
-- [Licença](#-licença)
+- [Contributing](#-contributing)
+- [License](#-license)
 
-## 🎯 Visão Geral
+## 🎯 Overview
 
-O **AutoLeilão** é uma plataforma completa de leilões de veículos desenvolvida com tecnologias modernas e de alta performance. O sistema permite:
+**App Auctions** is a complete auction platform developed with modern and high-performance technologies. The system allows:
 
-- Cadastro e gerenciamento de veículos para leilão
-- Sistema de lances em tempo real
-- Painel administrativo completo
-- Autenticação segura com 2FA/TOTP
-- Internacionalização (PT-BR, EN, ES)
-- Dashboard analítico
+- Item registration and management for auctions (initial focus on vehicles)
+- Real-time bidding system
+- Complete administrative panel
+- Secure authentication with 2FA/TOTP
+- Internationalization (PT-BR, EN, ES)
+- Analytical dashboard
 
-## ✨ Funcionalidades
+## ✨ Features
 
-### 🚗 Para Vendedores
-- Cadastro de veículos com fotos e documentação
-- Definição de preço inicial e incremento de lance
-- Acompanhamento de lances em tempo real
-- Chat integrado com compradores
-- Sistema de vistoria digital
+### 🚗 For Sellers
+- Listing creation with photos and supporting documentation
+- Setting initial price and bid increment
+- Real-time bid tracking
+- Integrated chat with buyers
+- Digital inspection system
 
-### 👤 Para Compradores
-- Busca avançada por marca, modelo, ano, localização
-- Favoritar leilões
-- Sistema de lances automáticos
-- Notificações de outbid
-- Histórico de lances e compras
+### 👤 For Buyers
+- Advanced search by category, location, price, and keywords
+- Favorite auctions
+- Automatic bidding system
+- Outbid notifications
+- Bid and purchase history
 
-### 🔧 Administrativo
-- Dashboard com métricas em tempo real
-- Gestão de usuários (vendedores/compradores)
-- Moderação de leilões
-- Relatórios financeiros
-- Sistema de KYC/verificação de identidade
+### 🔧 Administrative
+- Dashboard with real-time metrics
+- User management (sellers/buyers)
+- Auction moderation
+- Financial reports
+- KYC/identity verification system
 
-### 🔐 Segurança
-- Autenticação JWT com refresh tokens
-- 2FA/TOTP para proteção de conta
-- Rate limiting por endpoint
-- CORS configurável
-- Headers de segurança (HSTS, CSP, etc.)
+### 🔐 Security
+- JWT authentication with refresh tokens
+- 2FA/TOTP for account protection
+- Rate limiting per endpoint
+- Configurable CORS
+- Security headers (HSTS, CSP, etc.)
 
-## 🏗️ Arquitetura
+## 🏗️ Architecture
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -89,96 +89,96 @@ O **AutoLeilão** é uma plataforma completa de leilões de veículos desenvolvi
 └─────────────────┘     └─────────────────┘
 ```
 
-## 🛠️ Tecnologias
+## 🛠️ Technologies
 
 ### Frontend
-| Tecnologia | Versão | Descrição |
-|------------|--------|-----------|
-| [Nuxt.js](https://nuxt.com) | 4.4.2 | Framework Vue.js full-stack |
-| [Vue.js](https://vuejs.org) | 3.5 | Framework JavaScript progressivo |
-| [Tailwind CSS](https://tailwindcss.com) | 4.2.2 | Framework CSS utilitário |
-| [FlyonUI](https://flyonui.com) | 2.4.1 | Biblioteca de componentes |
-| [Pinia](https://pinia.vuejs.org) | 2.x | Gerenciamento de estado |
-| [Vue I18n](https://vue-i18n.intlify.dev) | 10.2.4 | Internacionalização |
-| [Tabler Icons](https://tabler-icons.io) | 1.2.33 | Ícones modernos |
+| Technology | Version | Description |
+|------------|---------|-------------|
+| [Nuxt.js](https://nuxt.com) | 4.4.2 | Vue.js full-stack framework |
+| [Vue.js](https://vuejs.org) | 3.5 | Progressive JavaScript framework |
+| [Tailwind CSS](https://tailwindcss.com) | 4.2.2 | Utility CSS framework |
+| [FlyonUI](https://flyonui.com) | 2.4.1 | Component library |
+| [Pinia](https://pinia.vuejs.org) | 2.x | State management |
+| [Vue I18n](https://vue-i18n.intlify.dev) | 10.2.4 | Internationalization |
+| [Tabler Icons](https://tabler-icons.io) | 1.2.33 | Modern icons |
 
 ### Backend
-| Tecnologia | Versão | Descrição |
-|------------|--------|-----------|
-| [Rust](https://www.rust-lang.org) | 1.85+ | Linguagem de sistemas |
-| [Actix Web](https://actix.rs) | 4.13 | Framework web async |
-| [Diesel](https://diesel.rs) | 2.3.7 | ORM e query builder |
-| [PostgreSQL](https://www.postgresql.org) | 15+ | Banco de dados relacional |
-| [Redis](https://redis.io) | 7.x | Cache e sessões |
-| [JWT](https://jwt.io) | 9.x | Autenticação via tokens |
-| [TOTP](https://crates.io/crates/totp-rs) | 5.x | 2FA/Autenticação de dois fatores |
+| Technology | Version | Description |
+|------------|---------|-------------|
+| [Rust](https://www.rust-lang.org) | 1.85+ | Systems programming language |
+| [Actix Web](https://actix.rs) | 4.13 | Async web framework |
+| [Diesel](https://diesel.rs) | 2.3.7 | ORM and query builder |
+| [PostgreSQL](https://www.postgresql.org) | 15+ | Relational database |
+| [Redis](https://redis.io) | 7.x | Cache and sessions |
+| [JWT](https://jwt.io) | 9.x | Token-based authentication |
+| [TOTP](https://crates.io/crates/totp-rs) | 5.x | 2FA/Two-factor authentication |
 
-## 📦 Pré-requisitos
+## 📦 Prerequisites
 
-- **Rust** 1.85+ ([instalar](https://www.rust-lang.org/tools/install))
-- **Node.js** 20+ ([instalar](https://nodejs.org))
+- **Rust** 1.85+ ([install](https://www.rust-lang.org/tools/install))
+- **Node.js** 20+ ([install](https://nodejs.org))
 - **pnpm** 9+ (`npm install -g pnpm`)
-- **PostgreSQL** 15+ ([instalar](https://www.postgresql.org/download))
-- **Redis** 7+ ([instalar](https://redis.io/docs/getting-started))
+- **PostgreSQL** 15+ ([install](https://www.postgresql.org/download))
+- **Redis** 7+ ([install](https://redis.io/docs/getting-started))
 
-## 🚀 Instalação
+## 🚀 Installation
 
-### 1. Clone o repositório
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/gilcierweb/app-auctions.git
 cd app-auctions
 ```
 
-### 2. Configurar Backend
+### 2. Configure Backend
 
 ```bash
-# Entrar na pasta do backend
+# Enter backend folder
 cd backend
 
-# Copiar arquivo de exemplo
+# Copy example file
 cp .env.example .env
 
-# Editar .env com suas configurações
-DATABASE_URL=postgres://user:password@localhost:5432/autoleilao
+# Edit .env with your settings
+DATABASE_URL=postgres://user:password@localhost:5432/app_auctions
 REDIS_URL=redis://localhost:6379
-JWT_SECRET=seu_jwt_secret_aqui
+JWT_SECRET=your_jwt_secret_here
 
-# Instalar dependências e compilar
+# Install dependencies and compile
 cargo build --release
 
-# Rodar migrations
+# Run migrations
 diesel migration run
 
-# Iniciar servidor
+# Start server
 cargo run
 ```
 
-### 3. Configurar Frontend
+### 3. Configure Frontend
 
 ```bash
-# Entrar na pasta do frontend
+# Enter frontend folder
 cd ../frontend
 
-# Instalar dependências
+# Install dependencies
 pnpm install
 
-# Copiar arquivo de ambiente
+# Copy environment file
 cp .env.example .env
 
-# Iniciar servidor de desenvolvimento
+# Start development server
 pnpm dev
 ```
 
-Acesse `http://localhost:3000` para visualizar a aplicação.
+Access `http://localhost:3000` to view the application.
 
-## ⚙️ Configuração
+## ⚙️ Configuration
 
-### Variáveis de Ambiente - Backend (.env)
+### Environment Variables - Backend (.env)
 
 ```env
 # Database
-DATABASE_URL=postgres://user:password@localhost:5432/autoleilao
+DATABASE_URL=postgres://user:password@localhost:5432/app_auctions
 
 # Redis
 REDIS_URL=redis://localhost:6379
@@ -197,283 +197,283 @@ RATE_LIMIT_REQUESTS=100
 RATE_LIMIT_DURATION=60
 
 # CORS
-CORS_ALLOWED_ORIGINS=http://localhost:3000,https://autoleilao.com
+CORS_ALLOWED_ORIGINS=http://localhost:3000,https://app-auctions.com
 
 # Logging
 RUST_LOG=info
 ```
 
-### Variáveis de Ambiente - Frontend (.env)
+### Environment Variables - Frontend (.env)
 
 ```env
 # API
 NUXT_PUBLIC_API_URL=http://localhost:8080/api/v1
 
 # App
-NUXT_PUBLIC_APP_NAME=AutoLeilão
+NUXT_PUBLIC_APP_NAME=App Auctions
 NUXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-## 🖥️ Uso
+## 🖥️ Usage
 
-### Comandos disponíveis
+### Available commands
 
 ```bash
 # Backend
 cd backend
-cargo run              # Iniciar servidor de desenvolvimento
-cargo build --release  # Compilar para produção
-cargo test             # Executar testes
-cargo clippy           # Verificar código
-diesel migration run   # Aplicar migrations
-diesel migration redo  # Reverter última migration
+cargo run              # Start development server
+cargo build --release  # Build for production
+cargo test             # Run tests
+cargo clippy           # Check code
+diesel migration run   # Apply migrations
+diesel migration redo  # Revert last migration
 
 # Frontend
 cd frontend
-pnpm dev               # Iniciar servidor de desenvolvimento
-pnpm build             # Compilar para produção
-pnpm preview           # Visualizar build de produção
-pnpm generate          # Gerar site estático
+pnpm dev               # Start development server
+pnpm build             # Build for production
+pnpm preview           # Preview production build
+pnpm generate          # Generate static site
 ```
 
-### Acessos padrão
+### Default access
 
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:8080/api/v1
 - **Swagger UI**: http://localhost:8080/swagger-ui/
 - **Health Check**: http://localhost:8080/health
 
-## � Docker / Infraestrutura
+## 🐳 Docker / Infrastructure
 
-O projeto inclui configuração completa de Docker Compose para deploy em produção ou desenvolvimento.
+The project includes complete Docker Compose configuration for production or development deployment.
 
-### Serviços incluídos
+### Included services
 
-| Serviço | Imagem | Porta | Descrição |
-|---------|--------|-------|-----------|
-| **PostgreSQL** | postgres:16-alpine | 5432 | Banco de dados relacional |
-| **Redis** | redis:7-alpine | 6379 | Cache e sessões |
-| **MinIO** | minio/minio | 9000/9001 | Storage S3-compatible |
-| **Backend** | Rust build | 8080 | API REST |
-| **Frontend** | Nuxt SSR | 3000 | Aplicação web |
+| Service | Image | Port | Description |
+|---------|-------|------|-------------|
+| **PostgreSQL** | postgres:16-alpine | 5432 | Relational database |
+| **Redis** | redis:7-alpine | 6379 | Cache and sessions |
+| **MinIO** | minio/minio | 9000/9001 | S3-compatible storage |
+| **Backend** | Rust build | 8080 | REST API |
+| **Frontend** | Nuxt SSR | 3000 | Web application |
 | **Nginx** | nginx:1.27-alpine | 80/443 | Reverse proxy |
 | **MailHog** | mailhog/mailhog | 8025 | Email testing (dev) |
 
-### Deploy com Docker Compose
+### Deploy with Docker Compose
 
 ```bash
-# 1. Entrar na pasta de infraestrutura
+# 1. Enter infrastructure folder
 cd infra
 
-# 2. Criar arquivo de variáveis de ambiente
+# 2. Create environment variables file
 cp .env.example .env
 
-# 3. Editar .env com suas configurações
+# 3. Edit .env with your settings
 nano .env
 ```
 
-Exemplo de `.env`:
+Example `.env`:
 ```env
 # Database
-POSTGRES_PASSWORD=seu_password_seguro
+POSTGRES_PASSWORD=your_secure_password
 
 # Redis
-REDIS_PASSWORD=seu_redis_password
+REDIS_PASSWORD=your_redis_password
 
-# JWT (mínimo 32 caracteres)
-JWT_SECRET=seu_jwt_secret_super_seguro_aqui_min_32_chars
+# JWT (minimum 32 characters)
+JWT_SECRET=your_super_secure_jwt_secret_here_min_32_chars
 
 # MinIO
 MINIO_ACCESS_KEY=minioadmin
 MINIO_SECRET_KEY=miniosecret
 
 # Encryption
-DB_ENCRYPTION_KEY=chave_32_chars_para_db
+DB_ENCRYPTION_KEY=32_char_key_for_db
 
-# SMTP (opcional)
+# SMTP (optional)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=seu@email.com
+SMTP_USER=your@email.com
 SMTP_PASSWORD=app_password
-SMTP_FROM=noreply@autoleilao.com
+SMTP_FROM=noreply@app-auctions.com
 
 # Frontend
-FRONTEND_URL=https://autoleilao.com
-NUXT_PUBLIC_API_BASE=https://autoleilao.com/api/v1
-NUXT_PUBLIC_WS_URL=wss://autoleilao.com/api/v1/ws
+FRONTEND_URL=https://app-auctions.com
+NUXT_PUBLIC_API_BASE=https://app-auctions.com/api/v1
+NUXT_PUBLIC_WS_URL=wss://app-auctions.com/api/v1/ws
 
 # Ports
 HTTP_PORT=80
 HTTPS_PORT=443
 ```
 
-### Comandos Docker
+### Docker commands
 
 ```bash
-# Iniciar todos os serviços (produção)
+# Start all services (production)
 docker-compose up -d
 
-# Iniciar com serviços de desenvolvimento (MailHog)
+# Start with development services (MailHog)
 docker-compose --profile dev up -d
 
-# Ver logs
+# View logs
 docker-compose logs -f
 
-# Ver logs de um serviço específico
+# View logs for specific service
 docker-compose logs -f api
 
-# Parar todos os serviços
+# Stop all services
 docker-compose down
 
-# Parar e remover volumes (⚠️ apaga dados)
+# Stop and remove volumes (⚠️ deletes data)
 docker-compose down -v
 
-# Rebuild após mudanças no código
+# Rebuild after code changes
 docker-compose up -d --build
 
-# Escala horizontal do backend (3 instâncias)
+# Horizontal scaling of backend (3 instances)
 docker-compose up -d --scale api=3
 ```
 
-### Acessos com Docker
+### Access with Docker
 
-| Serviço | URL | Credenciais |
+| Service | URL | Credentials |
 |---------|-----|-------------|
-| Aplicação | http://localhost | - |
+| Application | http://localhost | - |
 | API | http://localhost/api/v1 | - |
 | Swagger | http://localhost/api/v1/swagger-ui | - |
 | MinIO Console | http://localhost:9001 | minioadmin / miniosecret |
 | MailHog (dev) | http://localhost:8025 | - |
 
-### Estrutura Docker
+### Docker structure
 
 ```
 infra/
-├── docker-compose.yml      # Configuração dos serviços
-├── Dockerfile              # Build do backend Rust
+├── docker-compose.yml      # Services configuration
+├── Dockerfile              # Rust backend build
 ├── nginx/
-│   ├── nginx.conf          # Configuração reverse proxy
-│   └── certs/              # Certificados SSL
-└── .env.example            # Template de variáveis
+│   ├── nginx.conf          # Reverse proxy configuration
+│   └── certs/              # SSL certificates
+└── .env.example            # Variables template
 ```
 
-### Produção com SSL (Let's Encrypt)
+### Production with SSL (Let's Encrypt)
 
-Para produção com HTTPS, coloque seus certificados em `infra/nginx/certs/`:
+For production with HTTPS, place your certificates in `infra/nginx/certs/`:
 
 ```bash
-# Gerar certificados Let's Encrypt
-certbot certonly --standalone -d autoleilao.com -d www.autoleilao.com
+# Generate Let's Encrypt certificates
+certbot certonly --standalone -d app-auctions.com -d www.app-auctions.com
 
-# Copiar para o nginx
-cp /etc/letsencrypt/live/autoleilao.com/fullchain.pem infra/nginx/certs/
-cp /etc/letsencrypt/live/autoleilao.com/privkey.pem infra/nginx/certs/
+# Copy to nginx
+cp /etc/letsencrypt/live/app-auctions.com/fullchain.pem infra/nginx/certs/
+cp /etc/letsencrypt/live/app-auctions.com/privkey.pem infra/nginx/certs/
 
-# Recriar containers
+# Recreate containers
 docker-compose up -d
 ```
 
 ### Health Checks
 
-Todos os serviços incluem health checks automáticos:
+All services include automatic health checks:
 
 ```bash
-# Verificar status
+# Check status
 docker-compose ps
 
-# Saída esperada:
+# Expected output:
 # NAME                STATUS
-# autoleilao-api-1    Up (healthy)
-# autoleilao-db-1     Up (healthy)
-# autoleilao-redis-1  Up (healthy)
+# app-auctions-api-1    Up (healthy)
+# app-auctions-db-1     Up (healthy)
+# app-auctions-redis-1  Up (healthy)
 ```
 
-## 📁 Estrutura do Projeto
+## 📁 Project Structure
 
 ```
 app-auctions/
-├── backend/                    # API Rust (Actix Web)
+├── backend/                    # Rust API (Actix Web)
 │   ├── src/
 │   │   ├── main.rs            # Entry point
 │   │   ├── api_docs.rs        # OpenAPI/Swagger documentation
-│   │   ├── auth/              # Autenticação (login, registro, 2FA)
-│   │   ├── bin/               # Binários auxiliares
-│   │   ├── config/            # Configurações da aplicação
-│   │   ├── controllers/       # Controllers REST API
-│   │   │   ├── auctions_controller.rs    # CRUD leilões
-│   │   │   ├── auth_controller.rs        # Login/registro/2FA
-│   │   │   ├── conversations_controller.rs # Chat/mensagens
-│   │   │   ├── finance_controller.rs     # Pagamentos/wallets
+│   │   ├── auth/              # Authentication (login, register, 2FA)
+│   │   ├── bin/               # Auxiliary binaries
+│   │   ├── config/            # Application settings
+│   │   ├── controllers/       # REST API controllers
+│   │   │   ├── auctions_controller.rs    # Auctions CRUD
+│   │   │   ├── auth_controller.rs        # Login/register/2FA
+│   │   │   ├── conversations_controller.rs # Chat/messages
+│   │   │   ├── finance_controller.rs     # Payments/wallets
 │   │   │   ├── health_controller.rs      # Health check
-│   │   │   ├── notifications_controller.rs # Notificações
-│   │   │   ├── profiles_controller.rs    # Perfis de usuário
-│   │   │   ├── reports_controller.rs     # Denúncias
-│   │   │   ├── users_controller.rs       # Gestão de usuários
+│   │   │   ├── notifications_controller.rs # Notifications
+│   │   │   ├── profiles_controller.rs    # User profiles
+│   │   │   ├── reports_controller.rs     # Reports
+│   │   │   ├── users_controller.rs       # User management
 │   │   │   └── ws_controller.rs        # WebSocket
-│   │   ├── db/                # Conexão e pool de database
-│   │   ├── errors/            # Handlers de erro customizados
+│   │   ├── db/                # Database connection and pool
+│   │   ├── errors/            # Custom error handlers
 │   │   ├── middleware/        # Auth, rate limiting, CORS
-│   │   ├── models/            # Models Diesel (33 entidades)
+│   │   ├── models/            # Diesel models (33 entities)
 │   │   │   ├── auction.rs, auction_bid.rs, auction_category.rs
 │   │   │   ├── user.rs, profile.rs, role.rs
 │   │   │   ├── wallet.rs, payment.rs, invoice.rs
 │   │   │   ├── message.rs, conversation.rs, notification.rs
 │   │   │   └── ...
-│   │   ├── repositories/      # Camada de acesso a dados (28 repos)
-│   │   ├── routes/            # Definição de rotas
-│   │   ├── services/          # Regras de negócio
-│   │   ├── utils/             # Helpers e utilitários
+│   │   ├── repositories/      # Data access layer (28 repos)
+│   │   ├── routes/            # Route definitions
+│   │   ├── services/          # Business rules
+│   │   ├── utils/             # Helpers and utilities
 │   │   └── ws/                # WebSocket handlers
 │   ├── migrations/            # Database migrations (Diesel)
-│   ├── locales/               # Arquivos de tradução (i18n)
+│   ├── locales/               # Translation files (i18n)
 │   ├── Cargo.toml
 │   └── diesel.toml
 │
-├── frontend/                   # Aplicação Nuxt.js 4
+├── frontend/                   # Nuxt.js 4 application
 │   ├── app/
-│   │   ├── components/        # Componentes Vue
+│   │   ├── components/        # Vue components
 │   │   │   ├── admin/         # AdminHeader, AdminSidebar, AdminContent, AdminFooter
-│   │   │   ├── auth/          # Componentes de autenticação
-│   │   │   ├── chat/          # Componentes de chat/mensagens
-│   │   │   ├── ui/            # Componentes UI genéricos
+│   │   │   ├── auth/          # Authentication components
+│   │   │   ├── chat/          # Chat/message components
+│   │   │   ├── ui/            # Generic UI components
 │   │   │   ├── AppFooter.vue
 │   │   │   └── AppHeader.vue
-│   │   ├── composables/       # Composables Vue (9)
+│   │   ├── composables/       # Vue composables (9)
 │   │   │   ├── useAuth.ts
 │   │   │   ├── useApiAlert.ts
 │   │   │   └── ...
-│   │   ├── layouts/           # Layouts Nuxt
-│   │   │   ├── auth.vue       # Layout autenticação (FlyonUI)
-│   │   │   ├── default.vue    # Layout admin dashboard
-│   │   │   └── landing.vue    # Layout landing page
-│   │   ├── middleware/        # Middleware de navegação
-│   │   ├── pages/             # Páginas (file-based routing)
+│   │   ├── layouts/           # Nuxt layouts
+│   │   │   ├── auth.vue       # Authentication layout (FlyonUI)
+│   │   │   ├── default.vue    # Admin dashboard layout
+│   │   │   └── landing.vue    # Landing page layout
+│   │   ├── middleware/        # Navigation middleware
+│   │   ├── pages/             # Pages (file-based routing)
 │   │   │   ├── index.vue      # Landing page
 │   │   │   ├── auth/
-│   │   │   │   ├── login.vue       # Login com 2FA
-│   │   │   │   ├── register.vue    # Registro
+│   │   │   │   ├── login.vue       # Login with 2FA
+│   │   │   │   ├── register.vue    # Register
 │   │   │   │   ├── forgot-password.vue
-│   │   │   │   └── confirm.vue     # Confirmação email
+│   │   │   │   └── confirm.vue     # Email confirmation
 │   │   │   ├── admin/
 │   │   │   │   ├── dashboard/
-│   │   │   │   │   └── index.vue   # Dashboard admin
+│   │   │   │   │   └── index.vue   # Admin dashboard
 │   │   │   │   ├── auctions/
 │   │   │   │   ├── bids/
 │   │   │   │   ├── vehicles/
 │   │   │   │   ├── users/
 │   │   │   │   └── settings/
 │   │   │   └── settings/
-│   │   ├── plugins/           # Plugins Nuxt
+│   │   ├── plugins/           # Nuxt plugins
 │   │   ├── stores/            # Pinia stores
-│   │   ├── types/             # Tipos TypeScript
-│   │   ├── utils/             # Utilitários
+│   │   ├── types/             # TypeScript types
+│   │   ├── utils/             # Utilities
 │   │   ├── app.vue
 │   │   └── main.css            # Tailwind + FlyonUI
 │   ├── nuxt.config.ts
 │   └── package.json
 │
-├── docs/                      # Documentação (IDEA.md, PRD.md)
-├── infra/                     # Infraestrutura Docker/K8s
+├── docs/                      # Documentation (IDEA.md, PRD.md)
+├── infra/                     # Docker/K8s infrastructure
 │   ├── docker-compose.yml
 │   ├── Dockerfile
 │   └── nginx/
@@ -483,59 +483,60 @@ app-auctions/
 
 ## 📚 API Documentation
 
-A documentação da API está disponível via Swagger UI após iniciar o backend:
+API documentation is available via Swagger UI after starting the backend:
 
 ```
 http://localhost:8080/swagger-ui/
 ```
 
-### Endpoints principais
+### Main endpoints
 
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| POST | `/api/v1/auth/login` | Autenticação |
-| POST | `/api/v1/auth/register` | Registro |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/login` | Authentication |
+| POST | `/api/v1/auth/register` | Registration |
 | POST | `/api/v1/auth/refresh` | Refresh token |
-| GET | `/api/v1/auctions` | Listar leilões |
-| GET | `/api/v1/auctions/:id` | Detalhes do leilão |
-| POST | `/api/v1/auctions` | Criar leilão |
-| POST | `/api/v1/auctions/:id/bid` | Dar lance |
-| GET | `/api/v1/users/me` | Perfil do usuário |
-| GET | `/api/v1/admin/dashboard` | Stats admin |
+| GET | `/api/v1/auctions` | List auctions |
+| GET | `/api/v1/auctions/:id` | Auction details |
+| POST | `/api/v1/auctions` | Create auction |
+| POST | `/api/v1/auctions/:id/bid` | Place bid |
+| GET | `/api/v1/users/me` | User profile |
+| GET | `/api/v1/admin/dashboard` | Admin stats |
 
-## 🤝 Contribuição
+## 🤝 Contributing
 
-Contribuições são bem-vindas! Por favor, siga estes passos:
+Contributions are welcome! Please follow these steps:
 
-1. Fork o projeto
-2. Crie sua feature branch (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -m 'feat: adiciona nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/new-feature`)
+3. Commit your changes (`git commit -m 'feat: add new feature'`)
+4. Push to the branch (`git push origin feature/new-feature`)
+5. Open a Pull Request
 
-### Padrões de código
+### Code standards
 
-- **Rust**: Siga as convenções do `rustfmt` e `clippy`
-- **Vue/Nuxt**: Siga o [Style Guide do Vue](https://vuejs.org/style-guide)
-- Commits seguindo [Conventional Commits](https://conventionalcommits.org)
+- **Rust**: Follow `rustfmt` and `clippy` conventions
+- **Vue/Nuxt**: Follow the [Vue Style Guide](https://vuejs.org/style-guide)
+- Commits following [Conventional Commits](https://conventionalcommits.org)
 
-## 📄 Licença
+## 📄 License
 
-Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 👥 Autores
+## 👥 Authors
 
-- **GilcierWeb** - *Desenvolvimento inicial* - [GitHub](https://github.com/gilcierweb)
+- **GilcierWeb** - *Initial development* - [GitHub](https://github.com/gilcierweb)
 
-## 🙏 Agradecimentos
+## 🙏 Acknowledgments
 
-- [FlyonUI](https://flyonui.com) por fornecer os componentes de UI
-- [Tabler Icons](https://tabler-icons.io) pelos ícones
-- Comunidade Rust e Vue.js pelas ferramentas incríveis
-
+- [FlyonUI](https://flyonui.com) for providing UI components
+- [Tabler Icons](https://tabler-icons.io) for the icons
+- [Rust Lang](https://rust-lang.org) and [Vue.js](https://vuejs.org) communities for the amazing tools
+- [Actix Web](https://actix.rs) community for the amazing tools
+- [Nuxt](https://nuxt.com) community for the amazing tools
 ---
 
 <p align="center">
-  Feito por <a href="https://github.com/gilcierweb">GilcierWeb</a>
+  Made by <a href="https://github.com/gilcierweb">GilcierWeb</a>
   <a href="https://gilcierweb.com.br">https://gilcierweb.com.br</a>
 </p>
