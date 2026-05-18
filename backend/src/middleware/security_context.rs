@@ -7,6 +7,8 @@ use actix_web::{
 use futures::future::{LocalBoxFuture, Ready, ready};
 use std::rc::Rc;
 
+use crate::{errors::ApiError, middleware::request_extensions::extract_extension};
+
 /// Request-level security metadata shared through request extensions.
 #[derive(Debug, Clone, Default)]
 pub struct SecurityContext {
@@ -78,4 +80,12 @@ where
             svc.call(req).await
         })
     }
+}
+
+/// Extract security context from request extensions.
+pub fn extract_security_context(req: &actix_web::HttpRequest) -> Result<SecurityContext, ApiError> {
+    extract_extension(
+        req,
+        ApiError::Unauthorized(t!("errors.not_authenticated").into_owned()),
+    )
 }

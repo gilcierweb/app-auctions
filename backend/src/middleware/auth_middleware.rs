@@ -10,6 +10,7 @@ use std::{rc::Rc, sync::Arc};
 use crate::{
     config::AppConfig,
     errors::ApiError,
+    middleware::request_extensions::extract_extension,
     services::token::{Claims, verify_access_token},
 };
 
@@ -135,8 +136,8 @@ where
 
 /// Extract claims from request extensions (call after JwtAuth middleware).
 pub fn extract_claims(req: &actix_web::HttpRequest) -> Result<Claims, ApiError> {
-    req.extensions()
-        .get::<Claims>()
-        .cloned()
-        .ok_or_else(|| ApiError::Unauthorized(t!("errors.not_authenticated").into_owned()))
+    extract_extension(
+        req,
+        ApiError::Unauthorized(t!("errors.not_authenticated").into_owned()),
+    )
 }

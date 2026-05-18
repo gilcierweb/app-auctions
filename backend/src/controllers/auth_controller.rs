@@ -3,6 +3,7 @@ use crate::{
     config::app_config::AppConfig,
     errors::{AppError, AppResult},
     middleware::auth::AuthUser,
+    middleware::security_context::extract_security_context,
     models::profile::NewProfile,
     models::refresh_token::{NewRefreshToken, RefreshToken},
     models::user::{NewUser, User},
@@ -198,6 +199,7 @@ pub async fn login(
     body: web::Json<LoginRequest>,
 ) -> AppResult<HttpResponse> {
     const LOCKOUT_MINUTES: i64 = 15;
+    ensure_security_context(&req)?;
 
     body.validate()
         .map_err(|e| AppError::Validation(e.to_string()))?;
@@ -367,6 +369,7 @@ pub async fn refresh(
     container: web::Data<AppContainer>,
     body: Option<web::Json<RefreshRequest>>,
 ) -> AppResult<HttpResponse> {
+    ensure_security_context(&req)?;
     let body_refresh_token = body.and_then(|b| b.into_inner().refresh_token);
 
     // 1. Try to get token from HttpOnly cookie first
@@ -482,6 +485,7 @@ pub async fn logout(
     container: web::Data<AppContainer>,
     body: Option<web::Json<RefreshRequest>>,
 ) -> AppResult<HttpResponse> {
+    ensure_security_context(&req)?;
     let body_refresh_token = body.and_then(|b| b.into_inner().refresh_token);
 
     let refresh_token = req.cookie("refresh_token")
@@ -778,6 +782,11 @@ pub async fn me(user: AuthUser) -> AppResult<HttpResponse> {
 }
 
 // ── Helpers ────────────────────────────────────────────────────────
+
+fn ensure_security_context(req: &HttpRequest) -> AppResult<()> {
+    let _context = extract_security_context(req)?;
+    Ok(())
+}
 
 fn verify_totp(secret_base32: &str, code: &str) -> AppResult<()> {
     use totp_rs::{Algorithm as TotpAlgorithm, Secret, TOTP};
