@@ -76,7 +76,7 @@ where
         let context = self.context.clone();
 
         Box::pin(async move {
-            req.extensions_mut().insert(context);
+            req.extensions_mut().insert(context.as_ref().clone());
             svc.call(req).await
         })
     }

@@ -110,8 +110,12 @@ async fn main() -> std::io::Result<()> {
     ));
     services::auction_scheduler::spawn_auction_close_scheduler(container.clone());
 
-    let cors_origins = std::env::var("FRONTEND_URL")
-        .unwrap_or_else(|_| "http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001".to_string());
+    let cors_origins = std::env::var("CORS_ALLOWED_ORIGINS")
+        .or_else(|_| std::env::var("FRONTEND_URL"))
+        .unwrap_or_else(|_| {
+            "http://localhost:3000,http://localhost:3001,http://localhost:4000,http://127.0.0.1:3000,http://127.0.0.1:3001,http://127.0.0.1:4000"
+                .to_string()
+        });
 
     let host = config.host.clone();
     let port = config.port;

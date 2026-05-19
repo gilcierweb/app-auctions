@@ -196,6 +196,9 @@ SERVER_PORT=8080
 RATE_LIMIT_REQUESTS=100
 RATE_LIMIT_DURATION=60
 
+# API Key
+API_KEY= "change-me"
+
 # CORS
 CORS_ALLOWED_ORIGINS=http://localhost:3000,https://app-auctions.com
 
@@ -212,6 +215,8 @@ NUXT_PUBLIC_API_URL=http://localhost:8080/api/v1
 # App
 NUXT_PUBLIC_APP_NAME=App Auctions
 NUXT_PUBLIC_APP_URL=http://localhost:3000
+# API Key same of API_KEY
+NUXT_PUBLIC_API_KEY="change-me"
 ```
 
 ## 🖥️ Usage
