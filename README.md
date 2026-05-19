@@ -232,6 +232,10 @@ cargo test             # Run tests
 cargo clippy           # Check code
 diesel migration run   # Apply migrations
 diesel migration redo  # Revert last migration
+diesel migration revert 
+diesel database reset
+
+cargo run --bin seed
 
 # Frontend
 cd frontend
