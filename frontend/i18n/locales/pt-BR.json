@@ -11,7 +11,10 @@
     "password": "Senha",
     "passwordPlaceholder": "••••••••",
     "or": "ou",
-    "e2eBadge": "Criptografia ponta a ponta"
+    "e2eBadge": "Criptografia ponta a ponta",
+    "actions": {
+      "quantity": "Quantidade"
+    }
   },
   "layout": {
     "auth": {
@@ -208,6 +211,27 @@
       "react": "Reagir",
       "reply": "Responder",
       "delete": "Excluir"
+    }
+  },
+  "profiles": {
+    "detail": {
+      "fields": {
+        "phone": "Telefone"
+      }
+    }
+  },
+  "stores": {
+    "details": "Detalhes da Loja"
+  },
+  "shipping": {
+    "validation": {
+      "firstNameRequired": "Nome é obrigatório",
+      "lastNameRequired": "Sobrenome é obrigatório",
+      "address1Required": "Endereço é obrigatório",
+      "cityRequired": "Cidade é obrigatória",
+      "stateRequired": "Estado é obrigatório",
+      "zipCodeRequired": "CEP é obrigatório",
+      "phoneRequired": "Telefone é obrigatório"
     }
   }
 }
