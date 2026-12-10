@@ -1,7 +1,12 @@
+#![allow(dead_code)]
+
 use unicode_normalization::UnicodeNormalization;
 
+use crate::utils::email as email_utils;
+
 pub fn normalize_email(email: &str) -> String {
-    email.trim().nfc().collect::<String>().to_lowercase()
+    let normalized = email.trim().nfc().collect::<String>();
+    email_utils::normalize_email(&normalized).unwrap_or_else(|| normalized.to_lowercase())
 }
 
 pub fn normalize_cpf(cpf: &str) -> String {
@@ -15,30 +20,6 @@ pub fn normalize_phone(phone: &str) -> String {
         .chars()
         .filter(|character| character.is_ascii_digit())
         .collect()
-}
-
-/// Sanitize and validate input for general text fields
-pub fn sanitize_input(input: &str) -> String {
-    input.trim()
-        .chars()
-        .filter(|c| {
-            !c.is_control() || matches!(c, '\t' | '\n' | '\r')
-        })
-        .collect()
-}
-
-/// Validate length constraints
-pub fn validate_length(input: &str, min: usize, max: usize) -> bool {
-    let len = input.chars().count();
-    len >= min && len <= max
-}
-
-/// Check for potentially dangerous patterns (XSS, injection)
-pub fn contains_dangerous_patterns(input: &str) -> bool {
-    let lower = input.to_lowercase();
-    ["<script", "javascript:", "onerror=", "onclick=", "union select", "drop table"]
-        .iter()
-        .any(|p| lower.contains(p))
 }
 
 #[cfg(test)]

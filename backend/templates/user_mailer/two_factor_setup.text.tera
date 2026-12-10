@@ -1,0 +1,8 @@
+{{ t(key="email.greeting") }} {{ user_name | default(value="there") }},
+
+{{ t(key="email.two_factor_setup.heading") }}
+
+{{ t(key="email.two_factor_setup.body_text") }}
+
+---
+{{ app_name }}

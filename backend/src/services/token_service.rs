@@ -1,169 +1,161 @@
-#![allow(dead_code)]
+//! Token utility functions: HMAC-SHA256 hashing and random token generation.
+//!
+//! # JWT tokens
+//!
+//! JWT creation and verification live exclusively in `crate::middleware::auth`
+//! (`create_token_with_kid`, `verify_token_with_secrets`). The `Claims` struct
+//! and all JWT helpers were consolidated there to avoid having two diverging
+//! implementations. Do **not** add JWT logic back to this module.
+//!
+//! # What belongs here
+//!
+//! Stateless, non-JWT token utilities:
+//! - `hash_token` / `verify_token_hash` — HMAC-SHA256 hashing for refresh,
+//!   confirmation, and password-reset tokens stored in the database.
+//! - `generate_random_token` — cryptographically-secure random token strings.
 
-use chrono::{Duration, Utc};
-use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation, decode, encode};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
+/// Prefix identifying HMAC-SHA256 hashes (new format).
+const HMAC_PREFIX: &str = "hmac:";
 
-use crate::errors::ApiError;
-
-/// Claims embedded in the JWT access token.
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct Claims {
-    /// Subject: user ID
-    pub sub: String,
-    /// Profile ID
-    pub profile_id: String,
-    /// Roles list
-    pub roles: Vec<String>,
-    /// Issued at (Unix timestamp)
-    pub iat: i64,
-    /// Expiry (Unix timestamp)
-    pub exp: i64,
-    /// Token type: "access" | "refresh"
-    pub token_type: String,
-}
-
-impl Claims {
-    pub fn user_id(&self) -> Result<Uuid, ApiError> {
-        Uuid::parse_str(&self.sub).map_err(|_| ApiError::Unauthorized("Invalid token".to_string()))
-    }
-
-    pub fn profile_id(&self) -> Result<Uuid, ApiError> {
-        Uuid::parse_str(&self.profile_id)
-            .map_err(|_| ApiError::Unauthorized("Invalid token".to_string()))
-    }
-
-    pub fn has_role(&self, role: &str) -> bool {
-        self.roles.iter().any(|r| r == role)
-    }
-
-    pub fn is_creator(&self) -> bool {
-        self.has_role("creator")
-    }
-
-    pub fn is_admin(&self) -> bool {
-        self.has_role("admin")
-    }
-}
-
-/// Generate a JWT access token using RS256 (asymmetric) if public key available, otherwise HS256.
-pub fn generate_access_token(
-    user_id: Uuid,
-    profile_id: Uuid,
-    roles: Vec<String>,
-    secret: &str,
-    public_key: Option<&str>,
-    expiry_secs: i64,
-) -> Result<String, ApiError> {
-    let now = Utc::now();
-    let claims = Claims {
-        sub: user_id.to_string(),
-        profile_id: profile_id.to_string(),
-        roles,
-        iat: now.timestamp(),
-        exp: (now + Duration::seconds(expiry_secs)).timestamp(),
-        token_type: "access".to_string(),
-    };
-
-    match public_key {
-        Some(key) => {
-            encode(
-                &Header::new(Algorithm::RS256),
-                &claims,
-                &EncodingKey::from_rsa_pem(key.as_bytes())
-                    .map_err(|e| ApiError::Internal(format!("Invalid public key: {}", e)))?,
-            )
-            .map_err(|e| ApiError::Internal(format!("JWT encode error: {}", e)))
-        }
-        None => {
-            encode(
-                &Header::new(Algorithm::HS256),
-                &claims,
-                &EncodingKey::from_secret(secret.as_bytes()),
-            )
-            .map_err(|e| ApiError::Internal(format!("JWT encode error: {}", e)))
-        }
-    }
-}
-
-/// Verify and decode a JWT access token using RS256 if private key available, otherwise HS256.
-pub fn verify_access_token(token: &str, secret: &str, public_key: Option<&str>) -> Result<Claims, ApiError> {
-    match public_key {
-        Some(key) => {
-            let mut validation = Validation::new(Algorithm::RS256);
-            validation.validate_exp = true;
-
-            decode::<Claims>(
-                token,
-                &DecodingKey::from_rsa_pem(key.as_bytes())
-                    .map_err(|e| ApiError::Internal(format!("Invalid public key: {}", e)))?,
-                &validation,
-            )
-            .map(|data| data.claims)
-            .map_err(|e| {
-                tracing::warn!("JWT RS256 validation failed: {}", e);
-                ApiError::Unauthorized("Invalid token".to_string())
-            })
-        }
-        None => {
-            let mut validation = Validation::new(Algorithm::HS256);
-            validation.validate_exp = true;
-
-            decode::<Claims>(
-                token,
-                &DecodingKey::from_secret(secret.as_bytes()),
-                &validation,
-            )
-            .map(|data| data.claims)
-            .map_err(|e| {
-                tracing::warn!("JWT HS256 validation failed: {}", e);
-                ApiError::Unauthorized("Invalid token".to_string())
-            })
-        }
-    }
-}
-
-/// Generate a cryptographically-secure random token (hex string).
-pub fn generate_random_token(byte_len: usize) -> String {
-    let bytes: Vec<u8> = (0..byte_len).map(|_| rand::random::<u8>()).collect();
-    hex::encode(bytes)
-}
-
-/// Hash a token for storage (never store tokens in plain text).
-pub fn hash_token(token: &str) -> String {
-    use sha2::{Digest, Sha256};
-    let mut hasher = Sha256::new();
-    hasher.update(token.as_bytes());
-    hex::encode(hasher.finalize())
-}
-
-/// Generate a Bunny.net signed CDN URL.
-/// Token = HMAC-SHA256(token_key + url_path + expiry).
-pub fn sign_bunny_url(
-    cdn_base: &str,
-    file_path: &str,
-    token_key: &str,
-    expiry_seconds: i64,
-) -> String {
+/// Hash a token using HMAC-SHA256 with the provided key.
+///
+/// Tokens (refresh, confirmation, password-reset) are high-entropy random strings
+/// generated by `OsRng`. They don't need slow password-hashing like Argon2id —
+/// HMAC-SHA256 is sufficient and ~1000x faster (~microseconds vs ~seconds).
+///
+/// Output format: `hmac:<hex_hmac>` (deterministic, no per-token salt needed).
+pub fn hash_token(token: &str, key: &str) -> String {
     use hmac::{Hmac, Mac};
     use sha2::Sha256;
 
-    let expires = (Utc::now().timestamp() + expiry_seconds).to_string();
-    let hash_base = format!("{}{}{}", token_key, file_path, expires);
+    type HmacSha256 = Hmac<Sha256>;
+
+    let mut mac = HmacSha256::new_from_slice(key.as_bytes()).expect("HMAC accepts any key length");
+    mac.update(token.as_bytes());
+    let result = mac.finalize();
+    format!("{}{}", HMAC_PREFIX, hex::encode(result.into_bytes()))
+}
+
+/// Verify a token against a stored hash.
+///
+/// Uses HMAC-SHA256 for fast (~µs) token verification.
+/// All tokens are now stored with `hmac:` prefix format.
+///
+/// Legacy Argon2id hashes have been migrated: refresh tokens rotate to HMAC format
+/// on each use, ensuring transparent migration without forcing user logout.
+pub fn verify_token_hash(token: &str, stored: &str, key: &str) -> bool {
+    if !stored.starts_with(HMAC_PREFIX) {
+        // Non-HMAC hashes are invalid - migration should have occurred
+        tracing::warn!(
+            event = "token.legacy_hash_detected",
+            "Token stored with legacy Argon2id hash format. Should have been migrated to HMAC-SHA256."
+        );
+        return false;
+    }
+    verify_hmac(token, stored, key)
+}
+
+fn verify_hmac(token: &str, stored: &str, key: &str) -> bool {
+    use hmac::{Hmac, Mac};
+    use sha2::Sha256;
 
     type HmacSha256 = Hmac<Sha256>;
-    let mut mac =
-        HmacSha256::new_from_slice(token_key.as_bytes()).expect("HMAC can take key of any size");
-    mac.update(hash_base.as_bytes());
-    let result = mac.finalize();
-    let token = {
-        use base64::Engine;
-        base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(result.into_bytes())
+
+    let stored_hex = &stored[HMAC_PREFIX.len()..];
+    let expected = match hex::decode(stored_hex) {
+        Ok(b) => b,
+        Err(_) => return false,
     };
 
-    format!(
-        "{}/{}?token={}&expires={}",
-        cdn_base, file_path, token, expires
-    )
+    let mut mac = HmacSha256::new_from_slice(key.as_bytes()).expect("HMAC accepts any key length");
+    mac.update(token.as_bytes());
+    let computed = mac.finalize().into_bytes();
+
+    subtle::ConstantTimeEq::ct_eq(&computed[..], &expected[..]).into()
+}
+
+pub fn generate_random_token(length: usize) -> String {
+    use rand::Rng;
+    use rand::rngs::OsRng;
+    const CHARSET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let mut rng = OsRng;
+    (0..length)
+        .map(|_| {
+            let idx = rng.gen_range(0..CHARSET.len());
+            CHARSET[idx] as char
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_hash_token_deterministic() {
+        let token = "test-refresh-token-12345";
+        let key = "test_key";
+        let hash1 = hash_token(token, key);
+        let hash2 = hash_token(token, key);
+
+        // HMAC-SHA256 is deterministic: same input + same key = same hash
+        assert_eq!(hash1, hash2);
+        assert!(hash1.starts_with("hmac:"));
+    }
+
+    #[test]
+    fn test_hash_token_different_inputs() {
+        let key = "test_key";
+        let hash1 = hash_token("token1", key);
+        let hash2 = hash_token("token2", key);
+
+        assert_ne!(hash1, hash2);
+    }
+
+    #[test]
+    fn test_hash_token_different_keys() {
+        let token = "test-refresh-token-12345";
+        let hash1 = hash_token(token, "key1");
+        let hash2 = hash_token(token, "key2");
+
+        assert_ne!(hash1, hash2);
+    }
+
+    #[test]
+    fn test_verify_token_hash() {
+        let token = "test-refresh-token-12345";
+        let key = "test_key";
+        let stored = hash_token(token, key);
+
+        assert!(verify_token_hash(token, &stored, key));
+        assert!(!verify_token_hash("wrong-token", &stored, key));
+    }
+
+    #[test]
+    fn test_verify_token_hash_wrong_key() {
+        let token = "test-refresh-token-12345";
+        let stored = hash_token(token, "correct-key");
+
+        assert!(!verify_token_hash(token, &stored, "wrong-key"));
+    }
+
+    #[test]
+    fn test_generate_random_token_length() {
+        let token = generate_random_token(32);
+        assert_eq!(token.len(), 32);
+    }
+
+    #[test]
+    fn test_generate_random_token_uniqueness() {
+        let token1 = generate_random_token(48);
+        let token2 = generate_random_token(48);
+
+        assert_ne!(token1, token2);
+    }
+
+    #[test]
+    fn test_generate_random_token_charset() {
+        let token = generate_random_token(100);
+        assert!(token.chars().all(|c| c.is_ascii_alphanumeric()));
+    }
 }

@@ -1,15 +1,9 @@
-use async_trait::async_trait;
-use diesel::QueryResult;
-
-#[async_trait]
-pub trait IRepository<M, N>: Send + Sync
-where
-    M: 'static,
-    N: 'static,
-{
-    async fn all(&self) -> QueryResult<Vec<M>>;
-    async fn find(&self, id: &uuid::Uuid) -> QueryResult<M>;
-    async fn create(&self, item: &N) -> QueryResult<M>;
-    async fn update(&self, id: &uuid::Uuid, item: &N) -> QueryResult<M>;
-    async fn destroy(&self, id: &uuid::Uuid) -> QueryResult<usize>;
-}
+pub mod audit_logs_trait;
+pub mod magic_link_token_trait;
+pub use magic_link_token_trait::IMagicLinkTokenRepository;
+pub mod permissions_trait;
+pub mod profiles_trait;
+pub mod refresh_tokens_trait;
+pub mod roles_trait;
+pub mod user_roles_trait;
+pub mod users_trait;

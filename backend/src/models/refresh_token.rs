@@ -1,6 +1,6 @@
-use chrono::{DateTime, Utc};
 use diesel::{AsChangeset, Insertable, Queryable, Selectable};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::db::schema::refresh_tokens;
@@ -14,13 +14,17 @@ pub struct RefreshToken {
     pub token_hash: String,
     pub device_info: Option<String>,
     pub ip_address: Option<String>,
-    pub expires_at: DateTime<Utc>,
-    pub revoked_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub expires_at: OffsetDateTime,
+    #[serde(with = "crate::utils::wire_time::option")]
+    pub revoked_at: Option<OffsetDateTime>,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub updated_at: OffsetDateTime,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, Insertable, AsChangeset)]
+#[derive(Serialize, Deserialize, Debug, Clone, Insertable)]
 #[diesel(table_name = refresh_tokens)]
 pub struct NewRefreshToken {
     pub id: Uuid,
@@ -28,13 +32,16 @@ pub struct NewRefreshToken {
     pub token_hash: String,
     pub device_info: Option<String>,
     pub ip_address: Option<String>,
-    pub expires_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub expires_at: OffsetDateTime,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "crate::utils::wire_time::datetime")]
+    pub updated_at: OffsetDateTime,
 }
 
 impl RefreshToken {
     pub fn is_valid(&self) -> bool {
-        self.revoked_at.is_none() && self.expires_at > Utc::now()
+        self.revoked_at.is_none() && self.expires_at > OffsetDateTime::now_utc()
     }
 }

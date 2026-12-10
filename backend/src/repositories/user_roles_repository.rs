@@ -1,19 +1,114 @@
-#![allow(dead_code)]
-
-use async_trait::async_trait;
-use diesel::QueryResult;
+use diesel::{ExpressionMethods, QueryDsl, SelectableHelper};
+use diesel_async::RunQueryDsl;
 use uuid::Uuid;
 
+use crate::DBPool;
+use crate::DbPoolExt;
+use crate::db::schema::users_roles as users_roles_table;
 use crate::models::user_role::{NewUserRole, UserRole};
+pub use crate::repositories::traits::user_roles_trait::IUserRoleRepository;
 
-/// Trait defining the users_roles repository contract.
-#[cfg_attr(test, mockall::automock)]
-#[async_trait]
-pub trait IUserRoleRepository: Send + Sync {
-    async fn all(&self) -> QueryResult<Vec<UserRole>>;
-    async fn find(&self, user_id: &Uuid, role_id: &Uuid) -> QueryResult<UserRole>;
-    async fn find_by_user(&self, user_id: &Uuid) -> QueryResult<Vec<UserRole>>;
-    async fn find_by_role(&self, role_id: &Uuid) -> QueryResult<Vec<UserRole>>;
-    async fn create(&self, item: &NewUserRole) -> QueryResult<UserRole>;
-    async fn destroy(&self, user_id: &Uuid, role_id: &Uuid) -> QueryResult<usize>;
+pub struct UserRolesRepository {
+    db: DBPool,
+}
+
+impl UserRolesRepository {
+    pub fn new(pool: DBPool) -> Self {
+        Self { db: pool }
+    }
+}
+
+#[cfg(test)]
+pub use crate::repositories::traits::user_roles_trait::MockIUserRoleRepository;
+
+#[async_trait::async_trait]
+impl IUserRoleRepository for UserRolesRepository {
+    async fn all(&self) -> diesel::QueryResult<Vec<UserRole>> {
+        self.db
+            .run(|conn| {
+                Box::pin(async move { users_roles_table::table.load::<UserRole>(conn).await })
+            })
+            .await
+    }
+
+    async fn find(&self, user: &Uuid, role: &Uuid) -> diesel::QueryResult<UserRole> {
+        let user = *user;
+        let role = *role;
+        use crate::db::schema::users_roles::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    users_roles_table::table
+                        .filter(user_id.eq(user))
+                        .filter(role_id.eq(role))
+                        .first::<UserRole>(conn)
+                        .await
+                })
+            })
+            .await
+    }
+
+    async fn find_by_user(&self, uid: &Uuid) -> diesel::QueryResult<Vec<UserRole>> {
+        let uid = *uid;
+        use crate::db::schema::users_roles::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    users_roles_table::table
+                        .filter(user_id.eq(uid))
+                        .load::<UserRole>(conn)
+                        .await
+                })
+            })
+            .await
+    }
+
+    async fn find_by_role(&self, rid: &Uuid) -> diesel::QueryResult<Vec<UserRole>> {
+        let rid = *rid;
+        use crate::db::schema::users_roles::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    users_roles_table::table
+                        .filter(role_id.eq(rid))
+                        .load::<UserRole>(conn)
+                        .await
+                })
+            })
+            .await
+    }
+
+    async fn create(&self, item: &NewUserRole) -> diesel::QueryResult<UserRole> {
+        let item = item.clone();
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    diesel::insert_into(users_roles_table::table)
+                        .values(&item)
+                        .returning(UserRole::as_returning())
+                        .get_result(conn)
+                        .await
+                })
+            })
+            .await
+    }
+
+    async fn destroy(&self, user: &Uuid, role: &Uuid) -> diesel::QueryResult<usize> {
+        let user = *user;
+        let role = *role;
+        use crate::db::schema::users_roles::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    diesel::delete(
+                        users_roles_table::table
+                            .filter(user_id.eq(user))
+                            .filter(role_id.eq(role)),
+                    )
+                    .execute(conn)
+                    .await
+                })
+            })
+            .await
+    }
 }
