@@ -99,7 +99,17 @@
         "delete": "Delete",
         "deleteConfirm": "Are you sure you want to delete this auction?",
         "deleteError": "Could not delete the auction: {message}",
-        "unknownError": "Unknown error"
+        "unknownError": "Unknown error",
+        "createTitle": "Create new auction",
+        "createSubtitle": "Fill in the data to create a new auction",
+        "back": "Back",
+        "editTitle": "Edit auction",
+        "editSubtitle": "Update the auction #{id}",
+        "save": "Save changes",
+        "saving": "Saving...",
+        "updated": "Auction updated successfully!",
+        "updateError": "Could not update the auction. Try again.",
+        "loadError": "Could not load the auction data"
       }
     },
     "detail": {

@@ -99,7 +99,17 @@
         "delete": "Excluir",
         "deleteConfirm": "Tem certeza que deseja excluir este leilão?",
         "deleteError": "Erro ao excluir leilão: {message}",
-        "unknownError": "Erro desconhecido"
+        "unknownError": "Erro desconhecido",
+        "createTitle": "Criar novo leilão",
+        "createSubtitle": "Preencha os dados para criar um novo leilão",
+        "back": "Voltar",
+        "editTitle": "Editar leilão",
+        "editSubtitle": "Atualize os dados do leilão #{id}",
+        "save": "Salvar alterações",
+        "saving": "Salvando...",
+        "updated": "Leilão atualizado com sucesso!",
+        "updateError": "Erro ao atualizar leilão. Tente novamente.",
+        "loadError": "Erro ao carregar dados do leilão"
       }
     },
     "detail": {

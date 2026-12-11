@@ -99,7 +99,17 @@
         "delete": "Eliminar",
         "deleteConfirm": "¿Seguro que deseas eliminar esta subasta?",
         "deleteError": "No se pudo eliminar la subasta: {message}",
-        "unknownError": "Error desconocido"
+        "unknownError": "Error desconocido",
+        "createTitle": "Crear nueva subasta",
+        "createSubtitle": "Completa los datos para crear una nueva subasta",
+        "back": "Volver",
+        "editTitle": "Editar subasta",
+        "editSubtitle": "Actualiza los datos de la subasta #{id}",
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
+        "updated": "¡Subasta actualizada con éxito!",
+        "updateError": "No se pudo actualizar la subasta. Inténtalo de nuevo.",
+        "loadError": "No se pudieron cargar los datos de la subasta"
       }
     },
     "detail": {
