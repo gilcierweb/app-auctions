@@ -57,7 +57,7 @@ async fn load_order_authorized(
         .orders
         .find(&order_id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Order"))?;
 
     if user.claims().sub != order.buyer_id && !user.is_admin() {
         return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
@@ -75,8 +75,6 @@ pub struct CreateOrderRequest {
     pub discount_amount: Option<BigDecimal>,
     #[schema(value_type = Option<String>, example = "5.00")]
     pub fee_amount: Option<BigDecimal>,
-    #[schema(value_type = String, example = "105.00")]
-    pub total_amount: BigDecimal,
     pub currency: Option<String>,
 }
 
@@ -138,21 +136,34 @@ pub async fn create_order(
     body: web::Json<CreateOrderRequest>,
 ) -> AppResult<HttpResponse> {
     let body = body.into_inner();
+    let buyer_id = user.claims().sub;
+    if body.seller_id == buyer_id {
+        return Err(AppError::BadRequest(
+            t!("orders.self_purchase").into_owned(),
+        ));
+    }
+
+    // The total is derived from the parts: a client-chosen total could
+    // disagree with the subtotal it sends.
+    let discount = body
+        .discount_amount
+        .clone()
+        .unwrap_or_else(|| BigDecimal::from(0));
+    let fee = body
+        .fee_amount
+        .clone()
+        .unwrap_or_else(|| BigDecimal::from(0));
+    let total = &body.subtotal_amount - &discount + &fee;
+
     let order = container
         .orders
         .create(&NewOrder {
-            buyer_id: user.claims().sub,
+            buyer_id,
             seller_id: body.seller_id,
             subtotal_amount: body.subtotal_amount.clone(),
-            discount_amount: body
-                .discount_amount
-                .clone()
-                .unwrap_or_else(|| BigDecimal::from(0)),
-            fee_amount: body
-                .fee_amount
-                .clone()
-                .unwrap_or_else(|| BigDecimal::from(0)),
-            total_amount: body.total_amount.clone(),
+            discount_amount: discount,
+            fee_amount: fee,
+            total_amount: total,
             currency: body.currency.clone().unwrap_or_else(|| "USD".to_string()),
             status: ORDER_STATUS_CREATED,
         })
@@ -278,7 +289,7 @@ pub async fn add_order_item(
         .orders
         .find(&order_id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Order"))?;
     require_buyer(&user, order.buyer_id)?;
 
     let body = body.into_inner();
@@ -329,7 +340,7 @@ pub async fn create_payment(
         .orders
         .find(&order_id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Order"))?;
     require_buyer(&user, order.buyer_id)?;
 
     let body = body.into_inner();
@@ -394,6 +405,7 @@ pub async fn update_payment_status(
     tag = "invoices",
     params(("id" = Uuid, Path, description = "The order id")),
     responses(
+        (status = 200, description = "The invoice was already issued"),
         (status = 201, description = "The issued invoice"),
         (status = 401, description = "Authentication required"),
         (status = 403, description = "The caller is not the buyer"),
@@ -413,8 +425,18 @@ pub async fn create_invoice(
         .orders
         .find(&order_id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Order"))?;
     require_buyer(&user, order.buyer_id)?;
+
+    // One invoice per order: issuing it twice answers the existing one.
+    if let Some(existing) = container
+        .invoices
+        .find_by_order(order_id)
+        .await
+        .map_err(AppError::Database)?
+    {
+        return Ok(HttpResponse::Ok().json(existing));
+    }
 
     let invoice = container
         .invoices

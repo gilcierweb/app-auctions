@@ -5,7 +5,7 @@
 //! an administrator may change any of them.
 
 use actix_web::{HttpResponse, delete, get, patch, post, web};
-use bigdecimal::BigDecimal;
+use bigdecimal::{BigDecimal, ToPrimitive};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use time::OffsetDateTime;
@@ -172,7 +172,7 @@ async fn load_auction_authorized(
         .auctions
         .find(&auction_id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Auction"))?;
     require_owner_or_admin(user, auction.owner_id)?;
     Ok(auction)
 }
@@ -386,6 +386,7 @@ pub async fn search_auctions(
     params(SearchNearbyRequest),
     responses(
         (status = 200, description = "Paginated nearby results"),
+        (status = 400, description = "Invalid coordinates or radius"),
         (status = 500, description = "Database error")
     )
 )]
@@ -394,6 +395,17 @@ pub async fn search_auctions_nearby(
     container: web::Data<AppContainer>,
     query: web::Query<SearchNearbyRequest>,
 ) -> AppResult<HttpResponse> {
+    // acos() is undefined outside these ranges: an unchecked value would
+    // surface as a database error instead of a client error.
+    let lat = query.lat.to_f64().unwrap_or(f64::NAN);
+    let lng = query.lng.to_f64().unwrap_or(f64::NAN);
+    if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lng) || query.radius_km <= 0.0
+    {
+        return Err(AppError::BadRequest(
+            t!("auctions.invalid_coordinates").into_owned(),
+        ));
+    }
+
     let pagination = PaginationParams::new(query.page.unwrap_or(1), query.per_page.unwrap_or(20));
 
     let result = container
@@ -811,7 +823,13 @@ pub async fn add_favorite(
             created_at: OffsetDateTime::now_utc(),
         })
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| match error {
+            diesel::result::Error::DatabaseError(
+                diesel::result::DatabaseErrorKind::UniqueViolation,
+                _,
+            ) => AppError::Conflict(t!("auctions.already_favorite").into_owned()),
+            other => AppError::from_diesel(other, "Favorite"),
+        })?;
     Ok(HttpResponse::Created().json(created))
 }
 
@@ -853,6 +871,7 @@ pub async fn remove_favorite(
     responses(
         (status = 201, description = "The created like"),
         (status = 401, description = "Authentication required"),
+        (status = 409, description = "The auction is already liked"),
         (status = 500, description = "Database error")
     ),
     security(("bearer_auth" = []))
@@ -871,7 +890,13 @@ pub async fn add_like(
             created_at: OffsetDateTime::now_utc(),
         })
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| match error {
+            diesel::result::Error::DatabaseError(
+                diesel::result::DatabaseErrorKind::UniqueViolation,
+                _,
+            ) => AppError::Conflict(t!("auctions.already_liked").into_owned()),
+            other => AppError::from_diesel(other, "Like"),
+        })?;
     Ok(HttpResponse::Created().json(created))
 }
 

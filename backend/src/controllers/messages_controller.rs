@@ -269,6 +269,8 @@ pub async fn delete(
     responses(
         (status = 200, description = "The receipt was recorded"),
         (status = 401, description = "Authentication required"),
+        (status = 403, description = "The caller is not a member"),
+        (status = 404, description = "Message not found in the conversation"),
         (status = 500, description = "Database error")
     ),
     security(("bearer_auth" = []))
@@ -281,7 +283,19 @@ pub async fn update_receipt(
     container: web::Data<AppContainer>,
 ) -> AppResult<HttpResponse> {
     let user_id = user.claims().sub;
-    let (_conversation_id, message_id) = path.into_inner();
+    let (conversation_id, message_id) = path.into_inner();
+
+    require_member(container.get_ref(), conversation_id, user_id).await?;
+    let message = container
+        .messages
+        .find_by_id(message_id)
+        .await
+        .map_err(AppError::Database)?
+        .ok_or_else(|| AppError::NotFound(t!("messages.not_found").into_owned()))?;
+    if message.conversation_id != conversation_id {
+        return Err(AppError::NotFound(t!("messages.not_found").into_owned()));
+    }
+
     let status_name = body
         .get("status")
         .and_then(|value| value.as_str())

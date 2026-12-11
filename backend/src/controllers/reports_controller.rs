@@ -152,7 +152,7 @@ pub async fn update_report_status(
         .reports
         .find(&id)
         .await
-        .map_err(AppError::Database)?;
+        .map_err(|error| AppError::from_diesel(error, "Report"))?;
 
     let updated = container
         .reports

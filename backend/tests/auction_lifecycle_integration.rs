@@ -376,6 +376,11 @@ async fn the_websocket_token_is_minted_for_a_session() {
     );
 }
 
+/// Serializes the tests that close due auctions: the close is global, so two
+/// of them running in parallel against the same database would close each
+/// other's auctions.
+static CLOSE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 fn decimal(value: &Value) -> f64 {
     match value {
         Value::String(text) => text.parse().expect("decimal string"),
@@ -696,6 +701,7 @@ async fn concurrent_key_bundles_never_share_a_one_time_prekey() {
 
 #[actix_web::test]
 async fn a_bid_committing_during_the_close_is_the_winner() {
+    let _close = CLOSE_LOCK.lock().await;
     let db = TestDb::new().await;
     let (seller_id, _) = subject(&db).await;
     let (early_id, _) = subject(&db).await;
@@ -796,4 +802,426 @@ async fn a_bid_committing_during_the_close_is_the_winner() {
         Some(late_id),
         "the highest committed bid wins"
     );
+}
+
+#[actix_web::test]
+async fn a_receipt_needs_the_conversation_membership() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (sender_id, sender_profile) = subject(&db).await;
+    let (member_id, member_profile) = subject(&db).await;
+    let (outsider_id, outsider_profile) = subject(&db).await;
+    let sender = token(sender_id, sender_profile);
+    let member = token(member_id, member_profile);
+    let outsider = token(outsider_id, outsider_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/conversations")
+            .insert_header(bearer(&sender))
+            .set_json(json!({ "participant_user_id": member_id }))
+            .to_request(),
+    )
+    .await;
+    assert!(resp.status().is_success());
+    let conversation = body_json(resp).await;
+    let conversation_id = conversation["id"].as_str().expect("conversation id");
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri(&format!("/api/v1/conversations/{conversation_id}/messages"))
+            .insert_header(bearer(&sender))
+            .set_json(json!({ "ciphertext": [1, 2, 3], "iv": "iv", "message_type": 1 }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let message = body_json(resp).await;
+    let message_id = message["id"].as_str().expect("message id");
+
+    let receipt = |auth: &str| {
+        test::call_service(
+            &app,
+            test::TestRequest::post()
+                .uri(&format!(
+                    "/api/v1/messages/{conversation_id}/{message_id}/receipts"
+                ))
+                .insert_header(bearer(auth))
+                .set_json(json!({ "status": "read" }))
+                .to_request(),
+        )
+    };
+
+    // A member records its receipt...
+    let resp = receipt(&member).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    // ...an outsider cannot.
+    let resp = receipt(&outsider).await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+}
+
+#[actix_web::test]
+async fn an_order_cannot_be_placed_for_itself_and_derives_its_total() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (buyer_id, buyer_profile) = subject(&db).await;
+    let (seller_id, _) = subject(&db).await;
+    let buyer = token(buyer_id, buyer_profile);
+
+    // Buying from yourself is refused before the database check.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/orders")
+            .insert_header(bearer(&buyer))
+            .set_json(json!({
+                "seller_id": buyer_id,
+                "subtotal_amount": "100.00",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+
+    // The total is the subtotal minus the discount plus the fee.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/orders")
+            .insert_header(bearer(&buyer))
+            .set_json(json!({
+                "seller_id": seller_id,
+                "subtotal_amount": "100.00",
+                "discount_amount": "10.00",
+                "fee_amount": "5.00",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let order = body_json(resp).await;
+    assert!((decimal(&order["total_amount"]) - 95.0).abs() < 1e-9);
+    assert_eq!(
+        order["buyer_id"].as_str(),
+        Some(buyer_id.to_string().as_str())
+    );
+}
+
+#[actix_web::test]
+async fn a_duplicate_favorite_or_like_is_a_conflict() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (seller_id, seller_profile) = subject(&db).await;
+    let (fan_id, fan_profile) = subject(&db).await;
+    let seller = token(seller_id, seller_profile);
+    let fan = token(fan_id, fan_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/auctions")
+            .insert_header(bearer(&seller))
+            .set_json(json!({
+                "title": format!("Favorito {}", &Uuid::new_v4().to_string()[..8]),
+                "start_at": "2026-01-01T00:00:00Z",
+                "end_at": "2027-01-01T00:00:00Z",
+                "starting_price": "100.00",
+                "min_increment": "10.00",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let auction = body_json(resp).await;
+    let auction_id = auction["id"].as_str().expect("auction id");
+
+    for (action, route) in [("favorite", "favorite"), ("like", "like")] {
+        let send = || {
+            test::call_service(
+                &app,
+                test::TestRequest::post()
+                    .uri(&format!("/api/v1/auctions/{auction_id}/{route}"))
+                    .insert_header(bearer(&fan))
+                    .to_request(),
+            )
+        };
+        assert_eq!(send().await.status(), StatusCode::CREATED, "{action} once");
+        assert_eq!(
+            send().await.status(),
+            StatusCode::CONFLICT,
+            "{action} twice"
+        );
+    }
+}
+
+#[actix_web::test]
+async fn the_invoice_is_issued_once_and_an_unknown_order_is_a_404() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (buyer_id, buyer_profile) = subject(&db).await;
+    let (seller_id, _) = subject(&db).await;
+    let buyer = token(buyer_id, buyer_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/orders")
+            .insert_header(bearer(&buyer))
+            .set_json(json!({ "seller_id": seller_id, "subtotal_amount": "100.00" }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let order = body_json(resp).await;
+    let order_id = order["id"].as_str().expect("order id");
+
+    let invoice = || {
+        test::call_service(
+            &app,
+            test::TestRequest::post()
+                .uri(&format!("/api/v1/orders/{order_id}/invoice"))
+                .insert_header(bearer(&buyer))
+                .to_request(),
+        )
+    };
+    let resp = invoice().await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let first = body_json(resp).await;
+    let resp = invoice().await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let second = body_json(resp).await;
+    assert_eq!(first["id"], second["id"]);
+
+    // A missing order is a 404, not a database error.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri(&format!("/api/v1/orders/{}", Uuid::new_v4()))
+            .insert_header(bearer(&buyer))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}
+
+#[actix_web::test]
+async fn nearby_search_validates_coordinates_and_skips_ended_auctions() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (seller_id, seller_profile) = subject(&db).await;
+    let seller = token(seller_id, seller_profile);
+
+    let open = |title: String, end_at: &'static str, start_at: &'static str| {
+        test::TestRequest::post()
+            .uri("/api/v1/auctions")
+            .insert_header(bearer(&seller))
+            .set_json(json!({
+                "title": title,
+                "start_at": start_at,
+                "end_at": end_at,
+                "starting_price": "100.00",
+                "min_increment": "10.00",
+                "lat": "10.0",
+                "lng": "10.0",
+            }))
+            .to_request()
+    };
+
+    let resp = test::call_service(
+        &app,
+        open(
+            format!("Aberto {}", &Uuid::new_v4().to_string()[..8]),
+            "2027-01-01T00:00:00Z",
+            "2026-01-01T00:00:00Z",
+        ),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let open_id = body_json(resp).await["id"]
+        .as_str()
+        .expect("auction id")
+        .to_string();
+
+    let resp = test::call_service(
+        &app,
+        open(
+            format!("Encerrado {}", &Uuid::new_v4().to_string()[..8]),
+            "2020-01-01T00:00:00Z",
+            "2019-01-01T00:00:00Z",
+        ),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let ended_id = body_json(resp).await["id"]
+        .as_str()
+        .expect("auction id")
+        .to_string();
+
+    // A latitude outside the valid range is a client error, not a database one.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/v1/auctions/nearby?lat=999&lng=10&radius_km=100")
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/v1/auctions/nearby?lat=10&lng=10&radius_km=100")
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = body_json(resp).await;
+    let ids: Vec<&str> = body["data"]
+        .as_array()
+        .expect("data array")
+        .iter()
+        .filter_map(|auction| auction["id"].as_str())
+        .collect();
+    assert!(
+        ids.contains(&open_id.as_str()),
+        "the open auction is listed"
+    );
+    assert!(
+        !ids.contains(&ended_id.as_str()),
+        "the ended auction is not"
+    );
+}
+
+#[actix_web::test]
+async fn a_bid_below_the_reserve_does_not_win_the_close() {
+    let _close = CLOSE_LOCK.lock().await;
+    let db = TestDb::new().await;
+    let (seller_id, _) = subject(&db).await;
+    let (bidder_id, _) = subject(&db).await;
+    let config = test_config();
+    let container = AppContainer::new(db.pool().clone(), redis_pool(), config);
+
+    let auction = |reserve: Option<&str>| {
+        let container = &container;
+        let reserve = reserve.map(|value| value.parse().expect("decimal"));
+        async move {
+            container
+                .auctions
+                .create(&NewAuction {
+                    owner_id: seller_id,
+                    category_id: None,
+                    title: format!("Reserva {}", &Uuid::new_v4().to_string()[..8]),
+                    slug: format!("reserva-{}", Uuid::new_v4()),
+                    description: None,
+                    status: AUCTION_STATUS_OPEN,
+                    start_at: OffsetDateTime::now_utc() - time::Duration::hours(2),
+                    end_at: OffsetDateTime::now_utc() - time::Duration::hours(1),
+                    starting_price: "100.00".parse().expect("decimal"),
+                    min_increment: "10.00".parse().expect("decimal"),
+                    reserve_price: reserve,
+                    buy_now_price: None,
+                    currency: "USD".to_string(),
+                    location_text: None,
+                    lat: None,
+                    lng: None,
+                    is_featured: false,
+                })
+                .await
+                .expect("auction")
+        }
+    };
+    let below = auction(Some("500.00")).await;
+    let reached = auction(Some("500.00")).await;
+
+    let mut conn = db.pool().get().await.expect("connection");
+    for (auction_id, amount) in [(below.id, "100.00"), (reached.id, "600.00")] {
+        diesel::insert_into(auction_bids::table)
+            .values(&NewAuctionBid {
+                auction_id,
+                bidder_id,
+                amount: amount.parse().expect("decimal"),
+                is_winning: false,
+            })
+            .execute(&mut *conn)
+            .await
+            .expect("bid");
+    }
+    drop(conn);
+
+    let closed = container
+        .auctions
+        .close_due_auctions(OffsetDateTime::now_utc())
+        .await
+        .expect("close");
+
+    let below = closed
+        .iter()
+        .find(|entry| entry.auction_id == below.id)
+        .expect("closed below");
+    assert_eq!(
+        below.winner_id, None,
+        "a bid below the reserve does not win"
+    );
+    let reached = closed
+        .iter()
+        .find(|entry| entry.auction_id == reached.id)
+        .expect("closed reached");
+    assert_eq!(reached.winner_id, Some(bidder_id), "the reserve is reached");
+}
+
+#[actix_web::test]
+async fn tracking_a_view_moves_the_counter() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (seller_id, seller_profile) = subject(&db).await;
+    let (viewer_id, viewer_profile) = subject(&db).await;
+    let seller = token(seller_id, seller_profile);
+    let viewer = token(viewer_id, viewer_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/auctions")
+            .insert_header(bearer(&seller))
+            .set_json(json!({
+                "title": format!("Vista {}", &Uuid::new_v4().to_string()[..8]),
+                "start_at": "2026-01-01T00:00:00Z",
+                "end_at": "2027-01-01T00:00:00Z",
+                "starting_price": "100.00",
+                "min_increment": "10.00",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let auction_id = body_json(resp).await["id"]
+        .as_str()
+        .expect("auction id")
+        .to_string();
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri(&format!("/api/v1/auctions/{auction_id}/views"))
+            .insert_header(bearer(&viewer))
+            .set_json(json!({}))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri(&format!("/api/v1/auctions/{auction_id}"))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let auction = body_json(resp).await;
+    let auction = auction.get("data").unwrap_or(&auction);
+    assert_eq!(auction["view_count"].as_i64(), Some(1));
 }

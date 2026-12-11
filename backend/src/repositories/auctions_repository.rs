@@ -490,6 +490,7 @@ impl IAuctionRepository for DomainRepository {
                         WHERE lat IS NOT NULL
                             AND lng IS NOT NULL
                             AND status = 1
+                            AND end_at > NOW()
                             AND (6371 * acos(
                                 cos(radians($1)) * cos(radians(lat)) *
                                 cos(radians(lng) - radians($2)) +
@@ -513,6 +514,7 @@ impl IAuctionRepository for DomainRepository {
                         WHERE lat IS NOT NULL
                             AND lng IS NOT NULL
                             AND status = 1
+                            AND end_at > NOW()
                             AND (6371 * acos(
                                 cos(radians($1)) * cos(radians(lat)) *
                                 cos(radians(lng) - radians($2)) +
@@ -706,11 +708,11 @@ impl IAuctionRepository for DomainRepository {
                         let locked = auctions::table
                             .find(auction_id)
                             .for_update()
-                            .select((auctions::status, auctions::end_at))
-                            .first::<(i32, OffsetDateTime)>(conn)
+                            .select((auctions::status, auctions::end_at, auctions::reserve_price))
+                            .first::<(i32, OffsetDateTime, Option<BigDecimal>)>(conn)
                             .await
                             .optional()?;
-                        let Some((status, end_at)) = locked else {
+                        let Some((status, end_at, reserve_price)) = locked else {
                             continue;
                         };
                         if status != AUCTION_STATUS_OPEN || end_at > now {
@@ -724,6 +726,13 @@ impl IAuctionRepository for DomainRepository {
                             .await
                             .optional()?;
 
+                        // A bid below the reserve does not win the auction.
+                        let winner = match (&highest, &reserve_price) {
+                            (Some(bid), Some(reserve)) if bid.amount < *reserve => None,
+                            (Some(bid), _) => Some(bid),
+                            (None, _) => None,
+                        };
+
                         diesel::update(
                             auction_bids::table.filter(auction_bids::auction_id.eq(auction_id)),
                         )
@@ -731,8 +740,8 @@ impl IAuctionRepository for DomainRepository {
                         .execute(conn)
                         .await?;
 
-                        if let Some(highest) = &highest {
-                            diesel::update(auction_bids::table.find(highest.id))
+                        if let Some(winner) = winner {
+                            diesel::update(auction_bids::table.find(winner.id))
                                 .set(auction_bids::is_winning.eq(true))
                                 .execute(conn)
                                 .await?;
@@ -750,8 +759,8 @@ impl IAuctionRepository for DomainRepository {
                             auction_id,
                             owner_id,
                             title,
-                            winner_id: highest.as_ref().map(|highest| highest.bidder_id),
-                            winning_amount: highest.map(|highest| highest.amount),
+                            winner_id: winner.map(|winner| winner.bidder_id),
+                            winning_amount: winner.map(|winner| winner.amount.clone()),
                         });
                     }
 
@@ -904,12 +913,19 @@ impl IAuctionViewRepository for DomainRepository {
     async fn create(&self, item: &NewAuctionView) -> diesel::QueryResult<AuctionView> {
         let item = item.clone();
         self.db
-            .run(move |conn| {
+            .run_transaction(move |conn| {
                 Box::pin(async move {
-                    diesel::insert_into(auction_views::table)
+                    let view = diesel::insert_into(auction_views::table)
                         .values(&item)
                         .get_result(conn)
-                        .await
+                        .await?;
+                    // The denormalized counter the listing reads moves with
+                    // the row that justifies it.
+                    diesel::update(auctions::table.find(item.auction_id))
+                        .set(auctions::view_count.eq(auctions::view_count + 1))
+                        .execute(conn)
+                        .await?;
+                    Ok(view)
                 })
             })
             .await
