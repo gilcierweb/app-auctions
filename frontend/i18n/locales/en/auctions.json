@@ -199,6 +199,24 @@
         "markedUnderReview": "Report marked as under review",
         "resolvedSuccess": "Report resolved successfully",
         "dismissedSuccess": "Report dismissed"
+      },
+      "wallet": {
+        "title": "Wallet",
+        "subtitle": "Balance, transactions and withdrawals",
+        "refresh": "Refresh",
+        "availableBalance": "Available balance",
+        "pendingBalance": "Pending balance",
+        "currency": "Currency",
+        "requestWithdrawal": "Request withdrawal",
+        "amount": "Amount",
+        "notes": "Notes",
+        "request": "Request",
+        "transactions": "Transactions",
+        "withdrawals": "Withdrawals",
+        "transactionLine": "{amount} • type {type}",
+        "withdrawalLine": "{amount} • status {status}",
+        "loadError": "Could not load the wallet",
+        "withdrawError": "Could not request the withdrawal"
       }
     },
     "detail": {

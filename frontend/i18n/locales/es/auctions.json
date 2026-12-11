@@ -199,6 +199,24 @@
         "markedUnderReview": "Denuncia marcada como en análisis",
         "resolvedSuccess": "Denuncia resuelta con éxito",
         "dismissedSuccess": "Denuncia rechazada"
+      },
+      "wallet": {
+        "title": "Cartera",
+        "subtitle": "Saldo, transacciones y retiros",
+        "refresh": "Actualizar",
+        "availableBalance": "Saldo disponible",
+        "pendingBalance": "Saldo pendiente",
+        "currency": "Moneda",
+        "requestWithdrawal": "Solicitar retiro",
+        "amount": "Valor",
+        "notes": "Observaciones",
+        "request": "Solicitar",
+        "transactions": "Transacciones",
+        "withdrawals": "Retiros",
+        "transactionLine": "{amount} • tipo {type}",
+        "withdrawalLine": "{amount} • estado {status}",
+        "loadError": "No se pudo cargar la cartera",
+        "withdrawError": "No se pudo solicitar el retiro"
       }
     },
     "detail": {
