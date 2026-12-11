@@ -533,6 +533,10 @@ pub async fn create_wallet_transaction(
     container: web::Data<AppContainer>,
     body: web::Json<serde_json::Value>,
 ) -> AppResult<HttpResponse> {
+    require_admin(&user)?;
+
+    // shortcut: the ledger row does not move the wallet balance; revisit when
+    // a deposit or payout flow consumes the ledger.
     let wallet = container
         .wallets
         .find_by_user(user.claims().sub)
@@ -597,10 +601,38 @@ pub async fn create_withdrawal(
     body: web::Json<CreateWithdrawalRequest>,
 ) -> AppResult<HttpResponse> {
     let body = body.into_inner();
+    let user_id = user.claims().sub;
+
+    let wallet = container
+        .wallets
+        .find_by_user(user_id)
+        .await
+        .map_err(AppError::Database)?
+        .ok_or_else(|| AppError::NotFound(t!("users.profile_not_found").into_owned()))?;
+
+    if wallet.id != body.wallet_id {
+        return Err(AppError::Forbidden(
+            t!("withdrawals.wallet_not_owned").into_owned(),
+        ));
+    }
+
+    let zero = BigDecimal::from(0);
+    if body.amount <= zero {
+        return Err(AppError::BadRequest(
+            t!("withdrawals.invalid_amount").into_owned(),
+        ));
+    }
+
+    if body.amount > wallet.available_balance {
+        return Err(AppError::BadRequest(
+            t!("withdrawals.insufficient_balance").into_owned(),
+        ));
+    }
+
     let withdrawal = container
         .withdrawals
         .create(&NewWithdrawal {
-            user_id: user.claims().sub,
+            user_id,
             wallet_id: body.wallet_id,
             amount: body.amount.clone(),
             status: WITHDRAWAL_STATUS_REQUESTED,

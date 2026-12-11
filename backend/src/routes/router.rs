@@ -239,15 +239,7 @@ pub fn config(
             // Self service profile routes (outside the admin domain): the
             // subject only ever touches its own record, so the handlers
             // authorize with an instance check.
-            .service(
-                web::scope("/api/v1")
-                    .wrap(CsrfProtection::new(vec![]))
-                    .wrap(crate::middleware::auth::JwtAuth::new(
-                        crate::middleware::auth_middleware::JwtAuthConfig::new(vec![])
-                            .with_token_blacklist(token_blacklist.clone()),
-                    ))
-                    .configure(profile_controller::config),
-            )
+            .service(self_service_scope(token_blacklist.clone()))
             // Admin domain routes
             // Actix executes `wrap()`s in REVERSE registration order: the LAST
             // registered middleware is the OUTERMOST and runs FIRST on the
@@ -339,5 +331,60 @@ pub fn config(
                 )
                 .service(Scalar::with_url("/scalar", openapi.clone())),
         );
+    }
+}
+
+/// The self-service profile routes.
+///
+/// They are mounted inside the outer `/api/v1` scope, so this scope carries no
+/// prefix of its own: `/profile` is served at `/api/v1/profile`.
+fn self_service_scope(
+    token_blacklist: std::sync::Arc<
+        crate::repositories::access_token_blacklist::AccessTokenBlacklist,
+    >,
+) -> impl actix_web::dev::HttpServiceFactory {
+    web::scope("")
+        .wrap(CsrfProtection::new(vec![]))
+        .wrap(crate::middleware::auth::JwtAuth::new(
+            crate::middleware::auth_middleware::JwtAuthConfig::new(vec![])
+                .with_token_blacklist(token_blacklist),
+        ))
+        .configure(profile_controller::config)
+}
+
+#[cfg(test)]
+mod tests {
+    use actix_web::http::StatusCode;
+    use actix_web::{App, HttpResponse, test, web};
+    use std::sync::Arc;
+
+    use crate::repositories::access_token_blacklist::AccessTokenBlacklist;
+
+    use super::self_service_scope;
+
+    #[actix_web::test]
+    async fn the_self_service_scope_is_mounted_under_api_v1() {
+        let redis = deadpool_redis::Config::from_url("redis://127.0.0.1/")
+            .create_pool(Some(deadpool_redis::Runtime::Tokio1))
+            .expect("redis pool");
+        let blacklist = Arc::new(AccessTokenBlacklist::new(redis));
+
+        // Without a token the mounted path answers 401 and an unknown path
+        // answers 404: this pins /profile to /api/v1/profile, not the doubled
+        // /api/v1/api/v1/profile.
+        let app = test::init_service(
+            App::new()
+                .service(web::scope("/api/v1").service(self_service_scope(blacklist)))
+                .default_service(web::route().to(HttpResponse::NotFound)),
+        )
+        .await;
+
+        let response = test::try_call_service(
+            &app,
+            test::TestRequest::get().uri("/api/v1/profile").to_request(),
+        )
+        .await;
+        let error = response.expect_err("the auth middleware answers before the handler");
+        assert_eq!(error.error_response().status(), StatusCode::UNAUTHORIZED);
     }
 }

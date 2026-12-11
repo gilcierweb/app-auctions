@@ -10,15 +10,20 @@
 //! - Migrations applied: `diesel migration run --database-url $DATABASE_URL_TEST`
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use actix_web::body::to_bytes;
 use actix_web::http::StatusCode;
 use actix_web::{App, test, web};
+use bigdecimal::BigDecimal;
 use deadpool::managed::Pool;
 use deadpool_redis::{Config as RedisConfig, Runtime};
+use diesel::{ExpressionMethods, QueryDsl};
 use diesel_async::pooled_connection::AsyncDieselConnectionManager;
-use diesel_async::{AsyncPgConnection, RunQueryDsl};
+use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use futures::channel::oneshot;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use backend::config::test_config::test_config;
@@ -27,9 +32,13 @@ use backend::controllers::{
     messages_controller, notifications_controller, reports_controller, social_controller,
     ws_controller,
 };
+use backend::db::schema::{auction_bids, auctions, user_keys, wallets};
 use backend::middleware::auth::{JwtAuth, JwtAuthConfig, create_token, domain_public_routes};
+use backend::models::auction::NewAuction;
+use backend::models::auction_bid::NewAuctionBid;
 use backend::models::profile::NewProfile;
 use backend::repositories::AppContainer;
+use backend::repositories::auctions_repository::AUCTION_STATUS_OPEN;
 use backend::security::SecurityService;
 
 struct TestDb {
@@ -117,17 +126,21 @@ async fn subject(db: &TestDb) -> (Uuid, Uuid) {
     (user.id, profile_id)
 }
 
-fn token(subject: Uuid, profile_id: Uuid) -> String {
+fn token_with_role(subject: Uuid, profile_id: Uuid, role: i32) -> String {
     let config = test_config();
     create_token(
         subject,
         profile_id,
-        3,
+        role,
         &config.jwt_secret,
         3600,
         &config.jwt_audience,
     )
     .expect("failed to mint the test token")
+}
+
+fn token(subject: Uuid, profile_id: Uuid) -> String {
+    token_with_role(subject, profile_id, 3)
 }
 
 fn bearer(token: &str) -> (&'static str, String) {
@@ -360,5 +373,427 @@ async fn the_websocket_token_is_minted_for_a_session() {
         body["token"]
             .as_str()
             .is_some_and(|token| !token.is_empty())
+    );
+}
+
+fn decimal(value: &Value) -> f64 {
+    match value {
+        Value::String(text) => text.parse().expect("decimal string"),
+        other => other.as_f64().expect("decimal number"),
+    }
+}
+
+#[actix_web::test]
+async fn editing_an_auction_keeps_its_coordinates() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (seller_id, seller_profile) = subject(&db).await;
+    let seller = token(seller_id, seller_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/auctions")
+            .insert_header(bearer(&seller))
+            .set_json(json!({
+                "title": format!("Mapa {}", &Uuid::new_v4().to_string()[..8]),
+                "start_at": "2026-01-01T00:00:00Z",
+                "end_at": "2027-01-01T00:00:00Z",
+                "starting_price": "100.00",
+                "min_increment": "10.00",
+                "lat": "1.23",
+                "lng": "4.56",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let created = body_json(resp).await;
+    let auction_id = created["id"].as_str().expect("auction id").to_string();
+
+    // The edit form sends no coordinates: the stored ones must survive.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::patch()
+            .uri(&format!("/api/v1/auctions/{auction_id}"))
+            .insert_header(bearer(&seller))
+            .set_json(json!({
+                "title": format!("Mapa editado {}", &Uuid::new_v4().to_string()[..8]),
+                "start_at": "2026-01-01T00:00:00Z",
+                "end_at": "2027-01-01T00:00:00Z",
+                "starting_price": "100.00",
+                "min_increment": "10.00",
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let updated = body_json(resp).await;
+    assert!((decimal(&updated["lat"]) - 1.23).abs() < 1e-6);
+    assert!((decimal(&updated["lng"]) - 4.56).abs() < 1e-6);
+}
+
+#[actix_web::test]
+async fn a_member_cannot_delete_another_members_message() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (sender_id, sender_profile) = subject(&db).await;
+    let (member_id, member_profile) = subject(&db).await;
+    let sender = token(sender_id, sender_profile);
+    let member = token(member_id, member_profile);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/conversations")
+            .insert_header(bearer(&sender))
+            .set_json(json!({ "participant_user_id": member_id }))
+            .to_request(),
+    )
+    .await;
+    assert!(resp.status().is_success());
+    let conversation = body_json(resp).await;
+    let conversation_id = conversation["id"].as_str().expect("conversation id");
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri(&format!("/api/v1/conversations/{conversation_id}/messages"))
+            .insert_header(bearer(&sender))
+            .set_json(json!({ "ciphertext": [1, 2, 3], "iv": "iv", "message_type": 1 }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    let message = body_json(resp).await;
+    let message_id = message["id"].as_str().expect("message id");
+
+    // A member of the conversation cannot delete a message they did not send.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::delete()
+            .uri(&format!(
+                "/api/v1/conversations/{conversation_id}/messages/{message_id}"
+            ))
+            .insert_header(bearer(&member))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+    // The sender can.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::delete()
+            .uri(&format!(
+                "/api/v1/conversations/{conversation_id}/messages/{message_id}"
+            ))
+            .insert_header(bearer(&sender))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::NO_CONTENT);
+}
+
+#[actix_web::test]
+async fn a_withdrawal_requires_the_callers_wallet_and_balance() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (holder_id, holder_profile) = subject(&db).await;
+    let (other_id, other_profile) = subject(&db).await;
+    let holder = token(holder_id, holder_profile);
+    let other = token(other_id, other_profile);
+
+    // GET /wallet opens the wallet on first read.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/v1/wallet")
+            .insert_header(bearer(&holder))
+            .to_request(),
+    )
+    .await;
+    // 201 when the first read creates the wallet.
+    assert!(resp.status().is_success());
+    let wallet = body_json(resp).await;
+    let wallet_id = wallet["id"].as_str().expect("wallet id").to_string();
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/v1/wallet")
+            .insert_header(bearer(&other))
+            .to_request(),
+    )
+    .await;
+    assert!(resp.status().is_success());
+    let other_wallet = body_json(resp).await;
+    let other_wallet_id = other_wallet["id"].as_str().expect("wallet id").to_string();
+
+    // Filing against another wallet is refused.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/withdrawals")
+            .insert_header(bearer(&holder))
+            .set_json(json!({ "wallet_id": other_wallet_id, "amount": "5.00" }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+    // More than the available balance is refused.
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/withdrawals")
+            .insert_header(bearer(&holder))
+            .set_json(json!({ "wallet_id": wallet_id, "amount": "5.00" }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+
+    // With the funds available, the request is accepted.
+    let mut conn = db.pool().get().await.expect("connection");
+    diesel::update(wallets::table.find(Uuid::parse_str(&wallet_id).expect("wallet uuid")))
+        .set(wallets::available_balance.eq("10.00".parse::<BigDecimal>().expect("decimal")))
+        .execute(&mut *conn)
+        .await
+        .expect("fund wallet");
+    drop(conn);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/withdrawals")
+            .insert_header(bearer(&holder))
+            .set_json(json!({ "wallet_id": wallet_id, "amount": "5.00" }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+}
+
+#[actix_web::test]
+async fn only_an_admin_records_wallet_ledger_rows() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (user_id, profile_id) = subject(&db).await;
+    let viewer = token(user_id, profile_id);
+    let admin = token_with_role(user_id, profile_id, 1);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::get()
+            .uri("/api/v1/wallet")
+            .insert_header(bearer(&viewer))
+            .to_request(),
+    )
+    .await;
+    assert!(resp.status().is_success());
+
+    let record = |auth: &str| {
+        test::call_service(
+            &app,
+            test::TestRequest::post()
+                .uri("/api/v1/wallet/transactions")
+                .insert_header(bearer(auth))
+                .set_json(json!({ "amount": "1.00" }))
+                .to_request(),
+        )
+    };
+
+    let resp = record(&viewer).await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+    let resp = record(&admin).await;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+}
+
+#[actix_web::test]
+async fn concurrent_key_bundles_never_share_a_one_time_prekey() {
+    let db = TestDb::new().await;
+    let app = domain_app!(db);
+    let (user_id, profile_id) = subject(&db).await;
+    let auth = token(user_id, profile_id);
+
+    let resp = test::call_service(
+        &app,
+        test::TestRequest::post()
+            .uri("/api/v1/keys/upload")
+            .insert_header(bearer(&auth))
+            .set_json(json!({
+                "identity_key": "identity",
+                "signed_prekey": "signed",
+                "signed_signature": "signature",
+                "one_time_prekeys": ["otk-1"],
+            }))
+            .to_request(),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let otk_id: Uuid = {
+        let mut conn = db.pool().get().await.expect("connection");
+        user_keys::table
+            .filter(user_keys::user_id.eq(user_id))
+            .filter(user_keys::used_at.is_null())
+            .select(user_keys::id)
+            .first(&mut *conn)
+            .await
+            .expect("the uploaded prekey")
+    };
+
+    // Hold the one-time prekey row locked while two bundle reads run: both
+    // reads select the key, and only the row lock decides who consumes it.
+    let pool = db.pool().clone();
+    let (locked_tx, locked_rx) = oneshot::channel::<()>();
+    let (release_tx, release_rx) = oneshot::channel::<()>();
+    let holder = tokio::spawn(async move {
+        let mut conn = pool.get().await.expect("holder connection");
+        conn.transaction::<(), diesel::result::Error, _>(async move |conn| {
+            user_keys::table
+                .find(otk_id)
+                .select(user_keys::id)
+                .for_update()
+                .first::<Uuid>(conn)
+                .await?;
+            locked_tx.send(()).expect("locked signal");
+            release_rx.await.expect("release signal");
+            Ok(())
+        })
+        .await
+        .expect("holder transaction");
+    });
+    locked_rx.await.expect("the prekey is locked");
+
+    let read = || {
+        test::call_service(
+            &app,
+            test::TestRequest::get()
+                .uri(&format!("/api/v1/keys/{user_id}"))
+                .insert_header(bearer(&auth))
+                .to_request(),
+        )
+    };
+    let requests = async { tokio::join!(read(), read()) };
+    let release = async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        release_tx.send(()).expect("release");
+    };
+    let ((first, second), ()) = tokio::join!(requests, release);
+    holder.await.expect("holder task");
+
+    let first = body_json(first).await;
+    let second = body_json(second).await;
+    let handed_out = [first, second]
+        .iter()
+        .filter(|bundle| !bundle["data"]["one_time_prekey"].is_null())
+        .count();
+    assert_eq!(handed_out, 1, "the one-time prekey leaves exactly once");
+}
+
+#[actix_web::test]
+async fn a_bid_committing_during_the_close_is_the_winner() {
+    let db = TestDb::new().await;
+    let (seller_id, _) = subject(&db).await;
+    let (early_id, _) = subject(&db).await;
+    let (late_id, _) = subject(&db).await;
+    let config = test_config();
+    let container = AppContainer::new(db.pool().clone(), redis_pool(), config);
+
+    let auction = container
+        .auctions
+        .create(&NewAuction {
+            owner_id: seller_id,
+            category_id: None,
+            title: format!("Corrida {}", &Uuid::new_v4().to_string()[..8]),
+            slug: format!("corrida-{}", Uuid::new_v4()),
+            description: None,
+            status: AUCTION_STATUS_OPEN,
+            start_at: OffsetDateTime::now_utc() - time::Duration::hours(2),
+            end_at: OffsetDateTime::now_utc() - time::Duration::hours(1),
+            starting_price: "100.00".parse().expect("decimal"),
+            min_increment: "10.00".parse().expect("decimal"),
+            reserve_price: None,
+            buy_now_price: None,
+            currency: "USD".to_string(),
+            location_text: None,
+            lat: None,
+            lng: None,
+            is_featured: false,
+        })
+        .await
+        .expect("auction");
+    let auction_id = auction.id;
+
+    // The early bid is the only committed one when the close starts.
+    let mut conn = db.pool().get().await.expect("connection");
+    diesel::insert_into(auction_bids::table)
+        .values(&NewAuctionBid {
+            auction_id,
+            bidder_id: early_id,
+            amount: "100.00".parse().expect("decimal"),
+            is_winning: false,
+        })
+        .execute(&mut *conn)
+        .await
+        .expect("early bid");
+    drop(conn);
+
+    // A bid transaction holds the auction row while the close runs.
+    let pool = db.pool().clone();
+    let (locked_tx, locked_rx) = oneshot::channel::<()>();
+    let (release_tx, release_rx) = oneshot::channel::<()>();
+    let holder = tokio::spawn(async move {
+        let mut conn = pool.get().await.expect("holder connection");
+        conn.transaction::<(), diesel::result::Error, _>(async move |conn| {
+            auctions::table
+                .find(auction_id)
+                .for_update()
+                .select(auctions::id)
+                .first::<Uuid>(conn)
+                .await?;
+            locked_tx.send(()).expect("locked signal");
+            release_rx.await.expect("release signal");
+            diesel::insert_into(auction_bids::table)
+                .values(&NewAuctionBid {
+                    auction_id,
+                    bidder_id: late_id,
+                    amount: "200.00".parse().expect("decimal"),
+                    is_winning: false,
+                })
+                .execute(conn)
+                .await?;
+            Ok(())
+        })
+        .await
+        .expect("holder transaction");
+    });
+    locked_rx.await.expect("the auction is locked");
+
+    let close = async {
+        container
+            .auctions
+            .close_due_auctions(OffsetDateTime::now_utc())
+            .await
+            .expect("close")
+    };
+    let release = async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        release_tx.send(()).expect("release");
+    };
+    let (closed, ()) = tokio::join!(close, release);
+    holder.await.expect("holder task");
+
+    let entry = closed
+        .iter()
+        .find(|entry| entry.auction_id == auction_id)
+        .expect("the auction was closed");
+    assert_eq!(
+        entry.winner_id,
+        Some(late_id),
+        "the highest committed bid wins"
     );
 }

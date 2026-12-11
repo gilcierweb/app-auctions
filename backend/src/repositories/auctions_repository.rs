@@ -54,6 +54,9 @@ pub struct AuctionSearchFilters {
 }
 
 /// The outcome of a bid attempt, decided inside the bid transaction.
+// The payload is read once per request and dropped: the size gap between the
+// variants costs nothing worth an indirection.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone)]
 pub enum PlaceBidOutcome {
     /// The bid was accepted.
@@ -70,6 +73,7 @@ pub enum PlaceBidOutcome {
 }
 
 /// The outcome of a buy-now attempt.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone)]
 pub enum BuyNowOutcome {
     Created { order: Order, order_item: OrderItem },
@@ -379,8 +383,6 @@ impl IAuctionRepository for DomainRepository {
         // are written once and both carry them. The closure owns its copies,
         // so it stays callable twice.
         let filtered = {
-            let category_id = category_id.clone();
-            let status = status;
             let min_price = min_price.clone();
             let max_price = max_price.clone();
             let search_term = search_term.clone();
@@ -389,7 +391,7 @@ impl IAuctionRepository for DomainRepository {
 
                 // The boxed query owns the bound values: a filter that
                 // borrowed them would tie the query to this closure.
-                if let Some(category_id) = category_id.clone() {
+                if let Some(category_id) = category_id {
                     query = query.filter(auctions::category_id.eq(category_id));
                 }
                 if let Some(status) = status {
@@ -698,6 +700,23 @@ impl IAuctionRepository for DomainRepository {
 
                     let mut closed = Vec::with_capacity(due.len());
                     for (auction_id, owner_id, title) in due {
+                        // The row lock serializes this close with a bid that
+                        // is committing: the winner is computed on the state
+                        // that the close actually persists.
+                        let locked = auctions::table
+                            .find(auction_id)
+                            .for_update()
+                            .select((auctions::status, auctions::end_at))
+                            .first::<(i32, OffsetDateTime)>(conn)
+                            .await
+                            .optional()?;
+                        let Some((status, end_at)) = locked else {
+                            continue;
+                        };
+                        if status != AUCTION_STATUS_OPEN || end_at > now {
+                            continue;
+                        }
+
                         let highest = auction_bids::table
                             .filter(auction_bids::auction_id.eq(auction_id))
                             .order((auction_bids::amount.desc(), auction_bids::created_at.desc()))
@@ -719,6 +738,14 @@ impl IAuctionRepository for DomainRepository {
                                 .await?;
                         }
 
+                        diesel::update(auctions::table.find(auction_id))
+                            .set((
+                                auctions::status.eq(AUCTION_STATUS_CLOSED),
+                                auctions::updated_at.eq(now),
+                            ))
+                            .execute(conn)
+                            .await?;
+
                         closed.push(ClosedAuction {
                             auction_id,
                             owner_id,
@@ -727,18 +754,6 @@ impl IAuctionRepository for DomainRepository {
                             winning_amount: highest.map(|highest| highest.amount),
                         });
                     }
-
-                    diesel::update(
-                        auctions::table
-                            .filter(auctions::status.eq(AUCTION_STATUS_OPEN))
-                            .filter(auctions::end_at.le(now)),
-                    )
-                    .set((
-                        auctions::status.eq(AUCTION_STATUS_CLOSED),
-                        auctions::updated_at.eq(now),
-                    ))
-                    .execute(conn)
-                    .await?;
 
                     Ok(closed)
                 })

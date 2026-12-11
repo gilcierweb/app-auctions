@@ -429,6 +429,19 @@ pub async fn delete_message(
 
     require_member(container.get_ref(), conversation_id, user_id).await?;
 
+    let message = container
+        .messages
+        .find_by_id(message_id)
+        .await
+        .map_err(AppError::Database)?
+        .ok_or_else(|| AppError::NotFound(t!("messages.not_found").into_owned()))?;
+
+    if message.conversation_id != conversation_id || message.sender_id != user_id {
+        return Err(AppError::Forbidden(
+            t!("messages.delete_unauthorized").into_owned(),
+        ));
+    }
+
     container
         .messages
         .soft_delete(message_id)

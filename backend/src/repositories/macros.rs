@@ -6,7 +6,7 @@
 macro_rules! impl_repository_for_trait {
     ($trait_name:ident, $model:ty, $new_model:ty) => {
         #[async_trait::async_trait]
-        impl<T> crate::repositories::traits::domain_trait::IRepository<$model, $new_model> for T
+        impl<T> $crate::repositories::traits::domain_trait::IRepository<$model, $new_model> for T
         where
             T: $trait_name + ?Sized,
         {

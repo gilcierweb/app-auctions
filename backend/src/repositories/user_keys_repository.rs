@@ -48,7 +48,7 @@ impl IUserKeyRepository for DomainRepository {
         target_user_id: Uuid,
     ) -> diesel::QueryResult<Option<(UserKey, UserKey, Option<UserKey>)>> {
         self.db
-            .run(move |conn| {
+            .run_transaction(move |conn| {
                 Box::pin(async move {
                     let identity = user_keys::table
                         .filter(user_keys::user_id.eq(target_user_id))
@@ -74,27 +74,29 @@ impl IUserKeyRepository for DomainRepository {
                         return Ok(None);
                     };
 
-                    // The one-time prekey is consumed on delivery: it is
-                    // marked as used before it leaves the repository.
+                    // The one-time prekey is consumed on delivery: the row
+                    // lock serializes concurrent readers, and the loser
+                    // rechecks `used_at IS NULL` on the updated row (Postgres
+                    // re-evaluates the predicate after the lock), so the same
+                    // key is never handed out twice.
                     let one_time = user_keys::table
                         .filter(user_keys::user_id.eq(target_user_id))
                         .filter(user_keys::key_type.eq(KeyType::OneTimePrekey.as_i32()))
                         .filter(user_keys::used_at.is_null())
                         .order(user_keys::created_at.asc())
+                        .for_update()
                         .first::<UserKey>(conn)
                         .await
                         .optional()?;
 
-                    let mut final_one_time = None;
-                    if let Some(otk) = one_time {
+                    if let Some(otk) = &one_time {
                         diesel::update(user_keys::table.find(otk.id))
                             .set(user_keys::used_at.eq(Some(OffsetDateTime::now_utc())))
                             .execute(conn)
                             .await?;
-                        final_one_time = Some(otk);
                     }
 
-                    Ok(Some((identity, signed, final_one_time)))
+                    Ok(Some((identity, signed, one_time)))
                 })
             })
             .await
