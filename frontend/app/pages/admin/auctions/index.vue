@@ -57,14 +57,6 @@
             type="radio"
             name="status-filter"
             :value="2"
-            :aria-label="t('auctions.admin.auctions.statusPaused')"
-          />
-          <input
-            v-model.number="filters.status"
-            class="btn join-item"
-            type="radio"
-            name="status-filter"
-            :value="3"
             :aria-label="t('auctions.admin.auctions.statusClosed')"
           />
           <button class="btn join-item" type="button" @click="resetFilters">
@@ -235,8 +227,6 @@ function statusLabel(status: number): string {
     case 1:
       return t('auctions.admin.auctions.statusActive')
     case 2:
-      return t('auctions.admin.auctions.statusPaused')
-    case 3:
       return t('auctions.admin.auctions.statusClosed')
     default:
       return String(status)
