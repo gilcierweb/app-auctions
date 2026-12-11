@@ -90,6 +90,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ layout: 'portal' })
+
 interface Notification {
   id: string
   user_id: string
