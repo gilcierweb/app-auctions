@@ -9,6 +9,7 @@ use backend::services::email_service::EmailService;
 use backend::services::rbac_catalog_service;
 
 mod credentials;
+mod domain_seed;
 
 use credentials::{
     SEED_PASSWORD_ENV_VAR, resolve_seed_admin_password, seed_environment_is_production_like,
@@ -515,6 +516,7 @@ fn main() -> SeedResult<()> {
         // seed reuses it and never invents a role of its own, so the catalog
         // the admin screens edit is the one the subjects carry.
         let canonical_roles = rbac_catalog_service::ensure_canonical_catalog(conn)?;
+        let mut user_ids = Vec::with_capacity(100);
 
         for index in 1..=100 {
             let user_data = generate_user_data(index);
@@ -523,7 +525,10 @@ fn main() -> SeedResult<()> {
             let role_id = canonical_roles[role_for(index)];
             ensure_user_roles(conn, user_id, &[role_id])?;
             let _audit_log_id = ensure_audit_log(conn, user_id, index)?;
+            user_ids.push(user_id);
         }
+
+        domain_seed::seed_project_domain(conn, &user_ids)?;
 
         Ok::<(), Box<dyn std::error::Error + Send + Sync>>(())
     })?;
