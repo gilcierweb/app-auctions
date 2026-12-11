@@ -1,6 +1,9 @@
 pub mod access_token_blacklist;
 pub mod audit_logs_repository;
+pub mod auctions_repository;
 pub mod container;
+pub mod domain_repository;
+pub mod macros;
 pub mod magic_link_token_repository;
 #[cfg(test)]
 pub(crate) mod mocks;
