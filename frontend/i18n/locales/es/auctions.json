@@ -124,6 +124,50 @@
         "buyDone": "¡Compra realizada! Redirigiendo...",
         "buyConfirm": "¿Confirmas la compra inmediata de este artículo?"
       }
+    },
+    "orders": {
+      "confirmation": {
+        "title": "¡Pago confirmado!",
+        "subtitle": "Tu pago fue procesado con éxito. Se notificará al vendedor.",
+        "orderNumber": "Número del pedido",
+        "total": "Valor total",
+        "status": "Estado",
+        "paid": "Pagado",
+        "myOrders": "Mis pedidos",
+        "home": "Inicio",
+        "notFound": "Pedido no encontrado",
+        "backHome": "Volver al inicio"
+      },
+      "payment": {
+        "title": "Checkout - Pago",
+        "subtitle": "Completa el pago para finalizar tu compra",
+        "summary": "Resumen del pedido",
+        "quantity": "Cant.: {count}",
+        "subtotal": "Subtotal",
+        "fee": "Comisión",
+        "discount": "Descuento",
+        "total": "Total",
+        "method": "Método de pago",
+        "creditCard": "Tarjeta de crédito",
+        "creditCardHint": "Visa, Mastercard, Elo",
+        "pix": "PIX",
+        "pixHint": "Pago instantáneo",
+        "bankSlip": "Boleto bancario",
+        "bankSlipHint": "Compensación en 1-3 días hábiles",
+        "cardNumber": "Número de la tarjeta",
+        "expiry": "Vencimiento",
+        "cvv": "CVV",
+        "holder": "Nombre en la tarjeta",
+        "holderPlaceholder": "Nombre como aparece en la tarjeta",
+        "processing": "Procesando...",
+        "pay": "Pagar {amount}",
+        "secure": "Pago seguro con cifrado SSL",
+        "notFound": "Pedido no encontrado",
+        "backHome": "Volver al inicio",
+        "loadError": "No se pudo cargar el pedido. Inténtalo de nuevo.",
+        "paymentSuccess": "¡Pago procesado con éxito!",
+        "paymentError": "No se pudo procesar el pago"
+      }
     }
   }
 }
