@@ -187,7 +187,7 @@
         "privacy": "Privacidad",
         "contact": "Contacto"
       },
-      "copyright": "RustNuxt Boilerplate. Con licencia MIT. Todos los derechos reservados.",
+      "copyright": "App Auctions. Con licencia MIT. Todos los derechos reservados.",
       "cnpj": "CNPJ {number}",
       "location": "{city}, {state}",
       "clientPortal": "Portal del cliente"
@@ -773,7 +773,7 @@
         "73": "Falar con DPO"
       },
       "LandingNavbar": {
-        "1": "RustNuxt",
+        "1": "App Auctions",
         "2": "Características",
         "3": "Pila de tecnología",
         "4": "Arquitectura",
@@ -782,12 +782,12 @@
         "7": "Empezar"
       },
       "LandingFooter": {
-        "1": "Modelo estándar de RustNuxt",
-        "2": "Un modelo estándar de Rust (Actix Web) + Nuxt 4 listo para producción con autenticación, RBAC, panel de administración y experiencia de desarrollador moderna.",
+        "1": "App Auctions",
+        "2": "Un mercado de subastas construido con Rust (Actix Web) y Nuxt 4: pujas en vivo, cartera, chat cifrado y moderación.",
         "3": "Producto",
         "4": "Características",
         "5": "Pila de tecnología",
-        "6": "Arquitectura",
+        "6": "Cómo funciona",
         "7": "Seguridad",
         "8": "Compañía",
         "9": "Acerca de",

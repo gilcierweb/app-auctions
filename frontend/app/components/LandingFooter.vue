@@ -15,9 +15,9 @@
       <div>
         <h4 class="font-bold text-on-surface mb-4 text-sm uppercase tracking-wider">{{ $t('landing.auto.LandingFooter.3') }}</h4>
         <ul class="space-y-3">
-          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#features">{{ $t('landing.auto.LandingFooter.4') }}</a></li>
+          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#value">{{ $t('landing.auto.LandingFooter.4') }}</a></li>
           <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#tech-stack">{{ $t('landing.auto.LandingFooter.5') }}</a></li>
-          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#architecture">{{ $t('landing.auto.LandingFooter.6') }}</a></li>
+          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#how-it-works">{{ $t('landing.auto.LandingFooter.6') }}</a></li>
           <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#security">{{ $t('landing.auto.LandingFooter.7') }}</a></li>
         </ul>
       </div>

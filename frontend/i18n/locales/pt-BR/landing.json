@@ -187,7 +187,7 @@
         "privacy": "Privacidade",
         "contact": "Contato"
       },
-      "copyright": "RustNuxt Boilerplate. Licenciado sob MIT. Todos os direitos reservados.",
+      "copyright": "App Auctions. Licenciado sob MIT. Todos os direitos reservados.",
       "cnpj": "CNPJ {number}",
       "location": "{city}, {state}",
       "clientPortal": "Portal do cliente"
@@ -773,7 +773,7 @@
         "73": "Falar com DPO"
       },
       "LandingNavbar": {
-        "1": "RustNuxt",
+        "1": "App Auctions",
         "2": "Funcionalidades",
         "3": "Stack Tecnológica",
         "4": "Arquitetura",
@@ -782,12 +782,12 @@
         "7": "Comece Agora"
       },
       "LandingFooter": {
-        "1": "Modelo RustNuxt",
-        "2": "Um boilerplate Rust (Actix Web) + Nuxt 4 pronto para produção, com autenticação, RBAC, painel administrativo e uma experiência moderna de desenvolvimento.",
+        "1": "App Auctions",
+        "2": "Um marketplace de leilões construído com Rust (Actix Web) e Nuxt 4: lances ao vivo, carteira, chat criptografado e moderação.",
         "3": "Produto",
         "4": "Funcionalidades",
         "5": "Stack Tecnológica",
-        "6": "Arquitetura",
+        "6": "Como funciona",
         "7": "Segurança",
         "8": "Empresa",
         "9": "Sobre",

@@ -13,7 +13,7 @@ describe('landing copyright', () => {
 
       expect(message, `${locale}: must not repeat the copyright symbol`).not.toContain('©')
       expect(message, `${locale}: must not freeze the year`).not.toMatch(/\b(?:19|20)\d{2}\b/)
-      expect(message, `${locale}: must name the boilerplate`).toContain('RustNuxt Boilerplate')
+      expect(message, `${locale}: must name the product`).toContain('App Auctions')
       expect(message, `${locale}: must state the license`).toContain('MIT')
     }
   })
