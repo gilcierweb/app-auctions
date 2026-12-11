@@ -166,6 +166,15 @@ pub async fn create_role(
         .validate()
         .map_err(|error| AppError::Validation(first_validation_error_message(&error)))?;
 
+    // The create path carries the same name guards as the update path: a
+    // protected canonical name cannot be claimed, and a name answers
+    // exactly one role.
+    if crate::authz::guards::PROTECTED_ROLE_NAMES.contains(&payload.name.as_str()) {
+        return Err(AppError::Forbidden(
+            t!("admin.roles.guard.protected_name").into_owned(),
+        ));
+    }
+
     let new_role = NewRole {
         name: payload.name,
         resource_type: payload.resource_type,
@@ -480,6 +489,9 @@ pub async fn find_role_members(
     id: web::Path<Uuid>,
 ) -> AppResult<HttpResponse> {
     ability.authorize(AbilityAction::Read, AbilityResource::Roles)?;
+    // The member list carries decrypted emails: reading it needs the
+    // users read authority on top of roles:read, like the user endpoints.
+    ability.authorize(AbilityAction::Read, AbilityResource::Users)?;
     let role_id = id.into_inner();
     container
         .roles
@@ -755,7 +767,7 @@ mod tests {
         let req = test::TestRequest::post()
             .uri("/admin/roles")
             .set_json(serde_json::json!({
-                "name": "admin",
+                "name": "probe-role",
                 "resource_type": null,
                 "resource_id": null
             }))
@@ -767,6 +779,6 @@ mod tests {
 
         let body = to_bytes(resp.into_body()).await.unwrap();
         let json: Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(json["name"], "admin");
+        assert_eq!(json["name"], "probe-role");
     }
 }
