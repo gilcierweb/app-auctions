@@ -157,6 +157,48 @@
         "yes": "Sí",
         "no": "No",
         "createError": "No se pudo crear la categoría"
+      },
+      "reports": {
+        "title": "Denuncias",
+        "subtitle": "Gestiona las denuncias de usuarios",
+        "refresh": "Actualizar",
+        "stats": {
+          "total": "Total",
+          "pending": "Pendientes",
+          "underReview": "En análisis",
+          "resolved": "Resueltas"
+        },
+        "filterAll": "Todas",
+        "filterPending": "Pendientes",
+        "filterUnderReview": "En análisis",
+        "filterResolved": "Resueltas",
+        "emptyTitle": "Ninguna denuncia",
+        "emptyAll": "No hay denuncias en el sistema",
+        "emptyFiltered": "No hay denuncias con este filtro",
+        "table": {
+          "id": "ID",
+          "reporter": "Denunciante",
+          "target": "Objetivo",
+          "reason": "Motivo",
+          "status": "Estado",
+          "createdAt": "Creada el",
+          "actions": "Acciones"
+        },
+        "status": {
+          "pending": "Pendiente",
+          "underReview": "En análisis",
+          "resolved": "Resuelta",
+          "dismissed": "Rechazada"
+        },
+        "markUnderReview": "Marcar como en análisis",
+        "resolve": "Resolver denuncia",
+        "dismiss": "Rechazar denuncia",
+        "dismissConfirm": "¿Seguro que deseas rechazar esta denuncia?",
+        "loadError": "No se pudieron cargar las denuncias",
+        "updateError": "No se pudo actualizar la denuncia",
+        "markedUnderReview": "Denuncia marcada como en análisis",
+        "resolvedSuccess": "Denuncia resuelta con éxito",
+        "dismissedSuccess": "Denuncia rechazada"
       }
     },
     "detail": {

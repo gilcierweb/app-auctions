@@ -157,6 +157,48 @@
         "yes": "Sim",
         "no": "Não",
         "createError": "Erro ao criar categoria"
+      },
+      "reports": {
+        "title": "Denúncias",
+        "subtitle": "Gerencie denúncias de usuários",
+        "refresh": "Atualizar",
+        "stats": {
+          "total": "Total",
+          "pending": "Pendentes",
+          "underReview": "Em análise",
+          "resolved": "Resolvidas"
+        },
+        "filterAll": "Todas",
+        "filterPending": "Pendentes",
+        "filterUnderReview": "Em análise",
+        "filterResolved": "Resolvidas",
+        "emptyTitle": "Nenhuma denúncia",
+        "emptyAll": "Não há denúncias no sistema",
+        "emptyFiltered": "Não há denúncias com este filtro",
+        "table": {
+          "id": "ID",
+          "reporter": "Denunciante",
+          "target": "Alvo",
+          "reason": "Motivo",
+          "status": "Status",
+          "createdAt": "Criado em",
+          "actions": "Ações"
+        },
+        "status": {
+          "pending": "Pendente",
+          "underReview": "Em análise",
+          "resolved": "Resolvida",
+          "dismissed": "Rejeitada"
+        },
+        "markUnderReview": "Marcar como em análise",
+        "resolve": "Resolver denúncia",
+        "dismiss": "Rejeitar denúncia",
+        "dismissConfirm": "Tem certeza que deseja rejeitar esta denúncia?",
+        "loadError": "Erro ao carregar denúncias",
+        "updateError": "Erro ao atualizar denúncia",
+        "markedUnderReview": "Denúncia marcada como em análise",
+        "resolvedSuccess": "Denúncia resolvida com sucesso",
+        "dismissedSuccess": "Denúncia rejeitada"
       }
     },
     "detail": {

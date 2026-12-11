@@ -157,6 +157,48 @@
         "yes": "Yes",
         "no": "No",
         "createError": "Could not create the category"
+      },
+      "reports": {
+        "title": "Reports",
+        "subtitle": "Manage user reports",
+        "refresh": "Refresh",
+        "stats": {
+          "total": "Total",
+          "pending": "Pending",
+          "underReview": "Under review",
+          "resolved": "Resolved"
+        },
+        "filterAll": "All",
+        "filterPending": "Pending",
+        "filterUnderReview": "Under review",
+        "filterResolved": "Resolved",
+        "emptyTitle": "No report",
+        "emptyAll": "There are no reports in the system",
+        "emptyFiltered": "There are no reports with this filter",
+        "table": {
+          "id": "ID",
+          "reporter": "Reporter",
+          "target": "Target",
+          "reason": "Reason",
+          "status": "Status",
+          "createdAt": "Created at",
+          "actions": "Actions"
+        },
+        "status": {
+          "pending": "Pending",
+          "underReview": "Under review",
+          "resolved": "Resolved",
+          "dismissed": "Dismissed"
+        },
+        "markUnderReview": "Mark as under review",
+        "resolve": "Resolve report",
+        "dismiss": "Dismiss report",
+        "dismissConfirm": "Are you sure you want to dismiss this report?",
+        "loadError": "Could not load the reports",
+        "updateError": "Could not update the report",
+        "markedUnderReview": "Report marked as under review",
+        "resolvedSuccess": "Report resolved successfully",
+        "dismissedSuccess": "Report dismissed"
       }
     },
     "detail": {
