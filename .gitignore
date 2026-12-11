@@ -16,3 +16,5 @@ nbproject/*
 .codex
 .windsurf/
 frontend/.windsurf/
+# Diesel CLI lock file (local migration state, never shared)
+backend/migrations/.diesel_lock
