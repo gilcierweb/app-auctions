@@ -68,6 +68,38 @@
         "loadError": "Erro ao carregar os pedidos",
         "createError": "Erro ao criar o pedido",
         "invoiceError": "Erro ao emitir a fatura"
+      },
+      "auctions": {
+        "title": "Leilões",
+        "subtitle": "Gestão completa de leilões, imagens e lances",
+        "refresh": "Atualizar",
+        "new": "Novo leilão",
+        "filters": "Filtros",
+        "searchPlaceholder": "Buscar por título",
+        "allCategories": "Todas categorias",
+        "clear": "Limpar",
+        "statusAll": "Todos",
+        "statusActive": "Ativo",
+        "statusPaused": "Pausado",
+        "statusClosed": "Fechado",
+        "registered": "Leilões cadastrados",
+        "table": {
+          "title": "Título",
+          "status": "Status",
+          "category": "Categoria",
+          "start": "Início",
+          "end": "Fim",
+          "minBid": "Lance mín.",
+          "views": "Visualizações",
+          "actions": "Ações"
+        },
+        "empty": "Nenhum leilão para os filtros aplicados.",
+        "view": "Visualizar",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "deleteConfirm": "Tem certeza que deseja excluir este leilão?",
+        "deleteError": "Erro ao excluir leilão: {message}",
+        "unknownError": "Erro desconhecido"
       }
     },
     "detail": {

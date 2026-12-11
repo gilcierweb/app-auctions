@@ -68,6 +68,38 @@
         "loadError": "Could not load the orders",
         "createError": "Could not create the order",
         "invoiceError": "Could not issue the invoice"
+      },
+      "auctions": {
+        "title": "Auctions",
+        "subtitle": "Full management of auctions, images and bids",
+        "refresh": "Refresh",
+        "new": "New auction",
+        "filters": "Filters",
+        "searchPlaceholder": "Search by title",
+        "allCategories": "All categories",
+        "clear": "Clear",
+        "statusAll": "All",
+        "statusActive": "Active",
+        "statusPaused": "Paused",
+        "statusClosed": "Closed",
+        "registered": "Registered auctions",
+        "table": {
+          "title": "Title",
+          "status": "Status",
+          "category": "Category",
+          "start": "Start",
+          "end": "End",
+          "minBid": "Min. bid",
+          "views": "Views",
+          "actions": "Actions"
+        },
+        "empty": "No auction for the applied filters.",
+        "view": "View",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteConfirm": "Are you sure you want to delete this auction?",
+        "deleteError": "Could not delete the auction: {message}",
+        "unknownError": "Unknown error"
       }
     },
     "detail": {

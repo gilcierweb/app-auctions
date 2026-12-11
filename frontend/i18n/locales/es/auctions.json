@@ -68,6 +68,38 @@
         "loadError": "No se pudieron cargar los pedidos",
         "createError": "No se pudo crear el pedido",
         "invoiceError": "No se pudo emitir la factura"
+      },
+      "auctions": {
+        "title": "Subastas",
+        "subtitle": "Gestión completa de subastas, imágenes y pujas",
+        "refresh": "Actualizar",
+        "new": "Nueva subasta",
+        "filters": "Filtros",
+        "searchPlaceholder": "Buscar por título",
+        "allCategories": "Todas las categorías",
+        "clear": "Limpiar",
+        "statusAll": "Todas",
+        "statusActive": "Activa",
+        "statusPaused": "Pausada",
+        "statusClosed": "Cerrada",
+        "registered": "Subastas registradas",
+        "table": {
+          "title": "Título",
+          "status": "Estado",
+          "category": "Categoría",
+          "start": "Inicio",
+          "end": "Fin",
+          "minBid": "Puja mín.",
+          "views": "Vistas",
+          "actions": "Acciones"
+        },
+        "empty": "Ninguna subasta para los filtros aplicados.",
+        "view": "Ver",
+        "edit": "Editar",
+        "delete": "Eliminar",
+        "deleteConfirm": "¿Seguro que deseas eliminar esta subasta?",
+        "deleteError": "No se pudo eliminar la subasta: {message}",
+        "unknownError": "Error desconocido"
       }
     },
     "detail": {
