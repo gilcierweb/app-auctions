@@ -19,10 +19,28 @@
       "fallbackName": "Cliente"
     },
     "dashboard": {
-      "description": "Acompanhe seus documentos, solicitações e tickets em um só lugar.",
-      "quickAccess": "Acesso Rápido",
+      "title": "Painel",
+      "description": "Sua carteira, pedidos e notificações em um só lugar.",
+      "availableBalance": "Saldo disponível",
+      "pendingBalance": "Saldo pendente",
+      "orders": "Pedidos",
+      "unreadNotifications": "Notificações não lidas",
+      "walletMovement": "Movimentação da carteira",
+      "walletMovementHint": "Movimento líquido acumulado registrado no ledger.",
+      "ordersPerMonth": "Pedidos por mês",
+      "notificationsSplit": "Notificações lidas",
+      "read": "Lidas",
+      "unread": "Não lidas",
+      "movementSeries": "Movimento líquido",
+      "orderCountSeries": "Pedidos",
+      "emptyWallet": "Ainda não há movimentação na carteira.",
+      "emptyOrders": "Ainda não há pedidos.",
+      "emptyNotifications": "Ainda não há notificações.",
+      "quickAccess": "Acesso rápido",
       "cards": {
-        "documents": "Documentos"
+        "auctions": "Ver leilões",
+        "notifications": "Notificações",
+        "support": "Suporte"
       }
     },
     "sidebar": {
