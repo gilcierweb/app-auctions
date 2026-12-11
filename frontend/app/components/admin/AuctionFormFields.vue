@@ -112,19 +112,6 @@
       />
     </div>
 
-    <!-- Status (somente para edição) -->
-    <div v-if="showStatus" class="w-full md:w-1/3">
-      <label class="label-text font-medium" for="auction-status">
-        {{ t('auctions.form.status') }}
-        <span class="text-error">*</span>
-      </label>
-      <select id="auction-status" v-model="form.status" class="select" required>
-        <option :value="1">{{ t('auctions.form.statusActive') }}</option>
-        <option :value="2">{{ t('auctions.form.statusPaused') }}</option>
-        <option :value="3">{{ t('auctions.form.statusClosed') }}</option>
-      </select>
-    </div>
-
     <!-- Datas -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="w-full">
@@ -160,9 +147,9 @@
     <div class="w-full md:w-1/3">
       <label class="label-text font-medium" for="currency">{{ t('auctions.form.currency') }}</label>
       <select id="currency" v-model="form.currency" class="select">
-        <option value="BRL">BRL - Real Brasileiro</option>
-        <option value="USD">USD - Dólar Americano</option>
-        <option value="EUR">EUR - Euro</option>
+        <option value="BRL">{{ t('auctions.form.currencies.BRL') }}</option>
+        <option value="USD">{{ t('auctions.form.currencies.USD') }}</option>
+        <option value="EUR">{{ t('auctions.form.currencies.EUR') }}</option>
       </select>
     </div>
   </div>
@@ -182,7 +169,6 @@ interface FormState {
   min_increment: string
   reserve_price: string
   buy_now_price: string
-  status?: number
   start_at: string
   end_at: string
   location_text: string
@@ -192,12 +178,9 @@ interface FormState {
 interface Props {
   modelValue: FormState
   categories: Category[]
-  showStatus?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  showStatus: false,
-})
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: FormState]

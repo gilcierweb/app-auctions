@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isAdminPath } from '~/utils/auth-routes'
+import { isAdminPath, isPublicRoute } from '~/utils/auth-routes'
 
 // The admin guard must classify an admin route whatever locale prefix the
 // router puts in front of it. A hand-written allowlist of prefixes drifts the
@@ -27,5 +27,20 @@ describe('isAdminPath', () => {
     expect(isAdminPath('/portal/dashboard')).toBe(false)
     expect(isAdminPath('/pt/portal')).toBe(false)
     expect(isAdminPath('/')).toBe(false)
+  })
+})
+
+describe('isPublicRoute', () => {
+  // The backend serves GET /auctions and GET /auctions/{id} without a token:
+  // the middleware must not send visitors to the login page for them.
+  it('opens the auction browsing pages to visitors', () => {
+    expect(isPublicRoute('/auctions')).toBe(true)
+    expect(isPublicRoute('/auctions/123')).toBe(true)
+    expect(isPublicRoute('/pt-BR/auctions/123')).toBe(true)
+  })
+
+  it('keeps the account area behind the session', () => {
+    expect(isPublicRoute('/portal')).toBe(false)
+    expect(isPublicRoute('/admin/auctions')).toBe(false)
   })
 })

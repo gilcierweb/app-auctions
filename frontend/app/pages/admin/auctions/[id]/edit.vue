@@ -18,7 +18,7 @@
 
     <form v-else class="card bg-base-100 shadow-sm" @submit.prevent="handleSubmit">
       <div class="card-body">
-        <AdminAuctionFormFields v-model="form" :categories="categories" :show-status="true" />
+        <AdminAuctionFormFields v-model="form" :categories="categories" />
 
         <!-- Botões -->
         <div class="flex gap-4 pt-4 border-t border-base-200">
@@ -127,7 +127,6 @@ watch(
       min_increment: auction.min_increment,
       reserve_price: auction.reserve_price || '',
       buy_now_price: auction.buy_now_price || '',
-      status: auction.status,
       start_at: formatDateTimeLocal(auction.start_at),
       end_at: formatDateTimeLocal(auction.end_at),
       location_text: auction.location_text || '',

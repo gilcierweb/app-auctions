@@ -1,6 +1,7 @@
 const PUBLIC_ROUTES = [
   '/',
   '/about',
+  '/auctions',
   '/contact',
   '/auth/login',
   '/auth/register',

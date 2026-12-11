@@ -501,15 +501,16 @@
       "minIncrement": "Minimum increment",
       "reservePrice": "Reserve price",
       "buyNowPrice": "Buy-now price",
-      "status": "Status",
-      "statusActive": "Active",
-      "statusPaused": "Paused",
-      "statusClosed": "Closed",
       "startAt": "Start date",
       "endAt": "End date",
       "location": "Location",
       "locationPlaceholder": "E.g.: São Paulo, SP",
       "currency": "Currency",
+      "currencies": {
+        "BRL": "BRL - Brazilian Real",
+        "USD": "USD - US Dollar",
+        "EUR": "EUR - Euro"
+      },
       "optional": "(optional)"
     },
     "new": {
