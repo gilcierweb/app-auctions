@@ -373,10 +373,6 @@
                             <span class="icon-[tabler--mail] text-secondary" />
                             <span class="font-body-md text-body-md text-on-surface">{{ $t('landing.auto.terms.82') }}</span>
                           </div>
-                          <div class="flex items-center gap-3">
-                            <span class="icon-[tabler--phone] text-secondary" />
-                            <span class="font-body-md text-body-md text-on-surface">(11) 99999-9999</span>
-                          </div>
                         </div>
                       </div>
                     </div>

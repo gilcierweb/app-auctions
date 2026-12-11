@@ -300,10 +300,6 @@
                           <span class="font-body-md text-body-md text-on-surface">{{ $t('landing.auto.privacy.67') }}</span>
                         </div>
                         <div class="flex items-center gap-3">
-                          <span class="icon-[tabler--phone] text-tertiary"></span>
-                          <span class="font-body-md text-body-md text-on-surface">(11) 99999-9999</span>
-                        </div>
-                        <div class="flex items-center gap-3">
                           <span class="icon-[tabler--map-pin] text-tertiary"></span>
                           <span class="font-body-md text-body-md text-on-surface">{{ $t('landing.auto.privacy.68') }}</span>
                         </div>

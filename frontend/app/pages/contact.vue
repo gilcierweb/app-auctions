@@ -33,7 +33,7 @@
                 <p class="font-body-md text-body-md text-on-surface-variant mb-3">
                   {{ $t('landing.auto.contact.5') }}
                 </p>
-                <a href="mailto:hello@boilerplate.dev" class="text-primary font-medium hover:underline">
+                <a :href="`mailto:${$t('landing.auto.contact.6')}`" class="text-primary font-medium hover:underline">
                   {{ $t('landing.auto.contact.6') }}
                 </a>
               </div>
@@ -62,7 +62,7 @@
                 <p class="font-body-md text-body-md text-on-surface-variant mb-3">
                   {{ $t('landing.auto.contact.11') }}
                 </p>
-                <a href="https://discord.gg/your-invite" target="_blank" class="text-tertiary font-medium hover:underline flex items-center gap-1">
+                <a href="https://github.com/gilcierweb/app-auctions/discussions" target="_blank" class="text-tertiary font-medium hover:underline flex items-center gap-1">
                   <span class="icon-[tabler--external-link] text-sm"></span>
                   {{ $t('landing.auto.contact.12') }}
                 </a>
@@ -87,7 +87,7 @@
                         id="contactName"
                         v-model="form.name"
                         type="text"
-                        placeholder="Your name"
+                        :placeholder="$t('landing.auto.contact.49')"
                         class="input w-full"
                         required
                       />
@@ -102,7 +102,7 @@
                         id="contactEmail"
                         v-model="form.email"
                         type="email"
-                        placeholder="you@example.com"
+                        :placeholder="$t('landing.auto.contact.50')"
                         class="input w-full"
                         required
                       />
@@ -117,7 +117,7 @@
                         id="contactCompany"
                         v-model="form.company"
                         type="text"
-                        placeholder="Your company (optional)"
+                        :placeholder="$t('landing.auto.contact.51')"
                         class="input w-full"
                       />
                     </div>
@@ -147,7 +147,7 @@
                     <textarea
                       id="contactMessage"
                       v-model="form.message"
-                      placeholder="How can we help you?"
+                      :placeholder="$t('landing.auto.contact.52')"
                       class="textarea w-full min-h-[150px]"
                       required
                     ></textarea>
@@ -172,7 +172,7 @@
                     >
                       <span v-if="submitting" class="loading loading-spinner loading-sm mr-2"></span>
                       <span v-else class="icon-[tabler--send] mr-2"></span>
-                      {{ submitting ? 'Sending...' : 'Send Message' }}
+                      {{ submitting ? $t('landing.auto.contact.53') : $t('landing.auto.contact.54') }}
                     </button>
                     
                     <span v-if="success" class="text-success flex items-center gap-2">
@@ -316,25 +316,31 @@ const form = reactive({
   privacy: false
 })
 
+const { t } = useI18n()
+
 const submitting = ref(false)
 const success = ref(false)
 const error = ref(false)
 
-async function handleSubmit() {
+function handleSubmit() {
   submitting.value = true
   error.value = false
-  
-  // Simulate API call
-  await new Promise(resolve => setTimeout(resolve, 1500))
-  
+
+  const subject = encodeURIComponent(`${form.subject} - ${form.name}`)
+  const body = encodeURIComponent(
+    `${form.message}\n\n${form.name} <${form.email}>${form.company ? ` - ${form.company}` : ''}`,
+  )
+
+  window.location.href = `mailto:${t('landing.auto.contact.6')}?subject=${subject}&body=${body}`
+
   submitting.value = false
   success.value = true
-  
+
   // Reset form
   Object.keys(form).forEach(key => {
     form[key] = key === 'privacy' ? false : ''
   })
-  
+
   // Reset success message after 5 seconds
   setTimeout(() => {
     success.value = false

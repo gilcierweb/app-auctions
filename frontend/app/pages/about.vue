@@ -430,7 +430,7 @@
               <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.about.74') }}</div>
             </div>
             <div class="text-center">
-              <div class="font-display-xl text-display-xl text-tertiary mb-2">100%</div>
+              <div class="font-display-xl text-display-xl text-tertiary mb-2">4</div>
               <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.about.75') }}</div>
             </div>
             <div class="text-center">

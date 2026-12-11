@@ -39,6 +39,12 @@ describe('isPublicRoute', () => {
     expect(isPublicRoute('/pt-BR/auctions/123')).toBe(true)
   })
 
+  it('opens the marketing pages to visitors', () => {
+    expect(isPublicRoute('/how-work')).toBe(true)
+    expect(isPublicRoute('/en/how-work')).toBe(true)
+    expect(isPublicRoute('/es/about')).toBe(true)
+  })
+
   it('keeps the account area behind the session', () => {
     expect(isPublicRoute('/portal')).toBe(false)
     expect(isPublicRoute('/admin/auctions')).toBe(false)

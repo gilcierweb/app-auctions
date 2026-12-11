@@ -481,9 +481,9 @@
                 <li class="flex items-center gap-3"><span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span class="font-body-md text-sm">{{ $t('landing.auto.how_work.98') }}</span></li>
                 <li class="flex items-center gap-3"><span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span class="font-body-md text-sm">{{ $t('landing.auto.how_work.99') }}</span></li>
               </ul>
-              <button class="w-full py-3 rounded-xl bg-on-primary text-primary font-headline-md text-headline-md hover:bg-white/90 transition-colors">
+              <NuxtLink to="/contact" class="block w-full text-center py-3 rounded-xl bg-on-primary text-primary font-headline-md text-headline-md hover:bg-white/90 transition-colors">
                 {{ $t('landing.auto.how_work.100') }}
-              </button>
+              </NuxtLink>
             </div>
             <div class="bg-surface border border-outline-variant/30 rounded-3xl p-8 flex flex-col">
               <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.how_work.101') }}</h3>
@@ -498,9 +498,9 @@
                 <li class="flex items-center gap-3"><span class="icon-[tabler--check] text-primary text-sm"></span><span class="font-body-md text-sm">{{ $t('landing.auto.how_work.107') }}</span></li>
                 <li class="flex items-center gap-3"><span class="icon-[tabler--check] text-primary text-sm"></span><span class="font-body-md text-sm">{{ $t('landing.auto.how_work.108') }}</span></li>
               </ul>
-              <button class="w-full py-3 rounded-xl border border-primary text-primary font-headline-md text-headline-md hover:bg-primary/5 transition-colors">
+              <NuxtLink to="/contact" class="block w-full text-center py-3 rounded-xl border border-primary text-primary font-headline-md text-headline-md hover:bg-primary/5 transition-colors">
                 {{ $t('landing.auto.how_work.109') }}
-              </button>
+              </NuxtLink>
             </div>
           </div>
         </div>
