@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install diesel_cli for migrations
-RUN cargo install diesel_cli --no-default-features --features postgres
+RUN cargo install diesel_cli --version 2.3.11 --locked --no-default-features --features postgres
 
 WORKDIR /app
 
@@ -35,7 +35,7 @@ COPY templates ./templates
 COPY locales ./locales
 
 # Build release binary
-RUN cargo build --release --bin backend
+RUN cargo build --release --bin backend --bin cleanup_refresh_tokens
 
 # -- Stage 2: Development (with hot-reload via cargo-watch)
 FROM rust:1.95-slim-bookworm AS development
@@ -47,7 +47,8 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN cargo install cargo-watch diesel_cli --no-default-features --features postgres
+RUN cargo install diesel_cli --version 2.3.11 --locked --no-default-features --features postgres \
+    && cargo install cargo-watch
 
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
@@ -76,6 +77,7 @@ WORKDIR /app
 
 # Copy binary from builder
 COPY --from=builder /app/target/release/backend ./backend
+COPY --from=builder /app/target/release/cleanup_refresh_tokens ./cleanup_refresh_tokens
 # The diesel_cli was installed by `cargo install` in the builder stage into
 # $CARGO_HOME/bin (which is /usr/local/cargo/bin for rust:official images —
 # not /root/.cargo/bin). Use $CARGO_HOME so this works regardless of base

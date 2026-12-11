@@ -25,6 +25,8 @@ services:
     env_file: []
 
   backend:
+    build:
+      target: production
     ports: []
     env_file: []
     environment:
@@ -32,6 +34,11 @@ services:
       ENVIRONMENT: production
 
   frontend:
+    build:
+      target: production
+    # The base service bind-mounts the host source for hot reload; in
+    # production the image content must stand alone.
+    volumes: !override []
     ports: []
     env_file: []
     environment:
@@ -61,4 +68,30 @@ services:
     env_file: []
 
   migrate:
+    build:
+      target: production
     env_file: []
+
+  # One-shot maintenance job: `docker compose --profile maintenance run --rm cleanup`
+  # (or a host cron calling the same). The binary refuses production-like
+  # environments without the explicit opt-in set here.
+  cleanup:
+    profiles: ["maintenance"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: app_auctions_cleanup
+    restart: "no"
+    env_file: []
+    environment:
+      DOCKER_SECRETS_ENABLED: "1"
+      ENVIRONMENT: production
+      CLEANUP_ALLOW_IN_PRODUCTION: "true"
+      DATABASE_URL: postgres://${POSTGRES_USER:-app_auctions}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_auctions_prod}
+    command: ["cleanup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data
