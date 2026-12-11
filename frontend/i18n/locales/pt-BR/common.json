@@ -45,6 +45,24 @@
     },
     "closeMenu": "Fechar menu",
     "confirm": "Confirmar",
-    "emptyValue": "—"
+    "emptyValue": "—",
+    "nav": {
+      "home": "Início",
+      "auctions": "Leilões",
+      "howItWorks": "Como funciona",
+      "notifications": "Notificações",
+      "portal": "Minha área",
+      "admin": "Admin",
+      "login": "Entrar",
+      "register": "Cadastrar",
+      "logout": "Sair",
+      "menu": "Menu"
+    },
+    "footer": {
+      "contact": "Contato",
+      "terms": "Termos de uso",
+      "privacy": "Política de privacidade",
+      "rights": "Todos os direitos reservados."
+    }
   }
 }

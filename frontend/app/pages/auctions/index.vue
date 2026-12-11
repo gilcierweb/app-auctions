@@ -188,6 +188,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ layout: 'marketplace' })
+
 interface Auction {
   id: string
   title: string

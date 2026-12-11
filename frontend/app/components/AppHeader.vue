@@ -1,45 +1,116 @@
 <template>
-    <div>
-         <!-- 1. Header/Navigation -->
-        <header
-            class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-slate-800 dark:text-slate-100 font-sans antialiased text-sm font-medium tracking-tight fixed top-0 w-full z-50 border-b border-slate-200 dark:border-slate-800"
+  <header class="sticky top-0 z-50 border-b border-base-200 bg-base-100/90 backdrop-blur">
+    <nav class="navbar mx-auto w-full max-w-[1440px] gap-2 px-4">
+      <div class="navbar-start">
+        <NuxtLink
+          :to="localePath('/')"
+          class="link link-neutral flex items-center gap-2 text-xl font-bold no-underline"
         >
-            <div
-                class="flex items-center justify-between px-6 h-16 max-w-[1440px] mx-auto w-full"
+          <span class="icon-[tabler--gavel] text-2xl text-primary"></span>
+          <span class="max-sm:hidden">{{ appName }}</span>
+        </NuxtLink>
+      </div>
+
+      <div class="navbar-center max-md:hidden">
+        <ul class="menu menu-horizontal gap-1 p-0 font-medium">
+          <li>
+            <NuxtLink :to="localePath('/auctions')">{{ t('common.nav.auctions') }}</NuxtLink>
+          </li>
+          <li>
+            <NuxtLink :to="localePath('/how-work')">{{ t('common.nav.howItWorks') }}</NuxtLink>
+          </li>
+        </ul>
+      </div>
+
+      <div class="navbar-end items-center gap-1">
+        <LanguageSwitcher class="max-sm:hidden" />
+        <ThemeToggle />
+        <ClientOnly>
+          <template v-if="authStore.isAuthenticated">
+            <NuxtLink
+              :to="localePath('/notifications')"
+              class="btn btn-circle btn-ghost"
+              :aria-label="t('common.nav.notifications')"
             >
-                <div
-                    class="text-xl font-bold tracking-tighter text-slate-800 dark:text-slate-100"
-                >
-                    TelemetryPro
-                </div>
-                <nav class="hidden md:flex space-x-8">
-                    <a
-                        class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-transform px-3 py-2 rounded"
-                        href="#"
-                        >{{ $t('landing.navbar.hardware') }}</a
-                    >
-                    <a
-                        class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-transform px-3 py-2 rounded"
-                        href="#"
-                        >{{ $t('landing.navbar.api') }}</a
-                    >
-                    <a
-                        class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-transform px-3 py-2 rounded"
-                        href="#"
-                        >{{ $t('landing.navbar.mentorship') }}</a
-                    >
-                    <a
-                        class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-all duration-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:scale-95 transition-transform px-3 py-2 rounded"
-                        href="#"
-                        >{{ $t('landing.navbar.dashboard') }}</a
-                    >
-                </nav>
-                <button
-                    class="bg-primary-container text-on-primary px-4 py-2 rounded-lg font-label font-semibold text-sm hover:opacity-90 transition-opacity"
-                >
-                    Acesso ao Portal
-                </button>
-            </div>
-        </header>
-    </div>
+              <span class="icon-[tabler--bell] size-5"></span>
+            </NuxtLink>
+            <NuxtLink
+              v-if="authStore.isAdmin"
+              :to="localePath('/admin/dashboard')"
+              class="btn btn-circle btn-ghost max-sm:hidden"
+              :aria-label="t('common.nav.admin')"
+            >
+              <span class="icon-[tabler--dashboard] size-5"></span>
+            </NuxtLink>
+            <NuxtLink
+              :to="localePath('/portal/dashboard')"
+              class="btn btn-ghost max-sm:btn-circle"
+            >
+              <span class="icon-[tabler--user] size-5"></span>
+              <span class="max-sm:hidden">{{ t('common.nav.portal') }}</span>
+            </NuxtLink>
+            <button
+              type="button"
+              class="btn btn-circle btn-ghost"
+              :aria-label="t('common.nav.logout')"
+              @click="authStore.logout()"
+            >
+              <span class="icon-[tabler--logout] size-5"></span>
+            </button>
+          </template>
+          <template v-else>
+            <NuxtLink :to="localePath('/auth/login')" class="btn btn-ghost max-sm:btn-sm">
+              {{ t('common.nav.login') }}
+            </NuxtLink>
+            <NuxtLink :to="localePath('/auth/register')" class="btn btn-primary max-sm:btn-sm">
+              {{ t('common.nav.register') }}
+            </NuxtLink>
+          </template>
+        </ClientOnly>
+
+        <div class="dropdown relative inline-flex md:hidden">
+          <button
+            id="marketplace-menu"
+            type="button"
+            class="dropdown-toggle btn btn-square btn-ghost"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            :aria-label="t('common.nav.menu')"
+          >
+            <span class="icon-[tabler--menu-2] dropdown-open:hidden size-5"></span>
+            <span class="icon-[tabler--x] dropdown-open:block hidden size-5"></span>
+          </button>
+          <ul
+            class="dropdown-menu dropdown-open:opacity-100 hidden min-w-56"
+            role="menu"
+            aria-orientation="vertical"
+            aria-labelledby="marketplace-menu"
+          >
+            <li>
+              <NuxtLink class="dropdown-item" :to="localePath('/auctions')">
+                {{ t('common.nav.auctions') }}
+              </NuxtLink>
+            </li>
+            <li>
+              <NuxtLink class="dropdown-item" :to="localePath('/how-work')">
+                {{ t('common.nav.howItWorks') }}
+              </NuxtLink>
+            </li>
+            <li>
+              <LanguageSwitcher />
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const localePath = useLocalePath()
+const runtimeConfig = useRuntimeConfig()
+const authStore = useAuthStore()
+
+const appName = computed(() => runtimeConfig.public.appName || 'App Auctions')
+</script>

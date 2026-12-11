@@ -45,6 +45,24 @@
     },
     "closeMenu": "Close menu",
     "confirm": "Confirm",
-    "emptyValue": "—"
+    "emptyValue": "—",
+    "nav": {
+      "home": "Home",
+      "auctions": "Auctions",
+      "howItWorks": "How it works",
+      "notifications": "Notifications",
+      "portal": "My area",
+      "admin": "Admin",
+      "login": "Sign in",
+      "register": "Sign up",
+      "logout": "Sign out",
+      "menu": "Menu"
+    },
+    "footer": {
+      "contact": "Contact",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "rights": "All rights reserved."
+    }
   }
 }
