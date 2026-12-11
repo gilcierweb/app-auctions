@@ -280,6 +280,7 @@ mod tests {
             "/api/v1/auction-categories",
             "/api/v1/auctions/{id}/bids",
             "/api/v1/auctions/{id}/buy-now",
+            "/api/v1/auctions/{id}/images",
             "/api/v1/orders",
             "/api/v1/wallet",
             "/api/v1/withdrawals",

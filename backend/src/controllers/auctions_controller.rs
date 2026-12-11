@@ -590,6 +590,30 @@ pub async fn delete_auction(
     Ok(HttpResponse::NoContent().finish())
 }
 
+/// Lists the images of an auction.
+#[utoipa::path(
+    get,
+    path = "/api/v1/auctions/{id}/images",
+    tag = "auctions",
+    params(("id" = Uuid, Path, description = "The auction id")),
+    responses(
+        (status = 200, description = "The auction images"),
+        (status = 500, description = "Database error")
+    )
+)]
+#[get("/auctions/{id}/images")]
+pub async fn list_auction_images(
+    container: web::Data<AppContainer>,
+    path: web::Path<Uuid>,
+) -> AppResult<HttpResponse> {
+    let images = container
+        .auction_images
+        .list_by_auction(path.into_inner())
+        .await
+        .map_err(AppError::Database)?;
+    Ok(HttpResponse::Ok().json(images))
+}
+
 // POST /api/v1/auctions/{id}/images
 /// Adds an image to an auction.
 ///
@@ -1028,6 +1052,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
         .service(update_auction)
         .service(delete_auction)
         .service(add_auction_image)
+        .service(list_auction_images)
         .service(list_bids)
         .service(place_bid)
         .service(add_favorite)
