@@ -45,6 +45,30 @@
         "daysHours": "{days}d {hours}h",
         "hoursMinutes": "{hours}h {minutes}m"
       }
+    },
+    "admin": {
+      "orders": {
+        "title": "Pedidos",
+        "subtitle": "Gestão de pedidos e pagamentos",
+        "refresh": "Atualizar",
+        "createTitle": "Criar pedido",
+        "sellerId": "ID do vendedor",
+        "subtotal": "Subtotal",
+        "fee": "Taxa",
+        "total": "Total",
+        "create": "Criar",
+        "table": {
+          "id": "ID",
+          "seller": "Vendedor",
+          "total": "Total",
+          "status": "Status",
+          "actions": "Ações"
+        },
+        "invoice": "Fatura",
+        "loadError": "Erro ao carregar os pedidos",
+        "createError": "Erro ao criar o pedido",
+        "invoiceError": "Erro ao emitir a fatura"
+      }
     }
   }
 }

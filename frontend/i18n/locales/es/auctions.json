@@ -45,6 +45,30 @@
         "daysHours": "{days}d {hours}h",
         "hoursMinutes": "{hours}h {minutes}m"
       }
+    },
+    "admin": {
+      "orders": {
+        "title": "Pedidos",
+        "subtitle": "Gestión de pedidos y pagos",
+        "refresh": "Actualizar",
+        "createTitle": "Crear pedido",
+        "sellerId": "ID del vendedor",
+        "subtotal": "Subtotal",
+        "fee": "Comisión",
+        "total": "Total",
+        "create": "Crear",
+        "table": {
+          "id": "ID",
+          "seller": "Vendedor",
+          "total": "Total",
+          "status": "Estado",
+          "actions": "Acciones"
+        },
+        "invoice": "Factura",
+        "loadError": "No se pudieron cargar los pedidos",
+        "createError": "No se pudo crear el pedido",
+        "invoiceError": "No se pudo emitir la factura"
+      }
     }
   }
 }

@@ -45,6 +45,30 @@
         "daysHours": "{days}d {hours}h",
         "hoursMinutes": "{hours}h {minutes}m"
       }
+    },
+    "admin": {
+      "orders": {
+        "title": "Orders",
+        "subtitle": "Order and payment management",
+        "refresh": "Refresh",
+        "createTitle": "Create order",
+        "sellerId": "Seller ID",
+        "subtotal": "Subtotal",
+        "fee": "Fee",
+        "total": "Total",
+        "create": "Create",
+        "table": {
+          "id": "ID",
+          "seller": "Seller",
+          "total": "Total",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "invoice": "Invoice",
+        "loadError": "Could not load the orders",
+        "createError": "Could not create the order",
+        "invoiceError": "Could not issue the invoice"
+      }
     }
   }
 }
