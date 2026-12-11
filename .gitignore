@@ -18,3 +18,16 @@ nbproject/*
 frontend/.windsurf/
 # Diesel CLI lock file (local migration state, never shared)
 backend/migrations/.diesel_lock
+
+# Base boilerplate ignores (local env, editor and infra secrets)
+.agent/
+.DS_Store
+.env
+.env.*
+!.env.example
+.fleet
+.idea
+infra/secrets/*
+!infra/secrets/.gitignore
+!infra/secrets/.gitkeep
+!infra/secrets/README.md
