@@ -18,7 +18,7 @@ use diesel::prelude::*;
 use diesel::r2d2::{self, ConnectionManager};
 use faker_rust::name;
 use ipnet::IpNet;
-use time::OffsetDateTime;
+use time::{Date, OffsetDateTime, format_description::well_known::Iso8601};
 use uuid::Uuid;
 
 #[path = "../../db/schema.rs"]
@@ -32,6 +32,10 @@ struct SeedUserData {
     last_name: String,
     full_name: String,
     nickname: String,
+    bio: String,
+    avatar: String,
+    birthday: Option<Date>,
+    social_network: serde_json::Value,
 }
 
 fn sanitize_seed_text(input: &str, fallback: &str, max_chars: usize) -> String {
@@ -78,24 +82,46 @@ fn role_for(user_index: usize) -> &'static str {
 }
 
 fn generate_user_data(user_index: usize) -> SeedUserData {
-    if user_index == 1 {
-        return SeedUserData {
-            first_name: "Admin".to_string(),
-            last_name: "User".to_string(),
-            full_name: "Admin User".to_string(),
-            nickname: "Admin".to_string(),
-        };
-    }
+    let (first_name, last_name, nickname) = if user_index == 1 {
+        ("Admin".to_string(), "User".to_string(), "Admin".to_string())
+    } else {
+        let first_name = sanitize_seed_text(&name::first_name(), "Test", 255);
+        let last_name = sanitize_seed_text(&name::last_name(), "User", 255);
+        let nickname = first_name.clone();
+        (first_name, last_name, nickname)
+    };
 
-    let first_name = sanitize_seed_text(&name::first_name(), "Test", 255);
-    let last_name = sanitize_seed_text(&name::last_name(), "User", 255);
-    let full_name = sanitize_seed_text(&format!("{first_name} {last_name}"), "Test User", 255);
+    let full_name = if user_index == 1 {
+        "Admin User".to_string()
+    } else {
+        sanitize_seed_text(&format!("{first_name} {last_name}"), "Test User", 255)
+    };
+    let bio = sanitize_seed_text(&faker_rust::lorem::paragraph(Some(2)), &full_name, 500);
+    let avatar = sanitize_seed_text(
+        &faker_rust::avatar::image(Some(&nickname), Some("300x300"), Some("png")),
+        "https://robohash.org/avatar.png?size=300x300",
+        500,
+    );
+    let birthday = Date::parse(
+        &faker_rust::date::birthday(Some(18), Some(65)),
+        &Iso8601::DATE,
+    )
+    .ok();
+    let social_network = serde_json::json!({
+        "instagram": faker_rust::internet::username(Some(&first_name)),
+        "twitter": faker_rust::internet::username(Some(&last_name)),
+        "website": format!("https://{}", faker_rust::internet::domain_name(false, None)),
+    });
 
     SeedUserData {
-        full_name,
-        nickname: first_name.clone(),
         first_name,
         last_name,
+        full_name,
+        nickname,
+        bio,
+        avatar,
+        birthday,
+        social_network,
     }
 }
 
@@ -288,13 +314,11 @@ fn ensure_profile(
             last_name.eq(Some(user_data.last_name.clone())),
             full_name.eq(Some(user_data.full_name.clone())),
             nickname.eq(Some(user_data.nickname.clone())),
-            bio.eq(Some("Seeded user profile".to_string())),
-            avatar.eq(Some(format!(
-                "https://api.dicebear.com/9.x/initials/svg?seed={}",
-                user_data.full_name.replace(' ', "%20")
-            ))),
+            bio.eq(Some(user_data.bio.clone())),
+            avatar.eq(Some(user_data.avatar.clone())),
+            birthday.eq(user_data.birthday),
             status.eq(true),
-            social_network.eq(serde_json::json!({})),
+            social_network.eq(user_data.social_network.clone()),
             encryption_key_version.eq(1_i32),
             created_at.eq(now),
             updated_at.eq(now),
@@ -511,4 +535,21 @@ fn main() -> SeedResult<()> {
     print_counts(&mut conn)?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generated_non_admin_profile_uses_faker_backed_details() {
+        let user_data = generate_user_data(2);
+
+        assert!(!user_data.bio.trim().is_empty());
+        assert_ne!(user_data.bio, "Seeded user profile");
+        assert!(user_data.avatar.starts_with("https://"));
+        assert!(user_data.birthday.is_some());
+        assert!(user_data.social_network.is_object());
+        assert!(user_data.social_network.get("website").is_some());
+    }
 }
