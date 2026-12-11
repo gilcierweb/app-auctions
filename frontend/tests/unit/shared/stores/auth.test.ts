@@ -158,3 +158,47 @@ describe('auth store SSR session', () => {
     expect(store.accessToken).toBe('access-1')
   })
 })
+
+describe('auth store refresh', () => {
+  it('retries once with a fresh CSRF cookie when the refresh is forbidden', async () => {
+    const calls: string[] = []
+    let refreshAttempts = 0
+    const originalNuxtApp = globalScope.useNuxtApp
+    globalScope.useNuxtApp = () => ({
+      $api: async (endpoint: string, options?: { method?: string }) => {
+        calls.push(`${options?.method ?? 'GET'} ${endpoint}`)
+        if (endpoint === '/auth/refresh') {
+          refreshAttempts += 1
+          if (refreshAttempts === 1) {
+            const error: any = new Error('CSRF token invalid')
+            error.statusCode = 403
+            throw error
+          }
+          return { access_token: 'access-2' }
+        }
+        // Priming the CSRF cookie answers 401 when there is no session; the
+        // refresh retry is what matters.
+        const error: any = new Error('unauthorized')
+        error.statusCode = 401
+        throw error
+      },
+    })
+    const meta = import.meta as any
+    meta.client = true
+    try {
+      const store = freshStore()
+
+      await store.refreshTokens()
+
+      expect(store.accessToken).toBe('access-2')
+      expect(calls).toEqual([
+        'POST /auth/refresh',
+        'GET /auth/session',
+        'POST /auth/refresh',
+      ])
+    } finally {
+      meta.client = false
+      globalScope.useNuxtApp = originalNuxtApp
+    }
+  })
+})

@@ -274,9 +274,21 @@ export const useAuthStore = defineStore('auth', {
             forwardSetCookies(event, refreshResponse.headers)
             data = refreshResponse._data as RefreshResponse
           } else {
-            data = await $api<RefreshResponse>('/auth/refresh', {
-              method: 'POST',
-            })
+            try {
+              data = await $api<RefreshResponse>('/auth/refresh', {
+                method: 'POST',
+              })
+            } catch (refreshError: any) {
+              // A stale CSRF cookie fails the double-submit check even when
+              // the refresh cookie is still valid. A GET primes a fresh CSRF
+              // cookie, so the refresh is retried once before giving up.
+              const status = refreshError?.statusCode || refreshError?.response?.status
+              if (status !== 403) throw refreshError
+              await $api('/auth/session').catch(() => {})
+              data = await $api<RefreshResponse>('/auth/refresh', {
+                method: 'POST',
+              })
+            }
           }
 
           if (import.meta.server) {
