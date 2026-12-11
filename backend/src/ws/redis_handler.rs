@@ -8,8 +8,10 @@ use uuid::Uuid;
 
 use crate::AppState;
 use crate::errors::{AppError, AppResult};
+use crate::repositories::AppContainer;
 use crate::ws::redis_state::WsRedisState;
 use crate::ws::server::{ConnectionInfo, WsMessage};
+use crate::ws::validation::USER_ROOM_PREFIX;
 
 const WS_PROTOCOL: &str = "boilerplate-ws";
 const WS_AUTH_PROTOCOL_PREFIX: &str = "auth.";
@@ -21,7 +23,43 @@ pub struct WebSocketActor {
     pub username: String,
     pub room: Option<String>,
     pub ws_state: web::Data<WsRedisState>,
+    pub container: web::Data<AppContainer>,
     pub last_pong: OffsetDateTime,
+}
+
+/// How a room name is authorized for one subject.
+#[derive(Debug, PartialEq, Eq)]
+enum RoomAccess {
+    /// The room of the subject itself or a public project room.
+    Allowed,
+    /// The room belongs to another subject.
+    Refused,
+    /// The room is a conversation: the membership decides.
+    Membership(Uuid),
+}
+
+fn room_access(room: &str, profile_id: Uuid) -> RoomAccess {
+    if room.starts_with(USER_ROOM_PREFIX) {
+        return if crate::ws::validation::room_is_joinable(room, &profile_id) {
+            RoomAccess::Allowed
+        } else {
+            RoomAccess::Refused
+        };
+    }
+    match Uuid::parse_str(room) {
+        Ok(conversation_id) => RoomAccess::Membership(conversation_id),
+        Err(_) => RoomAccess::Allowed,
+    }
+}
+
+/// The answer of the conversation-membership check, sent back to the actor.
+struct RoomDecision {
+    room: String,
+    allowed: bool,
+}
+
+impl Message for RoomDecision {
+    type Result = ();
 }
 
 impl Actor for WebSocketActor {
@@ -131,48 +169,29 @@ impl WebSocketActor {
             crate::ws::validation::WsClientAction::JoinRoom { room } => {
                 // The broadcast reaches every member of a room, so the room
                 // is an access-controlled resource: a subject joins the room
-                // that names it or a public project room, never the room of
-                // another subject.
-                if !crate::ws::validation::room_is_joinable(&room, &self.profile_id) {
-                    let refusal = crate::ws::validation::WsValidationError::new(
-                        "ROOM_FORBIDDEN",
-                        t!("ws.room_forbidden").into_owned(),
-                    );
-                    ctx.text(refusal.to_json());
-                    return;
+                // that names it, a public project room, or a conversation it
+                // belongs to.
+                match room_access(&room, self.profile_id) {
+                    RoomAccess::Allowed => self.join_room(room, ctx),
+                    RoomAccess::Refused => Self::refuse_room(&room, ctx),
+                    RoomAccess::Membership(conversation_id) => {
+                        let addr = ctx.address();
+                        let container = self.container.clone();
+                        let profile_id = self.profile_id;
+                        ctx.spawn(actix::fut::wrap_future::<_, Self>(async move {
+                            let allowed = match container.profiles.find(&profile_id).await {
+                                Ok(profile) => container
+                                    .conversation_members
+                                    .find(conversation_id, profile.user_id)
+                                    .await
+                                    .map(|member| member.is_some())
+                                    .unwrap_or(false),
+                                Err(_) => false,
+                            };
+                            addr.do_send(RoomDecision { room, allowed });
+                        }));
+                    },
                 }
-
-                self.room = Some(room.clone());
-                let conn_info = ConnectionInfo {
-                    profile_id: self.profile_id,
-                    username: self.username.clone(),
-                    room: self.room.clone(),
-                    addr: ctx.address().recipient(),
-                    ip: "unknown".to_string(),
-                };
-                let ws_state = self.ws_state.clone();
-                let conn_id = self.conn_id.clone();
-                let addr = ctx.address().recipient();
-                ctx.spawn(actix::fut::wrap_future::<_, Self>(async move {
-                    let _ = ws_state.add_connection(conn_id, conn_info, addr).await;
-                }));
-
-                // Update local room tracking
-                let ws_state = self.ws_state.clone();
-                let conn_id = self.conn_id.clone();
-                let room_clone = self.room.clone();
-                ctx.spawn(actix::fut::wrap_future::<_, Self>(async move {
-                    ws_state.update_local_room(&conn_id, room_clone).await;
-                }));
-
-                let response = WsMessage::new(
-                    "joined_room",
-                    serde_json::json!({
-                        "room": room,
-                        "user": self.username,
-                    }),
-                );
-                ctx.text(serde_json::to_string(&response).unwrap_or_default());
             },
             crate::ws::validation::WsClientAction::LeaveRoom => {
                 self.room = None;
@@ -241,6 +260,61 @@ impl WebSocketActor {
             },
         }
     }
+
+    fn join_room(&mut self, room: String, ctx: &mut ws::WebsocketContext<Self>) {
+        self.room = Some(room.clone());
+        let conn_info = ConnectionInfo {
+            profile_id: self.profile_id,
+            username: self.username.clone(),
+            room: self.room.clone(),
+            addr: ctx.address().recipient(),
+            ip: "unknown".to_string(),
+        };
+        let ws_state = self.ws_state.clone();
+        let conn_id = self.conn_id.clone();
+        let addr = ctx.address().recipient();
+        ctx.spawn(actix::fut::wrap_future::<_, Self>(async move {
+            let _ = ws_state.add_connection(conn_id, conn_info, addr).await;
+        }));
+
+        // Update local room tracking
+        let ws_state = self.ws_state.clone();
+        let conn_id = self.conn_id.clone();
+        let room_clone = self.room.clone();
+        ctx.spawn(actix::fut::wrap_future::<_, Self>(async move {
+            ws_state.update_local_room(&conn_id, room_clone).await;
+        }));
+
+        let response = WsMessage::new(
+            "joined_room",
+            serde_json::json!({
+                "room": room,
+                "user": self.username,
+            }),
+        );
+        ctx.text(serde_json::to_string(&response).unwrap_or_default());
+    }
+
+    fn refuse_room(room: &str, ctx: &mut ws::WebsocketContext<Self>) {
+        tracing::debug!(room = %room, "websocket room refused");
+        let refusal = crate::ws::validation::WsValidationError::new(
+            "ROOM_FORBIDDEN",
+            t!("ws.room_forbidden").into_owned(),
+        );
+        ctx.text(refusal.to_json());
+    }
+}
+
+impl Handler<RoomDecision> for WebSocketActor {
+    type Result = ();
+
+    fn handle(&mut self, decision: RoomDecision, ctx: &mut Self::Context) {
+        if decision.allowed {
+            self.join_room(decision.room, ctx);
+        } else {
+            Self::refuse_room(&decision.room, ctx);
+        }
+    }
 }
 
 /// WebSocket upgrade handler with Redis-backed state
@@ -248,6 +322,7 @@ pub async fn ws_handler(
     req: HttpRequest,
     stream: web::Payload,
     ws_state: web::Data<crate::ws::redis_state::WsRedisState>,
+    container: web::Data<AppContainer>,
 ) -> AppResult<HttpResponse> {
     let conn_id = Uuid::new_v4().to_string();
 
@@ -384,6 +459,7 @@ pub async fn ws_handler(
         username: profile_id.to_string(),
         room: None,
         ws_state,
+        container,
         last_pong: OffsetDateTime::now_utc(),
     };
 
@@ -391,4 +467,29 @@ pub async fn ws_handler(
         .protocols(&[WS_PROTOCOL])
         .start()
         .map_err(|e| AppError::Internal(format!("WebSocket error: {}", e)))
+}
+
+#[cfg(test)]
+mod tests {
+    use uuid::Uuid;
+
+    use super::{RoomAccess, room_access};
+
+    #[test]
+    fn a_room_is_owned_conversational_or_public() {
+        let me = Uuid::new_v4();
+
+        assert_eq!(room_access(&format!("user:{me}"), me), RoomAccess::Allowed);
+        assert_eq!(
+            room_access(&format!("user:{}", Uuid::new_v4()), me),
+            RoomAccess::Refused
+        );
+        assert_eq!(room_access("general", me), RoomAccess::Allowed);
+
+        let conversation = Uuid::new_v4();
+        assert_eq!(
+            room_access(&conversation.to_string(), me),
+            RoomAccess::Membership(conversation)
+        );
+    }
 }

@@ -599,8 +599,7 @@ impl AppConfig {
             resend_api_key: secret_from_env_or_file_with("RESEND_API_KEY", "", &read),
             email_from: read("EMAIL_FROM")
                 .unwrap_or_else(|| "noreply@boilerplate-rust-nuxt.com".to_string()),
-            email_from_name: read("EMAIL_FROM_NAME")
-                .unwrap_or_else(|| "Boilerplate Rust Nuxt".to_string()),
+            email_from_name: read("EMAIL_FROM_NAME").unwrap_or_else(|| "App Auctions".to_string()),
             email_transport: EmailTransportKind::from_env_str(
                 &read("EMAIL_TRANSPORT").unwrap_or_else(|| "resend".to_string()),
             ),
@@ -644,7 +643,7 @@ impl AppConfig {
             max_subscription_price_cents: 50_000,
             min_withdrawal_amount_cents: 2_000,
 
-            totp_issuer: read("TOTP_ISSUER").unwrap_or_else(|| "Boilerplate Rust Nuxt".to_string()),
+            totp_issuer: read("TOTP_ISSUER").unwrap_or_else(|| "App Auctions".to_string()),
 
             max_video_size_bytes: 10 * 1024 * 1024 * 1024, // 10 GB
             max_photo_size_bytes: 50 * 1024 * 1024,        // 50 MB

@@ -136,7 +136,7 @@ pub fn validate_client_message(raw: &str) -> Result<WsClientAction, WsValidation
 }
 
 /// The prefix of a room that belongs to one subject.
-const USER_ROOM_PREFIX: &str = "user:";
+pub const USER_ROOM_PREFIX: &str = "user:";
 
 /// Whether a subject may join a room.
 ///
