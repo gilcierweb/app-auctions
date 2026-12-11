@@ -125,7 +125,11 @@
       "defaultWhatsAppText": "Hola, necesito soporte en el portal del cliente."
     },
     "sidebar": {
-      "clientArea": "Área del cliente"
+      "clientArea": "Área del cliente",
+      "dashboard": "Panel",
+      "auctions": "Subastas",
+      "notifications": "Notificaciones",
+      "support": "Soporte"
     }
   }
 }

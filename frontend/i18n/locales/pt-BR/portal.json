@@ -26,7 +26,11 @@
       }
     },
     "sidebar": {
-      "clientArea": "Área do cliente"
+      "clientArea": "Área do cliente",
+      "dashboard": "Painel",
+      "auctions": "Leilões",
+      "notifications": "Notificações",
+      "support": "Suporte"
     },
     "support": {
       "quickContact": "Para atendimento rápido, entre em contato via WhatsApp.",

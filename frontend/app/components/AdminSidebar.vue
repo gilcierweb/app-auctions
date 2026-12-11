@@ -102,6 +102,40 @@
               </div>
             </li>
 
+            <!-- Marketplace -->
+            <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
+              {{ $t('admin.sidebar.marketplace') }}
+            </li>
+            <li id="marketplace" class="accordion-item">
+              <button
+                class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center p-2 text-start text-sm font-normal"
+                aria-expanded="false"
+                aria-controls="marketplace-collapse-marketplace"
+              >
+                <span class="icon-[tabler--gavel] size-4.5"></span>
+                <span class="grow">{{ $t('admin.sidebar.marketplace') }}</span>
+                <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+              </button>
+              <div
+                id="marketplace-collapse-marketplace"
+                class="accordion-content mt-1 hidden w-full overflow-hidden transition-[height] duration-300"
+                aria-labelledby="marketplace"
+                role="region"
+              >
+                <ul class="space-y-1">
+                  <li v-for="item in marketplaceItems" :key="item.slug">
+                    <NuxtLink
+                      :to="localePath(`/admin/${item.slug}`)"
+                      class="inline-flex w-full items-center px-2"
+                      :class="item.slug === currentSlug ? 'menu-active' : ''"
+                    >
+                      <span>{{ item.label }}</span>
+                    </NuxtLink>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
             <!-- Quick Links -->
             <li class="text-base-content/50 before:bg-base-content/20 mt-2 p-2 text-xs uppercase before:absolute before:-start-3 before:top-1/2 before:h-0.5 before:w-2.5">
               {{ $t('admin.sidebar.quickLinks') }}
@@ -126,7 +160,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '~/stores/auth'
 import { ADMIN_RESOURCES, ADMIN_RESOURCE_SIDEBAR_LABELS } from '~/utils/admin-resources'
 
-type AccordionId = 'dashboard' | 'management'
+type AccordionId = 'dashboard' | 'management' | 'marketplace'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -152,6 +186,18 @@ const managementItems = computed(() =>
     })),
 )
 
+// The auction domain has hand-built screens, not generic resources, so its
+// links are listed here instead of coming from ADMIN_RESOURCES.
+const marketplaceItems = computed(() => [
+  { slug: 'auctions', label: t('admin.sidebar.auctions') },
+  { slug: 'auction-categories', label: t('admin.sidebar.auctionCategories') },
+  { slug: 'orders', label: t('admin.sidebar.orders') },
+  { slug: 'wallet', label: t('admin.sidebar.wallet') },
+  { slug: 'reports', label: t('admin.sidebar.reports') },
+  { slug: 'notifications', label: t('admin.sidebar.notifications') },
+  { slug: 'social', label: t('admin.sidebar.social') },
+])
+
 // Initial open state is hardcoded in the template (dashboard open, management
 // closed) — identical on server and client, so SSR has no hydration mismatch.
 // On the client, after FlyonUI autoInit() attaches click listeners, we delegate
@@ -163,13 +209,14 @@ const managementItems = computed(() =>
 function resolveOpenAccordion(): AccordionId {
   if (currentSlug.value === 'dashboard') return 'dashboard'
   if (managementItems.value.some(m => m.slug === currentSlug.value)) return 'management'
+  if (marketplaceItems.value.some(m => m.slug === currentSlug.value)) return 'marketplace'
   return 'dashboard'
 }
 
 function syncAccordion() {
   if (typeof window === 'undefined' || !window.HSAccordion) return
   const target = resolveOpenAccordion()
-  for (const id of ['dashboard', 'management'] as const) {
+  for (const id of ['dashboard', 'management', 'marketplace'] as const) {
     if (id === target) window.HSAccordion.show(`#${id}`)
     else window.HSAccordion.hide(`#${id}`)
   }

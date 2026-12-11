@@ -22,7 +22,15 @@
       "users": "Usuarios",
       "roles": "Roles",
       "auditLogs": "Logs de Auditoria",
-      "portal": "Portal"
+      "portal": "Portal",
+      "marketplace": "Marketplace",
+      "auctions": "Subastas",
+      "auctionCategories": "Categorías",
+      "orders": "Pedidos",
+      "wallet": "Cartera",
+      "reports": "Denuncias",
+      "notifications": "Notificaciones",
+      "social": "Social"
     },
     "statusLabels": {
       "active": "Activo",
