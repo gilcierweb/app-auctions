@@ -309,6 +309,28 @@
         "readError": "Could not mark the notification as read",
         "saveError": "Could not save the preference",
         "deleteError": "Could not remove the preference"
+      },
+      "profile": {
+        "title": "My profile",
+        "subtitle": "Manage your main admin account data.",
+        "admin": "Admin",
+        "twoFactorOn": "2FA active",
+        "twoFactorOff": "2FA inactive",
+        "advancedSettings": "Advanced settings",
+        "publicData": "Public profile data",
+        "nickname": "Nickname",
+        "nicknamePlaceholder": "E.g.: gilcier",
+        "avatarUrl": "Avatar URL",
+        "bio": "Bio",
+        "bioPlaceholder": "A summary about you",
+        "save": "Save changes",
+        "saving": "Saving...",
+        "account": "Account",
+        "email": "Email",
+        "userId": "User id",
+        "savedSuccess": "Profile updated successfully.",
+        "saveError": "Could not update the profile.",
+        "loadError": "Could not load the profile data."
       }
     },
     "detail": {

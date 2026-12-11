@@ -309,6 +309,28 @@
         "readError": "No se pudo marcar la notificación como leída",
         "saveError": "No se pudo guardar la preferencia",
         "deleteError": "No se pudo eliminar la preferencia"
+      },
+      "profile": {
+        "title": "Mi perfil",
+        "subtitle": "Gestiona los datos principales de tu cuenta administrativa.",
+        "admin": "Admin",
+        "twoFactorOn": "2FA activo",
+        "twoFactorOff": "2FA inactivo",
+        "advancedSettings": "Configuración avanzada",
+        "publicData": "Datos públicos del perfil",
+        "nickname": "Apodo",
+        "nicknamePlaceholder": "Ej.: gilcier",
+        "avatarUrl": "URL del avatar",
+        "bio": "Bio",
+        "bioPlaceholder": "Resumen sobre ti",
+        "save": "Guardar cambios",
+        "saving": "Guardando...",
+        "account": "Cuenta",
+        "email": "Email",
+        "userId": "ID del usuario",
+        "savedSuccess": "Perfil actualizado con éxito.",
+        "saveError": "No se pudo actualizar el perfil.",
+        "loadError": "No se pudieron cargar los datos del perfil."
       }
     },
     "detail": {
