@@ -222,6 +222,8 @@ interface Category {
 const { t, locale } = useI18n()
 const api = useApi()
 const toast = useToast()
+const authStore = useAuthStore()
+const route = useRoute()
 
 const filters = reactive({
   q: '',
@@ -322,6 +324,11 @@ function resetFilters() {
 }
 
 async function handleBuyNow(auction: Auction) {
+  if (!authStore.isAuthenticated) {
+    toast.error(t('auctions.detail.errors.loginToBuy'))
+    navigateTo(`/auth/login?redirect=${encodeURIComponent(route.fullPath)}`)
+    return
+  }
   const price = formatCurrency(auction.buy_now_price, auction.currency)
   if (!confirm(t('auctions.list.buyNowConfirm', { title: auction.title, price }))) return
 
