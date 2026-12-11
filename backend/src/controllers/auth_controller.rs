@@ -2350,7 +2350,10 @@ fn request_bearer_token(req: &HttpRequest) -> Option<String> {
 /// The epoch write is fail-closed: an error is returned instead of reporting
 /// session revocation success. Database revocation and Redis are not one atomic
 /// distributed transaction; callers receive an error rather than false success.
-async fn revoke_all_user_sessions(container: &AppContainer, user_id: &Uuid) -> AppResult<usize> {
+pub(crate) async fn revoke_all_user_sessions(
+    container: &AppContainer,
+    user_id: &Uuid,
+) -> AppResult<usize> {
     let revoked = container
         .refresh_tokens
         .revoke_all_for_user(user_id)
