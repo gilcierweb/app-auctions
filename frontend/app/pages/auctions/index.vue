@@ -57,8 +57,8 @@
               <select v-model="sort" class="select select-bordered" @change="search">
                 <option value="created_at:desc">{{ t('auctions.list.sort.recent') }}</option>
                 <option value="created_at:asc">{{ t('auctions.list.sort.oldest') }}</option>
-                <option value="starting_price:asc">{{ t('auctions.list.sort.priceAsc') }}</option>
-                <option value="starting_price:desc">{{ t('auctions.list.sort.priceDesc') }}</option>
+                <option value="price:asc">{{ t('auctions.list.sort.priceAsc') }}</option>
+                <option value="price:desc">{{ t('auctions.list.sort.priceDesc') }}</option>
                 <option value="end_at:asc">{{ t('auctions.list.sort.endingSoon') }}</option>
               </select>
             </div>
@@ -127,7 +127,7 @@
                 <p class="text-xs text-base-content/60 mb-1">
                   {{ auction.status === 1 ? t('auctions.list.startingBid') : t('auctions.list.finalBid') }}
                 </p>
-                <p class="text-xl font-bold text-primary">{{ formatCurrency(auction.starting_price) }}</p>
+                <p class="text-xl font-bold text-primary">{{ formatCurrency(auction.starting_price, auction.currency) }}</p>
               </div>
               <div v-if="auction.status === 1" class="text-right">
                 <p class="text-xs text-base-content/60 mb-1">{{ t('auctions.list.endsIn') }}</p>
@@ -140,7 +140,7 @@
               @click.prevent="handleBuyNow(auction)"
             >
               <span class="icon-[tabler--shopping-cart] size-4"></span>
-              {{ t('auctions.list.buyNowButton', { price: formatCurrency(auction.buy_now_price) }) }}
+              {{ t('auctions.list.buyNowButton', { price: formatCurrency(auction.buy_now_price, auction.currency) }) }}
             </button>
           </div>
         </NuxtLink>
@@ -197,6 +197,7 @@ interface Auction {
   end_at: string
   starting_price: string
   buy_now_price: string | null
+  currency: string
   location_text: string | null
   images?: { url: string }[]
 }
@@ -272,10 +273,8 @@ const visiblePages = computed(() => {
   return pages
 })
 
-function formatCurrency(value: string | null | undefined): string {
-  return new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'BRL' }).format(
-    value ? parseFloat(value) : 0,
-  )
+function formatCurrency(value: string | null | undefined, currency = 'USD'): string {
+  return formatMoney(value, currency, locale.value)
 }
 
 function formatTimeRemaining(endAt: string): string {
@@ -323,7 +322,7 @@ function resetFilters() {
 }
 
 async function handleBuyNow(auction: Auction) {
-  const price = formatCurrency(auction.buy_now_price)
+  const price = formatCurrency(auction.buy_now_price, auction.currency)
   if (!confirm(t('auctions.list.buyNowConfirm', { title: auction.title, price }))) return
 
   try {

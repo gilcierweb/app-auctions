@@ -431,7 +431,10 @@
         "total": "Total amount",
         "status": "Status",
         "paid": "Paid",
-        "myOrders": "My orders",
+        "pendingTitle": "Order created",
+        "pendingSubtitle": "We are waiting for the payment confirmation. You can follow the order from your area.",
+        "awaitingPayment": "Awaiting payment",
+        "myArea": "My area",
         "home": "Home",
         "notFound": "Order not found",
         "backHome": "Back to home"

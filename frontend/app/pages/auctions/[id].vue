@@ -215,7 +215,6 @@
                   </div>
                 </div>
                 <div>
-                  <p class="font-medium">{{ sellerName }}</p>
                   <p class="text-xs text-base-content/60">{{ t('auctions.detail.verified') }}</p>
                 </div>
               </div>
@@ -315,6 +314,7 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const api = useApi()
+const { placeBid: submitBid, buyNow } = useAuctionTrading(auctionId)
 const toast = useToast()
 
 const auctionId = computed(() => {
@@ -388,13 +388,8 @@ const timeRemaining = computed(() => {
   return t('auctions.detail.time.hoursMinutes', { hours, minutes })
 })
 
-const sellerName = computed(() => t('auctions.detail.seller'))
-
 function formatCurrency(value: string | null | undefined): string {
-  return new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: auction.value?.currency || 'BRL',
-  }).format(value ? parseFloat(value) : 0)
+  return formatMoney(value, auction.value?.currency || 'USD', locale.value)
 }
 
 function formatDate(value: string): string {
@@ -436,9 +431,7 @@ async function placeBid() {
   if (!isValidBid.value) return
   bidding.value = true
   try {
-    await api.post(`/auctions/${auctionId.value}/bids`, {
-      body: { amount: parseFloat(bidAmount.value).toFixed(2) },
-    })
+    await submitBid(bidAmount.value)
     await refreshAuction()
     await loadBids()
     closeModal()
@@ -465,7 +458,7 @@ async function handleBuyNow() {
   if (!confirm(t('auctions.detail.errors.buyConfirm'))) return
   buying.value = true
   try {
-    const result = await api.post<{ order: { id: string } }>(`/auctions/${auctionId.value}/buy-now`)
+    const result = await buyNow()
     toast.success(t('auctions.detail.errors.buyDone'))
     router.push(`/orders/${result.order.id}/payment`)
   } catch (error: any) {

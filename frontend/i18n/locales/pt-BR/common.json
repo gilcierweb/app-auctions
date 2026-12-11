@@ -7,7 +7,7 @@
     "weeks": " sem"
   },
   "common": {
-    "appName": "Boilerplate Rust Nuxt",
+    "appName": "App Auctions",
     "success": "Sucesso",
     "error": "Erro",
     "errorExtended": {

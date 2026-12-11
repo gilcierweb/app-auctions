@@ -159,10 +159,8 @@ function getIcon(type: number): string {
   }
 }
 
-function formatCurrency(value: string | null | undefined): string {
-  return new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'BRL' }).format(
-    value ? parseFloat(value) : 0,
-  )
+function formatCurrency(value: string | null | undefined, currency = 'USD'): string {
+  return formatMoney(value, currency, locale.value)
 }
 
 function getDescription(notification: Notification): string {
@@ -171,12 +169,12 @@ function getDescription(notification: Notification): string {
     case 1:
       return t('auctions.notifications.newBid', {
         name: payload.bidder_name || t('auctions.notifications.someone'),
-        amount: formatCurrency(payload.amount),
+        amount: formatCurrency(payload.amount, payload.currency),
       })
     case 2:
-      return t('auctions.notifications.outbid', { amount: formatCurrency(payload.new_amount) })
+      return t('auctions.notifications.outbid', { amount: formatCurrency(payload.new_amount, payload.currency) })
     case 3:
-      return t('auctions.notifications.won', { amount: formatCurrency(payload.winning_amount) })
+      return t('auctions.notifications.won', { amount: formatCurrency(payload.winning_amount, payload.currency) })
     case 4:
       return payload.has_winner
         ? t('auctions.notifications.endedWithWinner', {

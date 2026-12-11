@@ -9,12 +9,22 @@
       <!-- Success Content -->
       <div v-else-if="order" class="card bg-base-100 shadow-lg">
         <div class="card-body text-center p-8">
-          <div class="w-20 h-20 bg-success/20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span class="icon-[tabler--check] size-10 text-success"></span>
+          <div
+            class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+            :class="isPaid ? 'bg-success/20' : 'bg-warning/20'"
+          >
+            <span
+              class="size-10"
+              :class="isPaid ? 'icon-[tabler--check] text-success' : 'icon-[tabler--clock] text-warning'"
+            ></span>
           </div>
 
-          <h1 class="text-2xl font-bold mb-2">{{ t('auctions.orders.confirmation.title') }}</h1>
-          <p class="text-base-content/60 mb-6">{{ t('auctions.orders.confirmation.subtitle') }}</p>
+          <h1 class="text-2xl font-bold mb-2">
+            {{ isPaid ? t('auctions.orders.confirmation.title') : t('auctions.orders.confirmation.pendingTitle') }}
+          </h1>
+          <p class="text-base-content/60 mb-6">
+            {{ isPaid ? t('auctions.orders.confirmation.subtitle') : t('auctions.orders.confirmation.pendingSubtitle') }}
+          </p>
 
           <div class="bg-base-200 rounded-lg p-4 mb-6 text-left">
             <div class="flex justify-between mb-2">
@@ -27,14 +37,16 @@
             </div>
             <div class="flex justify-between">
               <span class="text-base-content/60">{{ t('auctions.orders.confirmation.status') }}</span>
-              <span class="badge badge-success badge-soft">{{ t('auctions.orders.confirmation.paid') }}</span>
+              <span class="badge badge-soft" :class="isPaid ? 'badge-success' : 'badge-warning'">
+                {{ isPaid ? t('auctions.orders.confirmation.paid') : t('auctions.orders.confirmation.awaitingPayment') }}
+              </span>
             </div>
           </div>
 
           <div class="flex gap-3 justify-center">
-            <NuxtLink to="/admin/orders" class="btn btn-primary gap-2">
+            <NuxtLink to="/portal" class="btn btn-primary gap-2">
               <span class="icon-[tabler--shopping-bag] size-5"></span>
-              {{ t('auctions.orders.confirmation.myOrders') }}
+              {{ t('auctions.orders.confirmation.myArea') }}
             </NuxtLink>
             <NuxtLink to="/" class="btn btn-ghost gap-2">
               <span class="icon-[tabler--home] size-5"></span>
@@ -73,9 +85,10 @@ const { data: order, pending: loading } = await useApiFetch<Order>(
 )
 
 function formatCurrency(value: string | null | undefined): string {
-  return new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: order.value?.currency || 'BRL',
-  }).format(value ? parseFloat(value) : 0)
+  return formatMoney(value, order.value?.currency || 'USD', locale.value)
 }
+
+// The payment is only created by the checkout: the order is paid once its
+// status leaves the initial "created" one.
+const isPaid = computed(() => (order.value?.status ?? 0) !== 1)
 </script>

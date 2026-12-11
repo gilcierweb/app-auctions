@@ -22,7 +22,6 @@
         />
         <input v-model="form.subtotal_amount" class="input" :placeholder="t('auctions.admin.orders.subtotal')" />
         <input v-model="form.fee_amount" class="input" :placeholder="t('auctions.admin.orders.fee')" />
-        <input v-model="form.total_amount" class="input" :placeholder="t('auctions.admin.orders.total')" />
         <button class="btn btn-primary md:col-span-3" @click="createOrder">
           {{ t('auctions.admin.orders.create') }}
         </button>
@@ -66,7 +65,6 @@ definePageMeta({ layout: 'admin' })
 interface OrderRow {
   id: string
   seller_id: string
-  total_amount: string
   status: number
 }
 
@@ -79,7 +77,6 @@ const form = reactive({
   seller_id: '',
   subtotal_amount: '100.00',
   fee_amount: '10.00',
-  total_amount: '110.00',
 })
 
 async function loadOrders() {
@@ -97,7 +94,6 @@ async function createOrder() {
         seller_id: form.seller_id,
         subtotal_amount: form.subtotal_amount,
         fee_amount: form.fee_amount,
-        total_amount: form.total_amount,
         discount_amount: '0.00',
         currency: 'USD',
       },

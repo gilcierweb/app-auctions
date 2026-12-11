@@ -431,7 +431,10 @@
         "total": "Valor total",
         "status": "Status",
         "paid": "Pago",
-        "myOrders": "Meus pedidos",
+        "pendingTitle": "Pedido criado",
+        "pendingSubtitle": "Estamos aguardando a confirmação do pagamento. Você pode acompanhar o pedido na sua área.",
+        "awaitingPayment": "Aguardando pagamento",
+        "myArea": "Minha área",
         "home": "Início",
         "notFound": "Pedido não encontrado",
         "backHome": "Voltar para o início"

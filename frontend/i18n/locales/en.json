@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Boilerplate Rust Nuxt"
+    "appName": "App Auctions"
   },
   "admin": {
     "section": "Admin",

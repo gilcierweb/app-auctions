@@ -70,7 +70,7 @@
               </div>
               <div class="rounded-box bg-base-200/50 p-3">
                 <p class="text-sm text-base-content/60">{{ t('auctions.admin.auctionDetail.currentBid') }}</p>
-                <p class="text-lg font-semibold text-primary">{{ formatCurrency(auction.starting_price) }}</p>
+                <p class="text-lg font-semibold text-primary">{{ formatCurrency(currentBid) }}</p>
               </div>
               <div class="rounded-box bg-base-200/50 p-3">
                 <p class="text-sm text-base-content/60">{{ t('auctions.admin.auctionDetail.minIncrement') }}</p>
@@ -214,6 +214,32 @@ const { data: auction, pending: loading, error: fetchError } = await useApiFetch
   { server: false, watch: [auctionId], default: () => null },
 )
 
+interface BidRow {
+  id: string
+  amount: string
+  is_winning: boolean
+}
+
+interface BidsResponse {
+  bids: BidRow[]
+  total: number
+}
+
+const { data: bidsData } = await useApiFetch<BidsResponse>(
+  () => `/auctions/${auctionId.value}/bids`,
+  { server: false, watch: [auctionId], default: () => ({ bids: [], total: 0 }) },
+)
+
+// The current bid is the highest one; with no bid yet, the starting price.
+const currentBid = computed(() => {
+  const list = bidsData.value?.bids || []
+  const highest = list.reduce<string | null>(
+    (max, bid) => (max === null || Number(bid.amount) > Number(max) ? bid.amount : max),
+    null,
+  )
+  return highest ?? auction.value?.starting_price ?? '0'
+})
+
 const actionError = ref('')
 
 const error = computed(() => {
@@ -244,10 +270,7 @@ function getStatusBadgeClass(status: number): string {
 }
 
 function formatCurrency(value: string | null | undefined): string {
-  return new Intl.NumberFormat(locale.value, {
-    style: 'currency',
-    currency: auction.value?.currency || 'BRL',
-  }).format(value ? parseFloat(value) : 0)
+  return formatMoney(value, auction.value?.currency || 'USD', locale.value)
 }
 
 function formatDate(dateStr: string): string {
