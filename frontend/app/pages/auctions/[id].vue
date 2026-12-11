@@ -97,7 +97,7 @@
               </div>
 
               <div v-else-if="bids.length === 0" class="text-center py-6 text-base-content/60">
-                <span class="icon-[tabler--gavel-off] size-12 mx-auto mb-2 block opacity-50"></span>
+                <span class="icon-[tabler--gavel] size-12 mx-auto mb-2 block opacity-50"></span>
                 <p>{{ t('auctions.detail.noBids') }}</p>
                 <p class="text-sm mt-1">{{ t('auctions.detail.beFirst') }}</p>
               </div>

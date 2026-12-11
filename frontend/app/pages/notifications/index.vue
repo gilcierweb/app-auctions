@@ -8,7 +8,7 @@
         :disabled="unreadCount === 0"
         @click="markAllAsRead"
       >
-        <span class="icon-[tabler--check-all] size-4 mr-1"></span>
+        <span class="icon-[tabler--checks] size-4 mr-1"></span>
         {{ t('auctions.notifications.markAllRead') }}
       </button>
     </div>

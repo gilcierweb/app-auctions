@@ -123,7 +123,7 @@
           <div>
             <p class="text-sm font-medium mb-2">{{ t('auctions.admin.social.followingLabel') }}</p>
             <div v-if="following.length === 0" class="text-center py-4 bg-base-200/50 rounded-lg">
-              <span class="icon-[tabler--users-off] size-8 text-base-content/30"></span>
+              <span class="icon-[tabler--users] size-8 text-base-content/30"></span>
               <p class="text-base-content/60 text-sm mt-1">{{ t('auctions.admin.social.notFollowingAnyone') }}</p>
             </div>
             <ul v-else class="menu rounded-box bg-base-200/40 max-h-60 overflow-y-auto">
@@ -143,7 +143,7 @@
           <div>
             <p class="text-sm font-medium mb-2">{{ t('auctions.admin.social.followersLabel') }}</p>
             <div v-if="followers.length === 0" class="text-center py-4 bg-base-200/50 rounded-lg">
-              <span class="icon-[tabler--users-off] size-8 text-base-content/30"></span>
+              <span class="icon-[tabler--users] size-8 text-base-content/30"></span>
               <p class="text-base-content/60 text-sm mt-1">{{ t('auctions.admin.social.noFollowers') }}</p>
             </div>
             <ul v-else class="menu rounded-box bg-base-200/40 max-h-60 overflow-y-auto">
@@ -224,7 +224,7 @@
     <!-- Empty State -->
     <div v-if="!loaded && !loading" class="card bg-base-100 shadow-sm">
       <div class="card-body p-8 text-center">
-        <span class="icon-[tabler--users-search] size-16 text-base-content/20 mx-auto"></span>
+        <span class="icon-[tabler--user-search] size-16 text-base-content/20 mx-auto"></span>
         <h3 class="text-lg font-medium mt-4">{{ t('auctions.admin.social.searchPrompt') }}</h3>
         <p class="text-base-content/60 text-sm mt-1">{{ t('auctions.admin.social.searchPromptHint') }}</p>
       </div>

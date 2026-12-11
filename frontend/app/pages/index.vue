@@ -275,7 +275,7 @@
             </NuxtLink>
             <NuxtLink :to="localePath('/auctions')" class="group bg-surface border border-outline-variant/30 rounded-2xl p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
               <div class="w-12 h-12 rounded-xl bg-secondary-container/10 flex items-center justify-center mb-4 text-secondary group-hover:scale-110 transition-transform">
-                <span class="icon-[tabler--watch] text-2xl"></span>
+                <span class="icon-[tabler--device-watch] text-2xl"></span>
               </div>
               <h3 class="font-headline-md text-headline-md text-on-surface mb-1">{{ $t('landing.auto.index.44') }}</h3>
               <p class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.index.45') }}</p>
@@ -449,7 +449,7 @@
                   <p class="font-body-md text-body-md text-on-surface-variant text-xs">{{ $t('landing.auto.index.83') }}</p>
                 </div>
                 <div class="bg-surface p-5 rounded-2xl border border-outline-variant/20">
-                  <span class="icon-[tabler--receipt-percent] text-secondary mb-2 block"></span>
+                  <span class="icon-[tabler--receipt] text-secondary mb-2 block"></span>
                   <h4 class="font-headline-md text-headline-md text-on-surface mb-1 text-sm">{{ $t('landing.auto.index.84') }}</h4>
                   <p class="font-body-md text-body-md text-on-surface-variant text-xs">{{ $t('landing.auto.index.85') }}</p>
                 </div>
