@@ -659,6 +659,13 @@ impl IAuctionRepository for DomainRepository {
                         .get_result::<OrderItem>(conn)
                         .await?;
 
+                    diesel::update(
+                        auction_bids::table.filter(auction_bids::auction_id.eq(auction_id)),
+                    )
+                    .set(auction_bids::is_winning.eq(false))
+                    .execute(conn)
+                    .await?;
+
                     diesel::insert_into(auction_bids::table)
                         .values(&NewAuctionBid {
                             auction_id,
