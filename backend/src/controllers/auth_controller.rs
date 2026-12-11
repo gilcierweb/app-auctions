@@ -789,6 +789,11 @@ pub async fn login(
         })));
     }
 
+    // A fresh login supersedes every earlier session: revoke them all
+    // before issuing, so a token stolen before this login dies with the
+    // rotation, and the token minted below carries the bumped version.
+    revoke_all_user_sessions(container.as_ref(), &user.id).await?;
+
     // Get profile ID
     let profile = container
         .profiles
@@ -1207,9 +1212,49 @@ pub async fn session_trailing(
     session_impl(container, req).await
 }
 
+/// The subject of a Bearer token that verified signature, use, audience
+/// and the revocation rule. Anything less proves nothing about identity
+/// and must not aim a credential bump at a guessed subject.
+async fn verified_logout_subject(container: &AppContainer, token: &str) -> Option<Uuid> {
+    let result = crate::middleware::auth::verify_token_with_secrets(
+        token,
+        &container.config.jwt_secrets,
+        crate::middleware::auth::ACCESS_TOKEN_USE,
+        &container.config.jwt_audience,
+    )
+    .ok()?;
+
+    let token_hash = crate::repositories::access_token_blacklist::hash_token_for_blacklist(token);
+    let answers = crate::middleware::token_revocation::RevocationAnswers {
+        blacklisted: container
+            .access_token_blacklist
+            .is_blacklisted(&token_hash)
+            .await,
+        epoch: container
+            .access_token_blacklist
+            .credential_epoch(&result.claims.sub)
+            .await,
+    };
+    let credential_version_answer = container
+        .access_token_blacklist
+        .credential_version(&result.claims.sub)
+        .await;
+
+    match crate::middleware::token_revocation::decide_revocation_with_credential_version(
+        &answers,
+        result.claims.iat,
+        result.claims.credential_version,
+        credential_version_answer,
+    ) {
+        crate::middleware::token_revocation::RevocationOutcome::Valid => Some(result.claims.sub),
+        _ => None,
+    }
+}
+
 // POST /api/v1/auth/logout
-/// Log the user out by blacklisting the bearer access token (if present)
-/// and revoking every refresh token cookie the request carried.
+/// Log the user out. With a verified Bearer token every session of the
+/// subject is revoked; otherwise only the refresh cookies the request
+/// carried can be, because no trustworthy identity is available.
 #[utoipa::path(
     post,
     path = "/api/v1/auth/logout",
@@ -1233,29 +1278,43 @@ pub async fn logout(
         .and_then(|v| v.strip_prefix("Bearer "))
         .map(|t| t.to_string());
 
-    // Blacklist the access token if present
+    // Revoke first, report failure honestly: with a verified Bearer the
+    // logout ends every session of the user (all devices); without one,
+    // only the sessions this request presented a refresh cookie for can
+    // be revoked, because no trustworthy identity is available.
+    let revoked_count = match match &access_token {
+        Some(token) => verified_logout_subject(container.as_ref(), token).await,
+        None => None,
+    } {
+        Some(user_id) => revoke_all_user_sessions(container.as_ref(), &user_id).await?,
+        None => {
+            let mut revoked = 0usize;
+            for refresh_token in extract_refresh_cookies(&req) {
+                if let Ok(Some(stored)) = container
+                    .refresh_tokens
+                    .find_valid_by_token(&refresh_token, &container.config.refresh_token_hash_salt)
+                    .await
+                {
+                    container
+                        .refresh_tokens
+                        .revoke(&stored.id)
+                        .await
+                        .map_err(AppError::Database)?;
+                    revoked += 1;
+                }
+            }
+            revoked
+        },
+    };
+
+    // Blacklist the access token last, fail-closed: a blacklist outage
+    // surfaces as an error instead of a fake logout success.
     if let Some(token) = &access_token {
         let token_hash =
             crate::repositories::access_token_blacklist::hash_token_for_blacklist(token);
         let ttl = container.config.jwt_access_expiry_secs as u64;
         if let Err(e) = container.access_token_blacklist.add(&token_hash, ttl).await {
             tracing::warn!("Failed to blacklist access token: {}", e);
-        }
-    }
-
-    let mut revoked_count: usize = 0;
-    for refresh_token in extract_refresh_cookies(&req) {
-        if let Ok(Some(token)) = container
-            .refresh_tokens
-            .find_valid_by_token(&refresh_token, &container.config.refresh_token_hash_salt)
-            .await
-        {
-            container
-                .refresh_tokens
-                .revoke(&token.id)
-                .await
-                .map_err(AppError::Database)?;
-            revoked_count += 1;
         }
     }
 
@@ -2551,6 +2610,10 @@ pub async fn verify_magic_link(
         ));
     }
 
+    // A magic-link login supersedes earlier sessions like a password
+    // login does: revoke them before issuing the new pair.
+    revoke_all_user_sessions(container.as_ref(), &user.id).await?;
+
     // Fetch profile
     let profile = container
         .profiles
@@ -3063,6 +3126,10 @@ mod tests {
 
         let mut mock_refresh_tokens = MockIRefreshTokenRepository::new();
         mock_refresh_tokens
+            .expect_revoke_all_for_user()
+            .times(1)
+            .returning(|_| Ok(0));
+        mock_refresh_tokens
             .expect_create()
             .times(1)
             .returning(move |_| {
@@ -3200,6 +3267,10 @@ mod tests {
             .returning(move |_| Ok(Some(profile.clone())));
 
         let mut mock_refresh_tokens = MockIRefreshTokenRepository::new();
+        mock_refresh_tokens
+            .expect_revoke_all_for_user()
+            .times(1)
+            .returning(|_| Ok(0));
         mock_refresh_tokens.expect_create().times(1).returning(|_| {
             Ok(RefreshToken {
                 id: Uuid::new_v4(),
@@ -3289,6 +3360,10 @@ mod tests {
             .returning(move |_| Ok(Some(profile.clone())));
 
         let mut mock_refresh_tokens = MockIRefreshTokenRepository::new();
+        mock_refresh_tokens
+            .expect_revoke_all_for_user()
+            .times(1)
+            .returning(|_| Ok(0));
         mock_refresh_tokens.expect_create().times(1).returning(|_| {
             Ok(RefreshToken {
                 id: Uuid::new_v4(),
@@ -3484,6 +3559,10 @@ mod tests {
             .returning(move |_| Ok(Some(profile.clone())));
 
         let mut mock_refresh_tokens = MockIRefreshTokenRepository::new();
+        mock_refresh_tokens
+            .expect_revoke_all_for_user()
+            .times(1)
+            .returning(|_| Ok(0));
         mock_refresh_tokens.expect_create().times(1).returning(|_| {
             Ok(RefreshToken {
                 id: Uuid::new_v4(),
