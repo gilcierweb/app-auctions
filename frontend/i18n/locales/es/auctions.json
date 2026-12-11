@@ -191,6 +191,35 @@
         "daysAgo": "hace {count} días"
       },
       "readError": "No se pudo marcar la notificación como leída"
+    },
+    "form": {
+      "title": "Título de la subasta",
+      "titlePlaceholder": "Ej.: Honda Civic 2020 - 50.000 km",
+      "category": "Categoría",
+      "selectCategory": "Selecciona una categoría",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Describe el artículo, estado, historial, etc.",
+      "startingPrice": "Precio inicial",
+      "minIncrement": "Incremento mínimo",
+      "reservePrice": "Precio de reserva",
+      "buyNowPrice": "Precio de compra inmediata",
+      "status": "Estado",
+      "statusActive": "Activa",
+      "statusPaused": "Pausada",
+      "statusClosed": "Cerrada",
+      "startAt": "Fecha de inicio",
+      "endAt": "Fecha de término",
+      "location": "Ubicación",
+      "locationPlaceholder": "Ej.: São Paulo, SP",
+      "currency": "Moneda",
+      "optional": "(opcional)"
+    },
+    "new": {
+      "title": "Crear nueva subasta",
+      "submit": "Crear subasta",
+      "submitting": "Creando...",
+      "cancel": "Cancelar",
+      "createError": "No se pudo crear la subasta. Inténtalo de nuevo."
     }
   }
 }

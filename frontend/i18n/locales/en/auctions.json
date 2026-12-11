@@ -191,6 +191,35 @@
         "daysAgo": "{count} days ago"
       },
       "readError": "Could not mark the notification as read"
+    },
+    "form": {
+      "title": "Auction title",
+      "titlePlaceholder": "E.g.: Honda Civic 2020 - 50.000 km",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe the item, condition, history, etc.",
+      "startingPrice": "Starting price",
+      "minIncrement": "Minimum increment",
+      "reservePrice": "Reserve price",
+      "buyNowPrice": "Buy-now price",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusPaused": "Paused",
+      "statusClosed": "Closed",
+      "startAt": "Start date",
+      "endAt": "End date",
+      "location": "Location",
+      "locationPlaceholder": "E.g.: São Paulo, SP",
+      "currency": "Currency",
+      "optional": "(optional)"
+    },
+    "new": {
+      "title": "Create new auction",
+      "submit": "Create auction",
+      "submitting": "Creating...",
+      "cancel": "Cancel",
+      "createError": "Could not create the auction. Try again."
     }
   }
 }

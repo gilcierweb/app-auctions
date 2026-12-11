@@ -191,6 +191,35 @@
         "daysAgo": "{count} dias atrás"
       },
       "readError": "Erro ao marcar a notificação como lida"
+    },
+    "form": {
+      "title": "Título do leilão",
+      "titlePlaceholder": "Ex.: Honda Civic 2020 - 50.000 km",
+      "category": "Categoria",
+      "selectCategory": "Selecione uma categoria",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Descreva o item, condição, histórico, etc.",
+      "startingPrice": "Preço inicial",
+      "minIncrement": "Incremento mínimo",
+      "reservePrice": "Preço de reserva",
+      "buyNowPrice": "Preço compre já",
+      "status": "Status",
+      "statusActive": "Ativo",
+      "statusPaused": "Pausado",
+      "statusClosed": "Fechado",
+      "startAt": "Data de início",
+      "endAt": "Data de término",
+      "location": "Localização",
+      "locationPlaceholder": "Ex.: São Paulo, SP",
+      "currency": "Moeda",
+      "optional": "(opcional)"
+    },
+    "new": {
+      "title": "Criar novo leilão",
+      "submit": "Criar leilão",
+      "submitting": "Criando...",
+      "cancel": "Cancelar",
+      "createError": "Erro ao criar leilão. Tente novamente."
     }
   }
 }
