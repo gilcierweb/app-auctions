@@ -29,8 +29,8 @@
           <div class="card bg-base-100 shadow-sm overflow-hidden">
             <figure class="relative aspect-video bg-base-200">
               <img
-                v-if="auction.images?.length"
-                :src="auction.images?.[0]?.url || ''"
+                v-if="auctionImages?.length"
+                :src="auctionImages?.[0]?.url || ''"
                 :alt="auction.title"
                 class="w-full h-full object-cover"
               />
@@ -306,7 +306,6 @@ interface Auction {
   buy_now_price: string | null
   currency: string
   view_count: number
-  images?: { url: string }[]
 }
 
 const { t, locale } = useI18n()
@@ -314,7 +313,6 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const api = useApi()
-const { placeBid: submitBid, buyNow } = useAuctionTrading(auctionId)
 const toast = useToast()
 
 const auctionId = computed(() => {
@@ -322,8 +320,20 @@ const auctionId = computed(() => {
   return id && id !== 'undefined' ? id : ''
 })
 
+const { placeBid: submitBid, buyNow } = useAuctionTrading(auctionId)
+
 const { data: auction, pending: loading, error: fetchError, refresh: refreshAuction } =
   await useApiFetch<Auction>(() => `/auctions/${auctionId.value}`, { default: () => null })
+
+interface AuctionImage {
+  id: string
+  url: string
+}
+
+const { data: auctionImages } = await useApiFetch<AuctionImage[]>(
+  () => `/auctions/${auctionId.value}/images`,
+  { default: () => [] },
+)
 
 const bids = ref<AuctionBid[]>([])
 const bidsLoading = ref(false)
@@ -340,6 +350,17 @@ watch(
   },
   { immediate: true },
 )
+
+// A view is counted once per page load. Anonymous visitors have no token to
+// attribute it to, so only authenticated views are recorded.
+onMounted(async () => {
+  if (!authStore.isAuthenticated || !auctionId.value) return
+  try {
+    await api.post(`/auctions/${auctionId.value}/views`, { body: {} })
+  } catch {
+    // Counting a view is best effort: it must not break the page.
+  }
+})
 
 const isLive = computed(() => {
   if (import.meta.server) return true
