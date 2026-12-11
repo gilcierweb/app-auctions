@@ -1,0 +1,50 @@
+{
+  "auctions": {
+    "list": {
+      "title": "Auctions",
+      "subtitle": "Find amazing items in a live auction",
+      "create": "Create auction",
+      "filters": {
+        "search": "Search",
+        "searchPlaceholder": "Title, description...",
+        "category": "Category",
+        "allCategories": "All",
+        "status": "Status",
+        "allStatuses": "All",
+        "sort": "Sort by"
+      },
+      "sort": {
+        "recent": "Most recent",
+        "oldest": "Oldest",
+        "priceAsc": "Lowest price",
+        "priceDesc": "Highest price",
+        "endingSoon": "Ending soon"
+      },
+      "status": {
+        "live": "LIVE",
+        "ended": "Ended"
+      },
+      "startingBid": "Starting bid",
+      "finalBid": "Final bid",
+      "endsIn": "Ends in",
+      "buyNow": "Buy now",
+      "buyNowButton": "Buy now {price}",
+      "buyNowConfirm": "Confirm the immediate purchase of {title} for {price}?",
+      "buyNowSuccess": "Purchase completed! Redirecting to payment...",
+      "buyNowError": "Could not process the purchase",
+      "loadError": "Could not load the auctions. Try again.",
+      "retry": "Try again",
+      "empty": {
+        "title": "No auction found",
+        "hint": "Adjust the filters or come back later.",
+        "clear": "Clear filters"
+      },
+      "showing": "Showing {shown} of {total} auctions",
+      "time": {
+        "ended": "Ended",
+        "daysHours": "{days}d {hours}h",
+        "hoursMinutes": "{hours}h {minutes}m"
+      }
+    }
+  }
+}

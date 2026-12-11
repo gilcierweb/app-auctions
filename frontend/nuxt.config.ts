@@ -162,6 +162,7 @@ security: {
           "en/profiles.json",
           "en/stores.json",
           "en/shipping.json",
+          "en/auctions.json",
         ],
       },
       {
@@ -187,6 +188,7 @@ security: {
           "es/profiles.json",
           "es/stores.json",
           "es/shipping.json",
+          "es/auctions.json",
         ],
       },
       {
@@ -213,6 +215,7 @@ security: {
           "pt-BR/profiles.json",
           "pt-BR/stores.json",
           "pt-BR/shipping.json",
+          "pt-BR/auctions.json",
         ],
       },
       {
@@ -239,6 +242,7 @@ security: {
           "pt-BR/profiles.json",
           "pt-BR/stores.json",
           "pt-BR/shipping.json",
+          "pt-BR/auctions.json",
         ],
       },
     ],

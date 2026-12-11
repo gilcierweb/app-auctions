@@ -1,0 +1,50 @@
+{
+  "auctions": {
+    "list": {
+      "title": "Subastas",
+      "subtitle": "Encuentra artículos increíbles en subasta en vivo",
+      "create": "Crear subasta",
+      "filters": {
+        "search": "Buscar",
+        "searchPlaceholder": "Título, descripción...",
+        "category": "Categoría",
+        "allCategories": "Todas",
+        "status": "Estado",
+        "allStatuses": "Todos",
+        "sort": "Ordenar por"
+      },
+      "sort": {
+        "recent": "Más recientes",
+        "oldest": "Más antiguas",
+        "priceAsc": "Menor precio",
+        "priceDesc": "Mayor precio",
+        "endingSoon": "Termina antes"
+      },
+      "status": {
+        "live": "EN VIVO",
+        "ended": "Terminada"
+      },
+      "startingBid": "Puja inicial",
+      "finalBid": "Puja final",
+      "endsIn": "Termina en",
+      "buyNow": "Compra ahora",
+      "buyNowButton": "Comprar ahora {price}",
+      "buyNowConfirm": "¿Confirmas la compra inmediata de {title} por {price}?",
+      "buyNowSuccess": "¡Compra realizada! Redirigiendo al pago...",
+      "buyNowError": "No se pudo procesar la compra",
+      "loadError": "No se pudieron cargar las subastas. Inténtalo de nuevo.",
+      "retry": "Intentar de nuevo",
+      "empty": {
+        "title": "Ninguna subasta encontrada",
+        "hint": "Ajusta los filtros o vuelve más tarde.",
+        "clear": "Limpiar filtros"
+      },
+      "showing": "Mostrando {shown} de {total} subastas",
+      "time": {
+        "ended": "Terminada",
+        "daysHours": "{days}d {hours}h",
+        "hoursMinutes": "{hours}h {minutes}m"
+      }
+    }
+  }
+}

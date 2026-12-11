@@ -4,12 +4,12 @@
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h1 class="text-3xl font-bold">Leilões</h1>
-          <p class="text-base-content/60 mt-1">Encontre itens incríveis em leilão ao vivo</p>
+          <h1 class="text-3xl font-bold">{{ t('auctions.list.title') }}</h1>
+          <p class="text-base-content/60 mt-1">{{ t('auctions.list.subtitle') }}</p>
         </div>
         <NuxtLink to="/admin/auctions/new" class="btn btn-primary gap-2">
           <span class="icon-[tabler--plus] size-5"></span>
-          Criar Leilão
+          {{ t('auctions.list.create') }}
         </NuxtLink>
       </div>
 
@@ -19,22 +19,22 @@
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="form-control">
               <label class="label">
-                <span class="label-text">Buscar</span>
+                <span class="label-text">{{ t('auctions.list.filters.search') }}</span>
               </label>
               <input
                 v-model="filters.q"
                 type="text"
                 class="input input-bordered"
-                placeholder="Título, descrição..."
+                :placeholder="t('auctions.list.filters.searchPlaceholder')"
                 @input="debouncedSearch"
               />
             </div>
             <div class="form-control">
               <label class="label">
-                <span class="label-text">Categoria</span>
+                <span class="label-text">{{ t('auctions.list.filters.category') }}</span>
               </label>
               <select v-model="filters.category_id" class="select select-bordered" @change="search">
-                <option value="">Todas</option>
+                <option value="">{{ t('auctions.list.filters.allCategories') }}</option>
                 <option v-for="category in categories" :key="category.id" :value="category.id">
                   {{ category.name }}
                 </option>
@@ -42,24 +42,24 @@
             </div>
             <div class="form-control">
               <label class="label">
-                <span class="label-text">Status</span>
+                <span class="label-text">{{ t('auctions.list.filters.status') }}</span>
               </label>
               <select v-model="filters.status" class="select select-bordered" @change="search">
-                <option value="">Todos</option>
-                <option value="1">Ao Vivo</option>
-                <option value="2">Encerrado</option>
+                <option value="">{{ t('auctions.list.filters.allStatuses') }}</option>
+                <option value="1">{{ t('auctions.list.status.live') }}</option>
+                <option value="2">{{ t('auctions.list.status.ended') }}</option>
               </select>
             </div>
             <div class="form-control">
               <label class="label">
-                <span class="label-text">Ordenar por</span>
+                <span class="label-text">{{ t('auctions.list.filters.sort') }}</span>
               </label>
               <select v-model="sort" class="select select-bordered" @change="search">
-                <option value="created_at:desc">Mais Recentes</option>
-                <option value="created_at:asc">Mais Antigos</option>
-                <option value="starting_price:asc">Menor Preço</option>
-                <option value="starting_price:desc">Maior Preço</option>
-                <option value="end_at:asc">Termina Primeiro</option>
+                <option value="created_at:desc">{{ t('auctions.list.sort.recent') }}</option>
+                <option value="created_at:asc">{{ t('auctions.list.sort.oldest') }}</option>
+                <option value="starting_price:asc">{{ t('auctions.list.sort.priceAsc') }}</option>
+                <option value="starting_price:desc">{{ t('auctions.list.sort.priceDesc') }}</option>
+                <option value="end_at:asc">{{ t('auctions.list.sort.endingSoon') }}</option>
               </select>
             </div>
           </div>
@@ -84,8 +84,8 @@
       <!-- Error -->
       <div v-else-if="fetchError" class="alert alert-error max-w-2xl mx-auto">
         <span class="icon-[tabler--alert-circle] size-6"></span>
-        <span>Erro ao carregar leilões. Tente novamente.</span>
-        <button class="btn btn-sm btn-ghost" @click="refresh()">Tentar novamente</button>
+        <span>{{ t('auctions.list.loadError') }}</span>
+        <button class="btn btn-sm btn-ghost" @click="refresh()">{{ t('auctions.list.retry') }}</button>
       </div>
 
       <!-- Auctions Grid -->
@@ -111,7 +111,7 @@
             <div v-if="auction.buy_now_price" class="absolute top-4 right-4">
               <span class="badge badge-success badge-soft gap-1">
                 <span class="icon-[tabler--shopping-cart] size-3"></span>
-                Compre Agora
+                {{ t('auctions.list.buyNow') }}
               </span>
             </div>
           </figure>
@@ -125,12 +125,12 @@
             <div class="flex justify-between items-end">
               <div>
                 <p class="text-xs text-base-content/60 mb-1">
-                  {{ auction.status === 1 ? 'Lance inicial' : 'Lance final' }}
+                  {{ auction.status === 1 ? t('auctions.list.startingBid') : t('auctions.list.finalBid') }}
                 </p>
                 <p class="text-xl font-bold text-primary">{{ formatCurrency(auction.starting_price) }}</p>
               </div>
               <div v-if="auction.status === 1" class="text-right">
-                <p class="text-xs text-base-content/60 mb-1">Termina em</p>
+                <p class="text-xs text-base-content/60 mb-1">{{ t('auctions.list.endsIn') }}</p>
                 <p class="text-sm font-mono font-semibold">{{ formatTimeRemaining(auction.end_at) }}</p>
               </div>
             </div>
@@ -140,7 +140,7 @@
               @click.prevent="handleBuyNow(auction)"
             >
               <span class="icon-[tabler--shopping-cart] size-4"></span>
-              Comprar Agora {{ formatCurrency(auction.buy_now_price) }}
+              {{ t('auctions.list.buyNowButton', { price: formatCurrency(auction.buy_now_price) }) }}
             </button>
           </div>
         </NuxtLink>
@@ -149,9 +149,9 @@
       <!-- Empty State -->
       <div v-else class="text-center py-20">
         <span class="icon-[tabler--search] size-20 text-base-content/20 mx-auto block mb-4"></span>
-        <h2 class="text-2xl font-bold mb-2">Nenhum leilão encontrado</h2>
-        <p class="text-base-content/60 mb-6">Tente ajustar os filtros ou volte mais tarde.</p>
-        <button class="btn btn-primary" @click="resetFilters">Limpar Filtros</button>
+        <h2 class="text-2xl font-bold mb-2">{{ t('auctions.list.empty.title') }}</h2>
+        <p class="text-base-content/60 mb-6">{{ t('auctions.list.empty.hint') }}</p>
+        <button class="btn btn-primary" @click="resetFilters">{{ t('auctions.list.empty.clear') }}</button>
       </div>
 
       <!-- Pagination -->
@@ -181,7 +181,7 @@
 
       <!-- Results Count -->
       <div v-if="pagination" class="text-center text-sm text-base-content/60 mt-4">
-        Mostrando {{ auctions.length }} de {{ pagination.total }} leilões
+        {{ t('auctions.list.showing', { shown: auctions.length, total: pagination.total }) }}
       </div>
     </div>
   </div>
@@ -218,6 +218,7 @@ interface Category {
   name: string
 }
 
+const { t, locale } = useI18n()
 const api = useApi()
 const toast = useToast()
 
@@ -272,22 +273,23 @@ const visiblePages = computed(() => {
 })
 
 function formatCurrency(value: string | null | undefined): string {
-  if (!value) return 'R$ 0,00'
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(parseFloat(value))
+  return new Intl.NumberFormat(locale.value, { style: 'currency', currency: 'BRL' }).format(
+    value ? parseFloat(value) : 0,
+  )
 }
 
 function formatTimeRemaining(endAt: string): string {
   const diff = new Date(endAt).getTime() - Date.now()
 
-  if (diff <= 0) return 'Encerrado'
+  if (diff <= 0) return t('auctions.list.time.ended')
 
   const hours = Math.floor(diff / (1000 * 60 * 60))
   const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
 
   if (hours > 24) {
-    return `${Math.floor(hours / 24)}d ${hours % 24}h`
+    return t('auctions.list.time.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 })
   }
-  return `${hours}h ${minutes}m`
+  return t('auctions.list.time.hoursMinutes', { hours, minutes })
 }
 
 function getStatusBadgeClass(auction: Auction): string {
@@ -295,7 +297,7 @@ function getStatusBadgeClass(auction: Auction): string {
 }
 
 function getStatusLabel(auction: Auction): string {
-  return auction.status === 1 ? 'AO VIVO' : 'Encerrado'
+  return auction.status === 1 ? t('auctions.list.status.live') : t('auctions.list.status.ended')
 }
 
 function search() {
@@ -321,14 +323,15 @@ function resetFilters() {
 }
 
 async function handleBuyNow(auction: Auction) {
-  if (!confirm(`Confirma a compra imediata de ${auction.title} por ${formatCurrency(auction.buy_now_price)}?`)) return
+  const price = formatCurrency(auction.buy_now_price)
+  if (!confirm(t('auctions.list.buyNowConfirm', { title: auction.title, price }))) return
 
   try {
     const result = await api.post<{ order: { id: string } }>(`/auctions/${auction.id}/buy-now`)
-    toast.success('Compra realizada! Redirecionando para pagamento...')
+    toast.success(t('auctions.list.buyNowSuccess'))
     navigateTo(`/orders/${result.order.id}/payment`)
   } catch (error: any) {
-    toast.error(error?.message || 'Erro ao processar compra')
+    toast.error(error?.message || t('auctions.list.buyNowError'))
   }
 }
 </script>

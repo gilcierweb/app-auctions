@@ -1,0 +1,50 @@
+{
+  "auctions": {
+    "list": {
+      "title": "Leilões",
+      "subtitle": "Encontre itens incríveis em leilão ao vivo",
+      "create": "Criar leilão",
+      "filters": {
+        "search": "Buscar",
+        "searchPlaceholder": "Título, descrição...",
+        "category": "Categoria",
+        "allCategories": "Todas",
+        "status": "Status",
+        "allStatuses": "Todos",
+        "sort": "Ordenar por"
+      },
+      "sort": {
+        "recent": "Mais recentes",
+        "oldest": "Mais antigos",
+        "priceAsc": "Menor preço",
+        "priceDesc": "Maior preço",
+        "endingSoon": "Termina primeiro"
+      },
+      "status": {
+        "live": "AO VIVO",
+        "ended": "Encerrado"
+      },
+      "startingBid": "Lance inicial",
+      "finalBid": "Lance final",
+      "endsIn": "Termina em",
+      "buyNow": "Compre agora",
+      "buyNowButton": "Comprar agora {price}",
+      "buyNowConfirm": "Confirma a compra imediata de {title} por {price}?",
+      "buyNowSuccess": "Compra realizada! Redirecionando para pagamento...",
+      "buyNowError": "Erro ao processar compra",
+      "loadError": "Erro ao carregar leilões. Tente novamente.",
+      "retry": "Tentar novamente",
+      "empty": {
+        "title": "Nenhum leilão encontrado",
+        "hint": "Tente ajustar os filtros ou volte mais tarde.",
+        "clear": "Limpar filtros"
+      },
+      "showing": "Mostrando {shown} de {total} leilões",
+      "time": {
+        "ended": "Encerrado",
+        "daysHours": "{days}d {hours}h",
+        "hoursMinutes": "{hours}h {minutes}m"
+      }
+    }
+  }
+}
