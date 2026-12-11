@@ -97,7 +97,11 @@ pub trait IAuctionLikeRepository: Send + Sync {
     async fn list_by_auction(&self, auction_id: Uuid) -> QueryResult<Vec<AuctionLike>>;
 }
 
-crate::impl_repository_for_trait!(IAuctionCategoryRepository, AuctionCategory, NewAuctionCategory);
+crate::impl_repository_for_trait!(
+    IAuctionCategoryRepository,
+    AuctionCategory,
+    NewAuctionCategory
+);
 crate::impl_repository_for_trait!(IAuctionRepository, Auction, NewAuction);
 
 // ── Async implementations ───────────────────────────────────────────────────
@@ -125,9 +129,7 @@ struct CountResult {
 impl IAuctionCategoryRepository for DomainRepository {
     async fn all(&self) -> diesel::QueryResult<Vec<AuctionCategory>> {
         self.db
-            .run(|conn| {
-                Box::pin(async move { auction_categories::table.load(conn).await })
-            })
+            .run(|conn| Box::pin(async move { auction_categories::table.load(conn).await }))
             .await
     }
 
@@ -213,9 +215,7 @@ impl IAuctionRepository for DomainRepository {
     async fn find(&self, id: &Uuid) -> diesel::QueryResult<Auction> {
         let id = *id;
         self.db
-            .run(move |conn| {
-                Box::pin(async move { auctions::table.find(id).first(conn).await })
-            })
+            .run(move |conn| Box::pin(async move { auctions::table.find(id).first(conn).await }))
             .await
     }
 
@@ -252,7 +252,9 @@ impl IAuctionRepository for DomainRepository {
         let id = *id;
         self.db
             .run(move |conn| {
-                Box::pin(async move { diesel::delete(auctions::table.find(id)).execute(conn).await })
+                Box::pin(
+                    async move { diesel::delete(auctions::table.find(id)).execute(conn).await },
+                )
             })
             .await
     }
@@ -441,12 +443,7 @@ impl IAuctionRepository for DomainRepository {
                     let count_result: CountResult = count_query.get_result(conn).await?;
                     let total_count = count_result.count;
 
-                    Ok(PaginatedResponse::new(
-                        data,
-                        total_count,
-                        page,
-                        per_page,
-                    ))
+                    Ok(PaginatedResponse::new(data, total_count, page, per_page))
                 })
             })
             .await

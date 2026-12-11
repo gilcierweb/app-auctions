@@ -1,17 +1,23 @@
 pub mod access_token_blacklist;
-pub mod audit_logs_repository;
 pub mod auctions_repository;
+pub mod audit_logs_repository;
 pub mod container;
+pub mod conversations_repository;
 pub mod domain_repository;
+pub mod finance_repository;
 pub mod macros;
 pub mod magic_link_token_repository;
 #[cfg(test)]
 pub(crate) mod mocks;
+pub mod notifications_repository;
 pub mod permissions_repository;
 pub mod profiles_repository;
 pub mod refresh_tokens_repository;
+pub mod reports_repository;
 pub mod roles_repository;
+pub mod social_repository;
 pub mod traits;
+pub mod user_keys_repository;
 pub mod user_roles_repository;
 pub mod users_repository;
 
