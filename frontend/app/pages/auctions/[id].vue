@@ -366,6 +366,28 @@ onMounted(async () => {
   }
 })
 
+// Live updates: the socket broadcasts every bid event, so this page reacts
+// only to the ones of the auction it renders and reloads the affected data.
+const socket = useMarketplaceSocket()
+let stopLiveUpdates: (() => void) | null = null
+
+onMounted(() => {
+  stopLiveUpdates = socket.on((message) => {
+    if (message.msg_type === 'auction_ended') {
+      if (message.payload?.auction_id === auctionId.value) {
+        loadBids()
+        refreshAuction()
+      }
+      return
+    }
+    if (!isAuctionEvent(message, auctionId.value, ['new_bid'])) return
+    loadBids()
+    refreshAuction()
+  })
+})
+
+onUnmounted(() => stopLiveUpdates?.())
+
 const isLive = computed(() => {
   if (import.meta.server) return true
   if (!auction.value) return false
