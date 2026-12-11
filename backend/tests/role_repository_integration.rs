@@ -183,3 +183,42 @@ async fn destroy_with_affected_users_guards_last_administrator_source() {
             .expect("permission cleanup failed");
     }
 }
+
+#[actix_web::test]
+async fn database_refuses_a_second_role_with_the_same_name_in_any_scope() {
+    let pool = pool();
+    let roles = RolesRepository::new(pool.clone());
+    let name = format!("test-name-{}", Uuid::new_v4().simple());
+
+    let first = roles
+        .create(&NewRole {
+            name: name.clone(),
+            resource_type: None,
+            resource_id: None,
+        })
+        .await
+        .expect("first role create failed");
+
+    // The name answers exactly one role, in any scope: the database
+    // itself refuses the scoped namesake, not only the guarded API path.
+    let second = roles
+        .create(&NewRole {
+            name: name.clone(),
+            resource_type: Some("users".to_string()),
+            resource_id: Some(Uuid::new_v4()),
+        })
+        .await;
+    if let Ok(namesake) = &second {
+        roles
+            .destroy(&namesake.id)
+            .await
+            .expect("namesake cleanup failed");
+    }
+    assert!(
+        second.is_err(),
+        "a second role with the same name must be refused by the database"
+    );
+
+    roles.destroy(&first.id).await.expect("cleanup failed");
+}
+
