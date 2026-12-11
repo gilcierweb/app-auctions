@@ -25,6 +25,7 @@ pub trait IUserBlockRepository: Send + Sync {
     async fn create(&self, item: &NewUserBlock) -> QueryResult<UserBlock>;
     async fn remove(&self, blocker_id: Uuid, blocked_id: Uuid) -> QueryResult<usize>;
     async fn is_blocked(&self, blocker_id: Uuid, blocked_id: Uuid) -> QueryResult<bool>;
+    async fn list_by_blocker(&self, blocker_id: Uuid) -> QueryResult<Vec<UserBlock>>;
 }
 
 #[async_trait::async_trait]
@@ -133,6 +134,20 @@ impl IUserBlockRepository for DomainRepository {
                     ))
                     .get_result(conn)
                     .await
+                })
+            })
+            .await
+    }
+
+    async fn list_by_blocker(&self, blocker_id: Uuid) -> diesel::QueryResult<Vec<UserBlock>> {
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    user_blocks::table
+                        .filter(user_blocks::blocker_id.eq(blocker_id))
+                        .order(user_blocks::created_at.desc())
+                        .load(conn)
+                        .await
                 })
             })
             .await

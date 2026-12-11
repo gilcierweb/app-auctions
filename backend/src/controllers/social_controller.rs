@@ -197,6 +197,44 @@ pub async fn unblock_user(
     Ok(HttpResponse::NoContent().finish())
 }
 
+// GET /api/v1/users/{id}/blocked
+/// Lists the users blocked by a user.
+///
+/// Requires an administrator or the user itself.
+#[utoipa::path(
+    get,
+    path = "/api/v1/users/{id}/blocked",
+    tag = "social",
+    params(("id" = Uuid, Path, description = "The user id")),
+    responses(
+        (status = 200, description = "The blocked users"),
+        (status = 401, description = "Authentication required"),
+        (status = 403, description = "Administrator or the user itself required"),
+        (status = 500, description = "Database error")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[get("/users/{id}/blocked")]
+pub async fn list_blocked(
+    user: AuthUser,
+    container: web::Data<AppContainer>,
+    path: web::Path<Uuid>,
+) -> AppResult<HttpResponse> {
+    let user_id = path.into_inner();
+
+    if user.claims().sub != user_id && !user.is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
+    let blocked = container
+        .user_blocks
+        .list_by_blocker(user_id)
+        .await
+        .map_err(AppError::Database)?;
+
+    Ok(HttpResponse::Ok().json(blocked))
+}
+
 /// The follows and the blocks.
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(follow_user)
@@ -204,5 +242,6 @@ pub fn config(cfg: &mut web::ServiceConfig) {
         .service(list_followers)
         .service(list_following)
         .service(block_user)
-        .service(unblock_user);
+        .service(unblock_user)
+        .service(list_blocked);
 }

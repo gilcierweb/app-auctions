@@ -113,6 +113,7 @@ use utoipa::{Modify, OpenApi};
         crate::controllers::social_controller::unfollow_user,
         crate::controllers::social_controller::list_followers,
         crate::controllers::social_controller::list_following,
+        crate::controllers::social_controller::list_blocked,
         crate::controllers::social_controller::block_user,
         crate::controllers::social_controller::unblock_user,
         // -- e2e keys
