@@ -300,5 +300,8 @@
   "ws.message_too_large": "Message exceeds {} bytes limit",
   "ws.missing_field": "Field '{}' is required",
   "ws.room_forbidden": "That room belongs to another subject",
-  "ws.unknown_action": "Unknown action"
+  "ws.unknown_action": "Unknown action",
+  "validation.extension_mismatch": "Extension {} is not allowed for declared type {}",
+  "webhooks.pix.body_too_large": "Webhook payload too large",
+  "webhooks.stripe.body_too_large": "Webhook payload too large"
 }

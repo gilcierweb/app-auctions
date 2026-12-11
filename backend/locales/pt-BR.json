@@ -300,5 +300,8 @@
   "ws.message_too_large": "Mensagem excede o limite de {} bytes",
   "ws.missing_field": "Campo '{}' é obrigatório",
   "ws.room_forbidden": "Essa sala pertence a outro sujeito",
-  "ws.unknown_action": "Ação desconhecida"
+  "ws.unknown_action": "Ação desconhecida",
+  "validation.extension_mismatch": "A extensão {} não é permitida para o tipo declarado {}",
+  "webhooks.pix.body_too_large": "Corpo do webhook muito grande",
+  "webhooks.stripe.body_too_large": "Corpo do webhook muito grande"
 }
