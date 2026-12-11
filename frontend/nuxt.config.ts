@@ -21,6 +21,16 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ],
+    server: {
+      fs: {
+        // Development may share node_modules through a symlink, and Vite
+        // serves dependencies from their real path. The dev server is local
+        // and this option has no effect on builds, so the simplest fix is to
+        // lift the directory restriction instead of resolving paths in the
+        // config (which would tie it to Node APIs).
+        strict: false,
+      },
+    },
   },
 
   modules: ['@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxtjs/i18n', '@vite-pwa/nuxt', 'nuxt-security', '@vee-validate/nuxt', 'nuxt-charts', '@vueuse/nuxt'],
