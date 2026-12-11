@@ -1,0 +1,179 @@
+{
+  "admin": {
+    "memberships": {
+      "roles": {
+        "admin": "Admin",
+        "manager": "Manager",
+        "editor": "Editor",
+        "viewer": "Viewer"
+      },
+      "status": {
+        "active": "Activo",
+        "invited": "Invitado",
+        "suspended": "Suspendido"
+      },
+      "messages": {
+        "loadError": "Error al cargar vínculos.",
+        "createSuccess": "Vínculo creado con éxito.",
+        "createError": "Error al crear vínculo.",
+        "updateSuccess": "Vínculo actualizado con éxito.",
+        "updateError": "Error al actualizar vínculo."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Membresías",
+          "title": "Vínculos Usuario-Empresa"
+        },
+        "actions": {
+          "new": "Nuevo vínculo",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Activos",
+          "primary": "Principales"
+        },
+        "table": {
+          "user": "Usuario",
+          "company": "Empresa",
+          "role": "Rol",
+          "status": "Estado",
+          "primary": "Principal",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No hay vínculos cargados."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Membresías",
+          "title": "Nuevo vínculo"
+        },
+        "actions": {
+          "submit": "Crear vínculo"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Membresías",
+          "title": "Editar vínculo"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Membresías",
+          "title": "Detalles del vínculo"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "fields": {
+          "primary": "Principal"
+        },
+        "empty": "Vínculo no encontrado."
+      },
+      "form": {
+        "sections": {
+          "main": "Datos principales",
+          "audit": "Auditoría"
+        },
+        "fields": {
+          "userId": {
+            "label": "Usuario"
+          },
+          "companyId": {
+            "label": "Empresa"
+          },
+          "membershipRole": {
+            "label": "Rol del vínculo",
+            "options": {
+              "admin": "Admin",
+              "manager": "Manager",
+              "editor": "Editor",
+              "viewer": "Viewer"
+            }
+          },
+          "status": {
+            "label": "Estado",
+            "options": {
+              "active": "Activo",
+              "invited": "Invitado",
+              "suspended": "Suspendido"
+            }
+          },
+          "isPrimary": {
+            "label": "Vínculo principal"
+          },
+          "invitedBy": {
+            "label": "Invitado por"
+          },
+          "joinedAt": {
+            "label": "Fecha de ingreso"
+          },
+          "lastAccessedAt": {
+            "label": "Último acceso en"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "roles": {
+      "messages": {
+        "loadError": "Error al cargar roles."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "name": "Nombre",
+        "resource_type": "Tipo de recurso",
+        "resource_id": "ID del recurso",
+        "created_at": "Creado el",
+        "updated_at": "Actualizado el",
+        "cancel": "Cancelar",
+        "saving": "Guardando...",
+        "create_role": "Crear rol",
+        "save_changes": "Guardar cambios",
+        "class_level": "Nivel de clase",
+        "scope_hint": "Deja ambos vacíos para un rol de nivel de clase."
+      },
+      "validation": {
+        "name_required": "El nombre es obligatorio",
+        "name_invalid": "El nombre debe tener entre 1 y 50 caracteres",
+        "resource_type_invalid": "El tipo de recurso debe tener como máximo 255 caracteres",
+        "resource_id_invalid": "El ID del recurso debe ser un UUID válido",
+        "scope_invalid": "Los dos campos de ámbito van juntos: completa ambos o ninguno",
+        "name_hint": "Un nombre corto y estable, usado por las reglas de acceso."
+      },
+      "not_found": {
+        "title": "Rol no encontrado",
+        "description": "El identificador no corresponde a ningún rol del catálogo."
+      },
+      "dialog": {
+        "deleteTitle": "Eliminar rol"
+      },
+      "permissions": {
+        "card_title": "Permisos del rol",
+        "card_description": "Cada permiso del catálogo puede permitir, negar o quedar sin vínculo para este rol.",
+        "loadError": "Fallo al cargar el catálogo de permisos.",
+        "catalog_truncated": "El catálogo se cargó como una página de cien elementos: puede haber permisos más allá, y guardar reemplaza todos los vínculos del rol.",
+        "saving": "Guardando...",
+        "save": "Guardar permisos",
+        "updated": "Permisos del rol actualizados.",
+        "updateError": "Fallo al actualizar los permisos.",
+        "unsaved": "Hay cambios sin guardar.",
+        "locked_title": "Cambio bloqueado",
+        "locked_warning": "Sin roles:read y roles:update ningún rol podría administrar el sistema, así que el backend rechaza el guardado."
+      },
+      "members": {
+        "card_title": "Miembros del rol",
+        "empty": "Ningún usuario tiene este rol."
+      }
+    }
+  }
+}

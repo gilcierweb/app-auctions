@@ -1,0 +1,85 @@
+{
+  "chat": {
+    "common": {
+      "directMessage": "Direct message",
+      "group": "Group",
+      "unknown": "Unknown"
+    },
+    "index": {
+      "title": "Select a conversation",
+      "subtitle": "Choose an existing chat from the sidebar or start a new one",
+      "startConversation": "Start new conversation",
+      "securityTip": "All messages are end-to-end encrypted"
+    },
+    "list": {
+      "empty": {
+        "search": "No conversations found",
+        "default": "No conversations yet",
+        "hint": "Start a new chat to begin messaging"
+      },
+      "time": {
+        "now": "now",
+        "minutes": "{count}m",
+        "hours": "{count}h"
+      }
+    },
+    "conversation": {
+      "members": "{count} members",
+      "searchMessages": "Search messages",
+      "info": "Conversation info",
+      "searchPlaceholder": "Search in this conversation...",
+      "typingOne": "typing...",
+      "typingMany": "{count} people typing...",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "thisUser": "This user",
+      "peerNoKeysNotification": "⚠️ {peerName} has not set up encryption keys yet. Messages will appear encrypted until they log in again."
+    },
+    "input": {
+      "attachFile": "Attach file",
+      "placeholder": "Type a message...",
+      "emoji": "Emoji",
+      "e2eNotice": "End-to-end encrypted",
+      "errors": {
+        "cannotFindPeer": "Could not find the conversation peer user",
+        "peerNoKeys": "The other user has not set up encryption keys yet. Ask them to log in again and refresh the page.",
+        "needPeerBundle": "A peer key bundle is required to establish a new session"
+      }
+    },
+    "newModal": {
+      "title": "New conversation",
+      "addByEmail": "Add by email",
+      "emailPlaceholder": "contact{'@'}example.com",
+      "startConversation": "Start conversation",
+      "cancel": "Cancel",
+      "errors": {
+        "invalidEmail": "Invalid email address",
+        "userNotFound": "User not found",
+        "selectUserFirst": "Please select a user first",
+        "noUserSelected": "No user selected",
+        "createFailed": "Failed to create conversation"
+      }
+    },
+    "status": {
+      "sending": "Sending...",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed"
+    },
+    "message": {
+      "deleted": "Message deleted",
+      "replyingTo": "Replying to message",
+      "encrypted": "Encrypted",
+      "encryptedWithIcon": "🔒 Encrypted message",
+      "unableToDecrypt": "[Unable to decrypt]",
+      "image": "Image",
+      "sharedImage": "Shared image",
+      "photo": "📷 Photo",
+      "file": "📁 File",
+      "react": "React",
+      "reply": "Reply",
+      "delete": "Delete"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "timeAgo": {
+    "now": "just now",
+    "minutes": " min ago",
+    "hours": " h ago",
+    "days": " d ago",
+    "weeks": " w ago"
+  },
+  "common": {
+    "appName": "Rust Nuxt Boilerplate",
+    "success": "Success",
+    "error": "Error",
+    "errorExtended": {
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "network": "Could not connect to the server. Check your connection and try again.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again."
+    },
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "or": "or",
+    "and": "and",
+    "search": "Search",
+    "actions": {
+      "show": "Show",
+      "edit": "Edit",
+      "new": "New",
+      "refresh": "Refresh",
+      "saveChanges": "Save changes",
+      "saving": "Saving...",
+      "send": "Send",
+      "cancel": "Cancel",
+      "back": "Back",
+      "submit": "Submit"
+    },
+    "table": {
+      "actions": "Actions"
+    },
+    "closeMenu": "Close menu",
+    "confirm": "Confirm",
+    "emptyValue": "—"
+  }
+}

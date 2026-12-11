@@ -1,146 +1,115 @@
-// frontend/app/middleware/auth.global.ts
+import { isAdminPath, isAuthPage, isPublicRoute } from "~/utils/auth-routes";
+import { noticeTarget } from "~/utils/flash-notice";
 
-import type { AuthRouteMeta } from '~/types'
-import { useAuthStore } from '~/stores/auth'
-
-import type { Role } from '~/types/auth'
-
-declare module 'vue-router' {
-  interface RouteMeta extends AuthRouteMeta {
-    requiredRoles?: Role[]
-  }
+function isAssetLikePath(path: string) {
+  return /\.[a-zA-Z0-9]+$/.test(path);
 }
 
 /**
- * Global Authentication Middleware
- * 
- * SSR-friendly route protection. 
- * pinia-plugin-persistedstate/nuxt automatically hydrates the store from cookies 
- * on both client and server before route middleware runs.
+ * Detect if the route contains "undefined" as a path segment (e.g., /admin/audit-logs/undefined)
+ * This catches malformed navigations before they reach components.
  */
+function hasUndefinedSegment(path: string): string | null {
+  const segments = path.split('/').filter(Boolean)
+  const undefinedIndex = segments.findIndex((s) => s === 'undefined')
+  if (undefinedIndex === -1) return null
+  // Return the resource name (segment before "undefined") for proper redirect
+  return segments[undefinedIndex - 1] ?? null
+}
 
-// Routes that are always public (no auth check needed)
-const ALWAYS_PUBLIC_PATHS = ['/', '/404', '/_error']
+export default defineNuxtRouteMiddleware(async (to) => {
+  const nuxtApp = useNuxtApp();
+  // The type generation of this project does not resolve the @pinia/nuxt
+  // augmentation, so the instance is read through a narrow cast.
+  const authStore = useAuthStore((nuxtApp as unknown as { $pinia?: Parameters<typeof useAuthStore>[0] }).$pinia);
+  const localePath = useLocalePath();
+  const isPublic = isPublicRoute(to.path);
+  const authPage = isAuthPage(to.path);
+  const isAdminRoute = isAdminPath(to.path);
 
-export default defineNuxtRouteMiddleware(async (to, from) => {
-  const path = to.path
-  
-  // Always allow public paths
-  if (ALWAYS_PUBLIC_PATHS.includes(path)) {
-    return
+  // BLOCK: intercept any route containing "undefined" as a path segment
+  // This prevents `/admin/resource/undefined` navigations that were causing
+  // spurious SSR requests and prefetches.
+  const undefinedResource = hasUndefinedSegment(to.path)
+  if (undefinedResource) {
+    const redirectMap: Record<string, string> = {
+      'audit-logs': localePath('/admin/audit-logs'),
+      'roles': localePath('/admin/roles'),
+      'users': localePath('/admin/users'),
+    }
+    return navigateTo(redirectMap[undefinedResource] ?? localePath('/admin/dashboard'), { redirectCode: 302 })
   }
-  
-  // Get route meta
-  const meta = (to.meta || {}) as AuthRouteMeta & { requiredRoles?: Role[] }
-  const requiresAuth = meta.requiresAuth ?? false
-  const guestOnly = meta.guestOnly ?? path.startsWith('/auth/')
-  const loginRedirect = meta.loginRedirect || '/auth/login'
-  const homeRedirect = meta.homeRedirect || '/'
-  const requiredRoles = meta.requiredRoles || []
-  
-  // Auto-detect admin routes and apply admin-like roles requirement
-  // Any route starting with /admin automatically requires admin, seller, or moderator role
-  const isAdminRoute = path.startsWith('/admin/')
-  if (isAdminRoute && requiredRoles.length === 0) {
-    requiredRoles.push('admin') // Will be validated with admin-like roles expansion
-  }
-  
-  // Read auth directly from the Pinia store.
-  const authStore = useAuthStore()
 
-  // Session Hydration: Sempre tentar refresh se temos user mas nao temos token valido
-  // O refresh token esta no cookie HttpOnly - nao depende do store!
-  const shouldAttemptRefresh = (!authStore.accessToken || authStore.isTokenExpired) 
-    && authStore.user 
-    && path !== '/auth/login'
-  
-  if (shouldAttemptRefresh) {
-    // SILENT REFRESH via Proxy /api/proxy
-    // O proxy permite que o SSR acesse cookies HttpOnly via useRequestHeaders
-    if (import.meta.client) {
+  // Ignore dev/static-like paths accidentally routed through Vue Router.
+  if (
+    to.matched.length === 0 ||
+    isAssetLikePath(to.path) ||
+    to.path.startsWith("/_nuxt/")
+  ) {
+    return;
+  }
+
+  // ... rest of existing middleware
+
+  if (import.meta.server) {
+    const event = useRequestEvent();
+    const cookieHeader = event?.node?.req?.headers?.cookie;
+    const hasRefreshToken = cookieHeader?.includes("refresh_token") ?? false;
+
+    if ((!isPublic || authPage) && hasRefreshToken && event) {
       try {
-        console.log('[Auth] Silent refresh...')
-        
-        // Usar proxy /api/proxy para preservar cookies HttpOnly
-        const data = await $fetch<{ access_token: string, refresh_token: string }>(
-          '/api/proxy/auth/refresh',
-          {
-            method: 'POST',
-            body: authStore.refreshToken ? { refresh_token: authStore.refreshToken } : {},
-            credentials: 'include', // Forward cookies HttpOnly
-          }
-        )
-        
-        authStore.setTokens(data.access_token, data.refresh_token)
-        console.log('[Auth] Refresh OK')
-      } catch (e: any) {
-        // Silent fail - não desloga automaticamente
-      } finally {
-        authStore.isInitialHydration = false
+        const requestFetch = useRequestFetch();
+        const header = event.node.req.headers.cookie;
+        await authStore.fetchSessionSSR(event, requestFetch, header);
+      } catch (error: any) {
+        // Only clear auth on authentication errors (401/403)
+        // Network blips, rate limits, server errors should NOT log out the user
+        const statusCode = error?.statusCode || error?.response?.status;
+        if (statusCode === 401 || statusCode === 403) {
+          authStore._clear();
+        }
+        authStore.isInitialized = true;
       }
-    } else {
-      // On Server (SSR): Tentar refresh via proxy
-      try {
-        
-        // O proxy /api/proxy vai usar useRequestHeaders(['cookie']) para pegar cookies
-        const data = await $fetch<{ access_token: string, refresh_token: string }>(
-          'http://localhost:3000/api/proxy/auth/refresh',
-          {
-            method: 'POST',
-            headers: useRequestHeaders(['cookie', 'authorization']),
-            body: authStore.refreshToken ? { refresh_token: authStore.refreshToken } : {},
-          }
-        )
-        
-        authStore.setTokens(data.access_token, data.refresh_token)
-      } catch {
-        // SSR refresh falhou - cliente vai tentar
-        authStore.isInitialHydration = false
-      }
+    } else if (!isPublic) {
+      authStore._clear();
+      authStore.isInitialized = true;
     }
   } else {
-    authStore.isInitialHydration = false
-  }
+    if (!isPublic) {
+      const needsBootstrap =
+        !authStore.isInitialized ||
+        (authStore.hasSession && !authStore.user) ||
+        (authStore.hasSession && !authStore.accessToken);
 
-  const isAuthenticated = authStore.isAuthenticated && !authStore.isTokenExpired
-
-  // On the server, if we have a user object, we treat them as "authenticated for SSR purposes"
-  // This prevents the server from redirecting to login before the client-side silent refresh
-  // has a chance to run and obtain a fresh accessToken via HttpOnly cookies.
-  const isServerWithUser = import.meta.server && !!authStore.user
-
-  const userRoles = authStore.userRoles as Role[]
-  
-  // Case 1: Route requires authentication
-  if (requiresAuth) {
-    if (!isAuthenticated && !isServerWithUser) {
-      const redirectPath = encodeURIComponent(to.fullPath)
-      return navigateTo(`${loginRedirect}?redirect=${redirectPath}`)
-    }
-    
-    // Check role requirements (only if truly authenticated or on client)
-    // On server, we skip role checks if we're in this "defer" state
-    if (isAuthenticated && requiredRoles.length > 0) {
-      // Admin-like roles that can access admin routes
-      const adminLikeRoles = ['admin', 'seller', 'moderator'] as Role[]
-      
-      // Check if user has any required role OR has any admin-like role
-      const hasRequiredRole = requiredRoles.some((requiredRole: Role) => 
-        userRoles.includes(requiredRole)
-      ) || userRoles.some((userRole: Role) => adminLikeRoles.includes(userRole))
-
-      if (!hasRequiredRole) {
-        return navigateTo(homeRedirect)
+      if (needsBootstrap) {
+        try {
+          await authStore.bootstrapSession();
+        } catch {
+          authStore._clear();
+          authStore.isInitialized = true;
+        }
       }
     }
-    
-    return
   }
-  
-  // Case 2: Guest-only route (login pages)
-  if (guestOnly && isAuthenticated) {
-    return navigateTo(homeRedirect)
+
+  const isLoggedIn = authStore.isAuthenticated || authStore.hasActiveSession;
+  const isAdmin = authStore.isAdmin;
+
+  if (!isLoggedIn && !isPublic) {
+    authStore.setReturnUrl(to.fullPath);
+    return navigateTo(localePath("/auth/login"));
   }
-  
-  // Case 3: Public route - allow access
-})
+
+  if (isLoggedIn && authPage) {
+    return navigateTo(isAdmin ? localePath("/admin/dashboard") : localePath("/portal"));
+  }
+
+  if (isLoggedIn && isAdminRoute && !isAdmin) {
+    // The operator asked for a screen their authority does not open. The
+    // redirect carries the notice so the portal can say so: a silent bounce
+    // reads as a broken link. The target is the dashboard the portal index
+    // forwards to, not the index itself, so the notice crosses one hop
+    // instead of dying on the second one.
+    return navigateTo(noticeTarget('forbidden', localePath('/portal/dashboard')))
+  }
+});

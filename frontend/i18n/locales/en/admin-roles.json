@@ -1,0 +1,179 @@
+{
+  "admin": {
+    "roles": {
+      "messages": {
+        "loadError": "Failed to load roles."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "name": "Name",
+        "resource_type": "Resource type",
+        "resource_id": "Resource ID",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_role": "Create role",
+        "save_changes": "Save changes",
+        "class_level": "Class level",
+        "scope_hint": "Leave both empty for a class level role."
+      },
+      "validation": {
+        "name_required": "Name is required",
+        "name_invalid": "The name must hold between 1 and 50 characters",
+        "resource_type_invalid": "The resource type must hold at most 255 characters",
+        "resource_id_invalid": "The resource id must be a valid UUID",
+        "scope_invalid": "The two scope fields travel together: fill both or none",
+        "name_hint": "A short, stable name the access rules read."
+      },
+      "not_found": {
+        "title": "Role not found",
+        "description": "The identifier does not match any role of the catalog."
+      },
+      "dialog": {
+        "deleteTitle": "Delete role"
+      },
+      "permissions": {
+        "card_title": "Role permissions",
+        "card_description": "Each catalog permission can allow, deny or stay unlinked for this role.",
+        "loadError": "Failed to load the permission catalog.",
+        "catalog_truncated": "The catalog was loaded as one page of one hundred items: there may be permissions beyond it, and saving replaces every link of the role.",
+        "saving": "Saving...",
+        "save": "Save permissions",
+        "updated": "Role permissions updated.",
+        "updateError": "Failed to update the permissions.",
+        "unsaved": "There are unsaved changes.",
+        "locked_title": "Blocked change",
+        "locked_warning": "Without roles:read and roles:update no role could administer the system, so the backend refuses the save."
+      },
+      "members": {
+        "card_title": "Role members",
+        "empty": "No user holds this role."
+      }
+    },
+    "memberships": {
+      "roles": {
+        "admin": "Admin",
+        "manager": "Manager",
+        "editor": "Editor",
+        "viewer": "Viewer"
+      },
+      "status": {
+        "active": "Active",
+        "invited": "Invited",
+        "suspended": "Suspended"
+      },
+      "messages": {
+        "loadError": "Failed to load memberships.",
+        "createSuccess": "Membership created successfully.",
+        "createError": "Failed to create membership.",
+        "updateSuccess": "Membership updated successfully.",
+        "updateError": "Failed to update membership."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Memberships",
+          "title": "User-Company Memberships"
+        },
+        "actions": {
+          "new": "New membership",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Active",
+          "primary": "Primary"
+        },
+        "table": {
+          "user": "User",
+          "company": "Company",
+          "role": "Role",
+          "status": "Status",
+          "primary": "Primary",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No memberships loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Memberships",
+          "title": "New membership"
+        },
+        "actions": {
+          "submit": "Create membership"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Memberships",
+          "title": "Edit membership"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Memberships",
+          "title": "Membership details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "fields": {
+          "primary": "Primary"
+        },
+        "empty": "Membership not found."
+      },
+      "form": {
+        "sections": {
+          "main": "Main data",
+          "audit": "Audit"
+        },
+        "fields": {
+          "userId": {
+            "label": "User ID"
+          },
+          "companyId": {
+            "label": "Company ID"
+          },
+          "membershipRole": {
+            "label": "Membership Role",
+            "options": {
+              "admin": "Admin",
+              "manager": "Manager",
+              "editor": "Editor",
+              "viewer": "Viewer"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "active": "Active",
+              "invited": "Invited",
+              "suspended": "Suspended"
+            }
+          },
+          "isPrimary": {
+            "label": "Primary membership"
+          },
+          "invitedBy": {
+            "label": "Invited By"
+          },
+          "joinedAt": {
+            "label": "Joined At"
+          },
+          "lastAccessedAt": {
+            "label": "Last Accessed At"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    }
+  }
+}

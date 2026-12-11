@@ -1,26 +1,24 @@
 @import "tailwindcss";
 
-@plugin "flyonui" {
-    themes: all;
+@plugin "flyonui/index.js" {
+  themes: corporate --default, dark --prefersdark;
 }
 
 @import "flyonui/variants.css";
 
-/* -- Performance: Restricted Scanning  */
+/* Ensure Tailwind scans FlyonUI JS for utility classes used in components */
+@source "../../../node_modules/flyonui/flyonui.js";
+
+/* Scan project source files */
 @source "../../../**/*.{vue,js,ts,jsx,tsx}";
-/* @source "../../../../node_modules/flyonui/flyonui.js"; */
-@source "../../node_modules/flyonui/dist/js/*.js"; /* Garante que o Tailwind processe o JS do FlyonUI */
+
 @plugin "@iconify/tailwind4";
 
-.page-enter-active,
-.page-leave-active {
-    @apply transition-all duration-300 ease-in-out;
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s;
 }
-
-.page-enter-from {
-    @apply opacity-0 translate-y-2;
-}
-
-.page-leave-to {
-    @apply opacity-0 -translate-y-2;
+.fade-enter,
+.fade-leave-active {
+  opacity: 0;
 }

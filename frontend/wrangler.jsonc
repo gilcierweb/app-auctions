@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rust-nuxt-boilerplate",
+  "compatibility_date": "2026-08-01",
+  "observability": {
+    "enabled": true
+  },
+  "main": "./.output/server/index.mjs",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./.output/public/"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // Runtime environment variables for the Worker. These are injected at
+  // RUNTIME (not baked at build time) and are the correct place to configure
+  // the backend connection. Uncomment and fill in your values, or set them in
+  // the Cloudflare dashboard (Workers -> Settings -> Variables and Secrets).
+  // Secrets (NUXT_BACKEND_API_KEY) should be set as secrets, not vars:
+  //   npx wrangler secret put NUXT_BACKEND_API_KEY
+  "vars": {
+    // "NUXT_BACKEND_API_BASE": "https://your-backend.example.com/api/v1",
+    // "NUXT_BACKEND_API_KEY": "your-api-key",
+  },
+}

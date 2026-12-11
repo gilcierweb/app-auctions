@@ -1,188 +1,2767 @@
 {
-  "toast": {
-    "close": "Close notification"
+  "common": {
+    "appName": "Boilerplate Rust Nuxt"
   },
-  "layout": {
-    "auth": {
-      "footer": "End-to-end encrypted messaging"
-    },
-    "default": {
-      "toggleNavigation": "Toggle navigation",
-      "searchPlaceholder": "Search...",
-      "newChat": "New chat",
-      "settings": "Settings",
-      "logout": "Log out"
-    }
-  },
-  "auth": {
-    "common": {
-      "email": "Email",
-      "emailPlaceholder": "you{'@'}example.com",
-      "password": "Password",
-      "passwordPlaceholder": "••••••••",
-      "or": "or",
-      "e2eBadge": "End-to-end encrypted"
-    },
-    "errors": {
-      "registrationFailed": "Registration failed",
-      "loginFailed": "Login failed",
-      "unauthenticated": "Unauthenticated"
-    },
-    "login": {
-      "title": "Welcome back",
-      "subtitle": "Sign in to your secure account",
-      "forgotPassword": "Forgot password?",
-      "authCode": "Authentication code",
-      "authCodePlaceholder": "000000",
-      "submit": "Sign in",
-      "noAccount": "Don't have an account?",
-      "createOne": "Create one"
-    },
-    "register": {
-      "title": "Create account",
-      "subtitle": "Join the secure messaging network",
-      "successTitle": "Account created successfully!",
-      "successHint": "Check your email to confirm your account.",
-      "passwordPlaceholder": "Min. 8 characters",
-      "confirmPassword": "Confirm password",
-      "confirmPasswordPlaceholder": "Repeat password",
-      "passwordMismatch": "Passwords do not match",
-      "submit": "Create account",
-      "hasAccount": "Already have an account?",
-      "signIn": "Sign in",
-      "strength": {
-        "tooShort": "Too short",
-        "weak": "Weak",
-        "fair": "Fair",
-        "good": "Good",
-        "strong": "Strong"
-      }
-    },
-    "confirm": {
-      "loading": "Confirming your email...",
-      "successTitle": "Email confirmed!",
-      "successHint": "Your account is ready. You can sign in now.",
-      "signIn": "Sign in",
-      "errorTitle": "Confirmation failed",
-      "backToLogin": "Back to login",
-      "missingToken": "Missing confirmation token",
-      "invalidLink": "Invalid or expired confirmation link"
-    }
-  },
-  "settings": {
-    "title": "Settings",
-    "profile": {
-      "title": "Profile",
-      "firstName": "First name",
-      "firstNamePlaceholder": "John",
-      "lastName": "Last name",
-      "lastNamePlaceholder": "Doe",
-      "nickname": "Nickname",
-      "nicknamePlaceholder": "{'@'}username",
-      "bio": "Bio",
-      "bioPlaceholder": "About you...",
-      "save": "Save profile"
-    },
-    "security": {
-      "title": "Security",
-      "twoFactor": "Two-factor authentication",
-      "twoFactorHint": "Add extra security with a TOTP app",
-      "enabled": "Enabled",
-      "disabled": "Disabled",
-      "manage": "Manage",
-      "enable": "Enable",
-      "activeSessions": "Active sessions",
-      "activeSessionsHint": "Devices where you're logged in",
-      "view": "View",
-      "encryptionKeys": "Encryption keys",
-      "encryptionKeysHint": "View your safety number / verify identity"
-    },
-    "danger": {
-      "title": "Danger zone",
-      "signOut": "Sign out"
-    }
-  },
-  "chat": {
-    "common": {
-      "directMessage": "Direct message",
-      "group": "Group",
-      "unknown": "Unknown"
-    },
-    "index": {
-      "title": "Select a conversation",
-      "subtitle": "Choose an existing chat from the sidebar or start a new one",
-      "startConversation": "Start new conversation",
-      "securityTip": "All messages are end-to-end encrypted"
-    },
-    "list": {
-      "empty": {
-        "search": "No conversations found",
-        "default": "No conversations yet",
-        "hint": "Start a new chat to begin messaging"
+  "admin": {
+    "section": "Admin",
+    "title": "Operations overview",
+    "description": "Monitor critical modules and track the current administration status.",
+    "companies": {
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "archived": "Archived"
       },
-      "time": {
-        "now": "now",
-        "minutes": "{count}m",
-        "hours": "{count}h"
+      "messages": {
+        "loadError": "Failed to load companies.",
+        "createSuccess": "Company created successfully.",
+        "createError": "Failed to create company.",
+        "updateSuccess": "Company updated successfully.",
+        "updateError": "Failed to update company."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Companies",
+          "title": "Companies",
+          "description": "Tenant management with complete registration and settings fields."
+        },
+        "actions": {
+          "new": "New company",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Active",
+          "inactive": "Suspended/Archived"
+        },
+        "table": {
+          "legalName": "Legal Name",
+          "slug": "Slug",
+          "subdomain": "Subdomain",
+          "status": "Status",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No companies loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Companies",
+          "title": "New company",
+          "description": "Full tenant onboarding. Fields follow the NewCompany contract."
+        },
+        "actions": {
+          "submit": "Create company"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Companies",
+          "title": "Edit company"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Companies",
+          "title": "Company details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "sections": {
+          "main": "Main data",
+          "security": "Status and security",
+          "settings": "Settings JSON"
+        },
+        "fields": {
+          "legalName": "Legal Name",
+          "tradeName": "Trade Name",
+          "slug": "Slug",
+          "subdomain": "Subdomain",
+          "status": "Status",
+          "encryptionKeyVersion": "Encryption Key Version",
+          "updatedAt": "Updated at"
+        },
+        "empty": "Company not found."
+      },
+      "form": {
+        "sections": {
+          "companyData": "Company data",
+          "statusPolicies": "Status and policies",
+          "featureFlags": "Feature flags (FlyonUI checkboxes)",
+          "advancedWarning": "Use Base64 or JSON byte array for encrypted fields (e.g. [1,2,3])."
+        },
+        "fields": {
+          "legalName": {
+            "label": "Legal Name",
+            "placeholder": "Build Track Empreendimentos LTDA",
+            "helper": "Please provide the full legal company name."
+          },
+          "tradeName": {
+            "label": "Trade Name",
+            "placeholder": "Build Track",
+            "helper": "Optional display name for marketing."
+          },
+          "slug": {
+            "label": "Slug",
+            "placeholder": "build-track",
+            "prefix": "org/",
+            "helper": "Internal unique identifier."
+          },
+          "subdomain": {
+            "label": "Subdomain",
+            "placeholder": "buildtrack",
+            "suffix": ".platform",
+            "helper": "Use lowercase, numbers and hyphen."
+          },
+          "visualTheme": {
+            "label": "Visual Theme",
+            "options": {
+              "default": "Default",
+              "corporate": "Corporate",
+              "light": "Light",
+              "dark": "Dark"
+            }
+          },
+          "encryptionKeyVersion": {
+            "label": "Encryption Key Version"
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "active": "Active",
+              "suspended": "Suspended",
+              "archived": "Archived"
+            }
+          },
+          "logoFile": {
+            "label": "Pick a file",
+            "helper": "Logo file name will be stored in settings."
+          },
+          "advancedSwitch": "Advanced cryptographic fields",
+          "flags": {
+            "portalEnabled": "Portal Enabled",
+            "notifications": "Notifications",
+            "ticketing": "Ticketing",
+            "financePreview": "Finance Preview",
+            "publicGallery": "Public Gallery",
+            "autoTimeline": "Auto Timeline",
+            "requireLgpd": "Require LGPD",
+            "maintenanceMode": "Maintenance Mode"
+          },
+          "internalNotes": {
+            "label": "Internal notes",
+            "placeholder": "Internal operational notes"
+          },
+          "settingsJson": {
+            "label": "Settings JSON",
+            "placeholder": "\"theme\": \"default\""
+          },
+          "advanced": {
+            "cnpjEncrypted": "CNPJ Encrypted",
+            "cnpjBlindIndex": "CNPJ Blind Index",
+            "contactEmailEncrypted": "Contact Email Encrypted",
+            "contactEmailBlindIndex": "Contact Email Blind Index",
+            "contactPhoneEncrypted": "Contact Phone Encrypted",
+            "contactPhoneBlindIndex": "Contact Phone Blind Index"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
       }
     },
-    "conversation": {
-      "members": "{count} members",
-      "searchMessages": "Search messages",
-      "info": "Conversation info",
-      "searchPlaceholder": "Search in this conversation...",
-      "typingOne": "typing...",
-      "typingMany": "{count} people typing...",
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "thisUser": "This user",
-      "peerNoKeysNotification": "⚠️ {peerName} has not set up encryption keys yet. Messages will appear encrypted until they log in again."
-    },
-    "input": {
-      "attachFile": "Attach file",
-      "placeholder": "Type a message...",
-      "emoji": "Emoji",
-      "e2eNotice": "End-to-end encrypted",
-      "errors": {
-        "cannotFindPeer": "Could not find the conversation peer user",
-        "peerNoKeys": "The other user has not set up encryption keys yet. Ask them to log in again and refresh the page.",
-        "needPeerBundle": "A peer key bundle is required to establish a new session"
+    "debt_categories": {
+      "messages": {
+        "loadError": "Failed to load debt categories.",
+        "createSuccess": "Category created successfully.",
+        "createError": "Failed to create category.",
+        "updateSuccess": "Category updated successfully.",
+        "updateError": "Failed to update category."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "code": "Code",
+        "name": "Name",
+        "status": "Status",
+        "status_active": "Active",
+        "status_inactive": "Inactive",
+        "description": "Description",
+        "sort_order": "Order",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_category": "Create category",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "code_required": "Code is required",
+        "name_required": "Name is required",
+        "status_required": "Status is required"
       }
     },
-    "newModal": {
-      "title": "New conversation",
-      "addByEmail": "Add by email",
-      "emailPlaceholder": "contact{'@'}example.com",
-      "startConversation": "Start conversation",
-      "cancel": "Cancel",
-      "errors": {
-        "invalidEmail": "Invalid email address",
-        "userNotFound": "User not found",
-        "selectUserFirst": "Please select a user first",
-        "noUserSelected": "No user selected",
-        "createFailed": "Failed to create conversation"
+    "debts": {
+      "messages": {
+        "loadError": "Failed to load debts.",
+        "createSuccess": "Debt created successfully.",
+        "createError": "Failed to create debt.",
+        "updateSuccess": "Debt updated successfully.",
+        "updateError": "Failed to update debt."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "category": "Category",
+        "select_category": "Select a category",
+        "status": "Status",
+        "title": "Title",
+        "description": "Description",
+        "amount": "Amount",
+        "due_date": "Due date",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_debt": "Create debt",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "customer_required": "Customer is required",
+        "category_required": "Category is required",
+        "status_required": "Status is required",
+        "title_required": "Title is required",
+        "amount_required": "Amount is required"
       }
     },
-    "status": {
-      "sending": "Sending...",
-      "sent": "Sent",
-      "delivered": "Delivered",
-      "read": "Read",
-      "failed": "Failed"
+    "payments": {
+      "messages": {
+        "loadError": "Failed to load payments.",
+        "createSuccess": "Payment created successfully.",
+        "createError": "Failed to create payment.",
+        "updateSuccess": "Payment updated successfully.",
+        "updateError": "Failed to update payment."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "debt": "Debt",
+        "select_debt": "Select a debt",
+        "payment_method": "Payment method",
+        "select_method": "Select a method",
+        "provider": "Provider",
+        "status": "Status",
+        "status_pending": "Pending",
+        "status_confirmed": "Confirmed",
+        "status_failed": "Failed",
+        "status_refunded": "Refunded",
+        "amount": "Amount",
+        "provider_reference": "Provider reference",
+        "paid_at": "Paid at",
+        "metadata": "Metadata",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_payment": "Create payment",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "customer_required": "Customer is required",
+        "debt_required": "Debt is required",
+        "provider_required": "Provider is required",
+        "method_required": "Method is required",
+        "status_required": "Status is required",
+        "amount_required": "Amount is required"
+      }
     },
-    "message": {
-      "deleted": "Message deleted",
-      "replyingTo": "Replying to message",
-      "encrypted": "Encrypted",
-      "encryptedWithIcon": "🔒 Encrypted message",
-      "unableToDecrypt": "[Unable to decrypt]",
-      "image": "Image",
-      "sharedImage": "Shared image",
-      "photo": "📷 Photo",
-      "file": "📁 File",
-      "react": "React",
-      "reply": "Reply",
-      "delete": "Delete"
+    "media_files": {
+      "messages": {
+        "loadError": "Failed to load files.",
+        "createSuccess": "File created successfully.",
+        "createError": "Failed to create file.",
+        "updateSuccess": "File updated successfully.",
+        "updateError": "Failed to update file."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "uploaded_by": "Uploaded by",
+        "select_user": "Select a user",
+        "category": "Category",
+        "storage_provider": "Storage provider",
+        "visibility": "Visibility",
+        "status": "Status",
+        "status_active": "Active",
+        "status_processing": "Processing",
+        "status_archived": "Archived",
+        "bucket_name": "Bucket",
+        "object_key": "Object key",
+        "original_file_name": "Original name",
+        "mime_type": "MIME type",
+        "size_bytes": "Size in bytes",
+        "checksum": "SHA256 Checksum",
+        "metadata": "Metadata",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_file": "Create file",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "category_required": "Category is required",
+        "provider_required": "Storage provider is required",
+        "visibility_required": "Visibility is required",
+        "status_required": "Status is required",
+        "bucket_required": "Bucket name is required",
+        "key_required": "Object key is required",
+        "filename_required": "Original name is required",
+        "mime_type_required": "MIME type is required",
+        "size_required": "Size is required"
+      }
+    },
+    "invoice_requests": {
+      "messages": {
+        "loadError": "Failed to load invoice requests.",
+        "createSuccess": "Request created successfully.",
+        "createError": "Failed to create request.",
+        "updateSuccess": "Request updated successfully.",
+        "updateError": "Failed to update request."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "requested_by": "Requested by",
+        "select_user": "Select a user",
+        "issued_document": "Issued document",
+        "select_document": "Select a document",
+        "status": "Status",
+        "status_open": "Open",
+        "status_processing": "Processing",
+        "status_issued": "Issued",
+        "status_cancelled": "Cancelled",
+        "fiscal_provider": "Fiscal provider",
+        "service_description": "Service description",
+        "service_amount": "Service amount",
+        "service_date": "Service date",
+        "provider_reference": "Provider reference",
+        "metadata": "Metadata",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_request": "Create request",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "customer_required": "Customer is required",
+        "status_required": "Status is required",
+        "description_required": "Service description is required",
+        "amount_required": "Service amount is required"
+      }
+    },
+    "issued_invoices": {
+      "messages": {
+        "loadError": "Failed to load issued invoices.",
+        "createSuccess": "Invoice created successfully.",
+        "createError": "Failed to create invoice.",
+        "updateSuccess": "Invoice updated successfully.",
+        "updateError": "Failed to update invoice."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "invoice_request": "Original Request",
+        "none": "None",
+        "provider": "Provider",
+        "provider_other": "Other",
+        "status": "Status",
+        "status_issued": "Issued",
+        "status_canceled": "Canceled",
+        "status_replaced": "Replaced",
+        "status_pending": "Pending",
+        "invoice_number": "Invoice Number",
+        "series": "Series",
+        "provider_reference": "Provider Reference",
+        "total_amount": "Total Amount",
+        "created_at": "Created at",
+        "issued_at": "Issued at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_invoice": "Create invoice",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "customer_required": "Customer is required",
+        "provider_required": "Provider is required",
+        "status_required": "Status is required",
+        "total_amount_required": "Total amount is required"
+      }
+    },
+    "payment_transactions": {
+      "messages": {
+        "loadError": "Failed to load payment transactions.",
+        "createSuccess": "Transaction created successfully.",
+        "createError": "Failed to create transaction.",
+        "updateSuccess": "Transaction updated successfully.",
+        "updateError": "Failed to update transaction."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "provider": "Provider",
+        "provider_manual": "Manual",
+        "payment_method": "Payment Method",
+        "method_credit_card": "Credit Card",
+        "method_boleto": "Boleto",
+        "method_transfer": "Bank Transfer",
+        "method_cash": "Cash",
+        "status": "Status",
+        "status_pending": "Pending",
+        "status_processing": "Processing",
+        "status_completed": "Completed",
+        "status_failed": "Failed",
+        "status_canceled": "Canceled",
+        "received_by": "Received by",
+        "none": "None",
+        "gross_amount": "Gross Amount",
+        "net_amount": "Net Amount",
+        "provider_reference": "Provider Reference",
+        "paid_at_input": "Payment Date",
+        "paid_at": "Paid at",
+        "created_at": "Created at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_transaction": "Create transaction",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "customer_required": "Customer is required",
+        "provider_required": "Provider is required",
+        "payment_method_required": "Payment method is required",
+        "status_required": "Status is required",
+        "gross_amount_required": "Gross amount is required"
+      }
+    },
+    "customer_users": {
+      "messages": {
+        "loadError": "Failed to load customer users.",
+        "createSuccess": "Customer user created successfully.",
+        "createError": "Failed to create customer user.",
+        "updateSuccess": "Customer user updated successfully.",
+        "updateError": "Failed to update customer user."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "customer_readonly": "Customer cannot be changed",
+        "user": "User",
+        "select_user": "Select a user",
+        "user_readonly": "User cannot be changed",
+        "portal_role": "Portal Role",
+        "role_admin": "Administrator",
+        "role_financial": "Financial",
+        "role_operational": "Operational",
+        "role_viewer": "Viewer",
+        "access_status": "Access Status",
+        "status_active": "Active",
+        "status_guest": "Guest",
+        "status_suspended": "Suspended",
+        "status_blocked": "Blocked",
+        "primary_contact": "Primary Contact",
+        "created_at": "Created at",
+        "invited_at": "Invited at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_link": "Create link",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "customer_required": "Customer is required",
+        "user_required": "User is required",
+        "portal_role_required": "Portal role is required",
+        "access_status_required": "Access status is required"
+      }
+    },
+    "storage_objects": {
+      "messages": {
+        "loadError": "Failed to load storage objects.",
+        "createSuccess": "Storage object created successfully.",
+        "createError": "Failed to create storage object.",
+        "updateSuccess": "Storage object updated successfully.",
+        "updateError": "Failed to update storage object."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "uploaded_by": "Uploaded by",
+        "none": "None",
+        "storage_provider": "Storage Provider",
+        "visibility": "Visibility",
+        "visibility_private": "Private",
+        "visibility_public": "Public",
+        "visibility_signed": "Signed URL",
+        "status": "Status",
+        "status_active": "Active",
+        "status_inactive": "Inactive",
+        "status_deleted": "Deleted",
+        "bucket_name": "Bucket",
+        "object_key": "Object Key",
+        "original_file_name": "Original Name",
+        "mime_type": "MIME Type",
+        "size_bytes": "Size (bytes)",
+        "checksum_sha256": "Checksum SHA256",
+        "created_at": "Created at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_file": "Create file",
+        "save_changes": "Save changes"
+      },
+      "validation": {
+        "company_required": "Company is required",
+        "storage_provider_required": "Provider is required",
+        "bucket_name_required": "Bucket is required",
+        "object_key_required": "Object key is required",
+        "file_name_required": "File name is required",
+        "mime_type_required": "MIME type is required",
+        "size_required": "Size is required",
+        "visibility_required": "Visibility is required",
+        "status_required": "Status is required"
+      }
+    },
+    "quickActions": {
+      "title": "Quick actions",
+      "reviewTickets": "Review open tickets and define priorities.",
+      "publishAnnouncements": "Publish pending announcements to customers.",
+      "updateProgress": "Update project progress snapshots."
+    },
+    "module": "Module",
+    "modules": {
+      "dashboard": {
+        "description": "Consolidated KPIs and operational visibility."
+      },
+      "projects": {
+        "description": "Track delivery, milestones, and project status."
+      },
+      "announcements": {
+        "description": "Manage communications sent to customers."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Adjust administrative parameters and internal policies."
+      }
+    },
+    "navbar": {
+      "search": {
+        "placeholder": "Search...",
+        "ariaLabel": "Search"
+      },
+      "profile": {
+        "ariaLabel": "Profile",
+        "avatarAlt": "User avatar",
+        "myAccount": "My account",
+        "settings": "Settings",
+        "logout": "Logout",
+        "defaultName": "Admin"
+      },
+      "activity": {
+        "title": "Activity",
+        "items": {
+          "ticketCreated": "New ticket created by John.",
+          "projectUpdated": "Project \"Aurora\" updated.",
+          "announcementsPending": "2 announcements pending publication."
+        }
+      }
+    },
+    "account": {
+      "section": "Account",
+      "title": "My account",
+      "description": "Basic data for the authenticated admin user.",
+      "profileTitle": "Profile",
+      "permissionsTitle": "Permissions",
+      "fields": {
+        "id": "ID",
+        "email": "E-mail",
+        "profile": "Profile"
+      },
+      "emptyRoles": "No assigned role.",
+      "goSettings": "Go to settings"
+    },
+    "sidebar": {
+      "dropdown": "Dropdown",
+      "avatarAlt": "User avatar",
+      "reports": "Reports",
+      "alerts": "Alerts",
+      "telemetry": "Telemetry",
+      "core": "Core",
+      "fieldOperations": "Field Operations",
+      "monitoring": "Monitoring",
+      "monitoringAndReports": "Monitoring & Reports",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "alertsHub": "Alerts Hub",
+      "reportsHub": "Reports Hub",
+      "debts": "Debts",
+      "documents": "Documents",
+      "payments": "Payments",
+      "customers": "Customers",
+      "audit": "Audit"
+    },
+    "dashboard": {
+      "search": {
+        "placeholder": "Type to Search...",
+        "ariaLabel": "Search"
+      },
+      "profile": {
+        "title": "Profile",
+        "myAccount": "My account",
+        "settings": "Settings",
+        "billing": "Billing",
+        "manageTeam": "Manage team",
+        "customisation": "Customisation",
+        "addTeamAccount": "Add team account",
+        "logout": "Logout"
+      },
+      "activity": {
+        "title": "Activity",
+        "mentionedYou": "mentioned you in last trends topic",
+        "requestedFeedback": "requested feedback on her design.",
+        "invitesYou": "invites you to review a file.",
+        "sharedUpdate": "has shared a project update.",
+        "wantsView": "wants to view your design project",
+        "inviteFromLink": "Invite from invite link",
+        "newTags": "new tags to Web Redesign",
+        "reply": "Reply",
+        "time": {
+          "minsAgo": "{n} Mins ago",
+          "hourAgo": "1 Hour ago",
+          "hoursAgo": "{n} Hours ago",
+          "daysAgo": "{n} Days ago"
+        }
+      },
+      "sidebar": {
+        "pages": "Pages",
+        "dashboard": "Dashboard",
+        "default": "Default",
+        "analytics": "Analytics",
+        "ecommerce": "eCommerce",
+        "accountSetting": "Account Setting",
+        "account": "Account",
+        "security": "Security",
+        "billingPlans": "Billing & Plans",
+        "notifications": "Notifications",
+        "connections": "Connections",
+        "misc": "Misc",
+        "error": "Error",
+        "underMaintenance": "Under Maintenance",
+        "authentications": "Authentications",
+        "loginBasic": "Login - Basic",
+        "loginCover": "Login - Cover",
+        "registerBasic": "Register - Basic",
+        "registerCover": "Register - Cover",
+        "forgotPasswordBasic": "Forgot-password - Basic",
+        "forgotPasswordCover": "Forgot-password - Cover",
+        "faq": "FAQ",
+        "pricing": "Pricing",
+        "formsTables": "Forms & Tables",
+        "formValidation": "Form Validation",
+        "dataTables": "DataTables",
+        "basic": "Basic",
+        "advanced": "Advanced",
+        "extensions": "Extensions",
+        "applications": "Applications",
+        "user": "User",
+        "list": "List",
+        "view": "View",
+        "rolesPermissions": "Roles & Permissions",
+        "roles": "Roles",
+        "permission": "Permission",
+        "order": "Order",
+        "orderList": "Order List",
+        "orderDetails": "Order Details",
+        "orderTracking": "Order Tracking",
+        "vendor": "Vendor",
+        "vendorList": "Vendor List",
+        "vendorCreate": "Vendor Create",
+        "vendorDetails": "Vendor Details"
+      },
+      "workspace": {
+        "title": "Workspace",
+        "flyonui": "FlyonUI"
+      }
+    },
+    "projects": {
+      "types": {
+        "residential": "Residential",
+        "commercial": "Commercial",
+        "mixed": "Mixed",
+        "lot": "Land lot"
+      },
+      "status": {
+        "planning": "Planning",
+        "inProgress": "In progress",
+        "paused": "Paused",
+        "completed": "Completed"
+      },
+      "messages": {
+        "loadError": "Failed to load projects.",
+        "createSuccess": "Project created successfully.",
+        "createError": "Failed to create project.",
+        "updateSuccess": "Project updated successfully.",
+        "updateError": "Failed to update project."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Projects",
+          "title": "Projects"
+        },
+        "actions": {
+          "new": "New",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Active",
+          "source": "Source",
+          "sourceDetail": "List integrated with endpoint"
+        },
+        "table": {
+          "name": "Name",
+          "code": "Code",
+          "status": "Status",
+          "actions": "@:common.table.actions",
+          "empty": "No projects loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Projects",
+          "title": "New project"
+        },
+        "actions": {
+          "submit": "Create project"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Projects",
+          "title": "Edit project"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Projects",
+          "title": "Project details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "sections": {
+          "identification": "Identification",
+          "classification": "Classification",
+          "timeline": "Timeline",
+          "address": "Address"
+        },
+        "fields": {
+          "name": "Name",
+          "code": "Code",
+          "slug": "Slug",
+          "companyId": "Company ID",
+          "description": "Description",
+          "type": "Type",
+          "status": "Status",
+          "updatedAt": "Updated at",
+          "salesStartAt": "Sales Start",
+          "plannedStartAt": "Planned Start",
+          "plannedDeliveryAt": "Planned Delivery",
+          "actualStartAt": "Actual Start",
+          "actualDeliveryAt": "Actual Delivery",
+          "city": "City",
+          "state": "State",
+          "neighborhood": "Neighborhood",
+          "streetAddress": "Street address",
+          "postalCode": "Postal code"
+        },
+        "empty": "Project not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "classification": "Classification",
+          "timeline": "Timeline",
+          "location": "Location"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "code": {
+            "label": "Code"
+          },
+          "slug": {
+            "label": "Slug"
+          },
+          "name": {
+            "label": "Name"
+          },
+          "description": {
+            "label": "Description"
+          },
+          "projectType": {
+            "label": "Project type",
+            "options": {
+              "residential": "Residential",
+              "commercial": "Commercial",
+              "mixed": "Mixed",
+              "lot": "Land lot"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "planning": "Planning",
+              "inProgress": "In progress",
+              "paused": "Paused",
+              "completed": "Completed"
+            }
+          },
+          "coverPhotoId": {
+            "label": "Cover Photo ID"
+          },
+          "salesStartAt": {
+            "label": "Sales Start"
+          },
+          "plannedStartAt": {
+            "label": "Planned Start"
+          },
+          "plannedDeliveryAt": {
+            "label": "Planned Delivery"
+          },
+          "actualStartAt": {
+            "label": "Actual Start"
+          },
+          "actualDeliveryAt": {
+            "label": "Actual Delivery"
+          },
+          "city": {
+            "label": "City"
+          },
+          "state": {
+            "label": "State"
+          },
+          "neighborhood": {
+            "label": "Neighborhood"
+          },
+          "streetAddress": {
+            "label": "Street address"
+          },
+          "postalCode": {
+            "label": "Postal code"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "references": {
+      "project": {
+        "placeholder": "Select a project",
+        "loadError": "Failed to load project options."
+      },
+      "company": {
+        "placeholder": "Select a company",
+        "loadError": "Failed to load company options."
+      },
+      "customer": {
+        "placeholder": "Select a customer",
+        "loadError": "Failed to load customer options."
+      },
+      "unit": {
+        "placeholder": "Select a unit",
+        "loadError": "Failed to load unit options."
+      },
+      "stage": {
+        "placeholder": "Select a stage",
+        "loadError": "Failed to load stage options."
+      },
+      "user": {
+        "placeholder": "Select a user",
+        "loadError": "Failed to load user options."
+      },
+      "ticket": {
+        "placeholder": "Select a ticket",
+        "loadError": "Failed to load ticket options."
+      },
+      "photoAlbum": {
+        "placeholder": "Select a photo album",
+        "loadError": "Failed to load photo album options."
+      },
+      "status": {
+        "project": {
+          "planning": "Planning",
+          "inProgress": "In progress",
+          "paused": "Paused",
+          "completed": "Completed"
+        },
+        "stage": {
+          "planning": "Planning",
+          "inProgress": "In Progress",
+          "paused": "Paused",
+          "done": "Done"
+        },
+        "unit": {
+          "planning": "Planning",
+          "available": "Available",
+          "reserved": "Reserved",
+          "sold": "Sold",
+          "delivered": "Delivered"
+        },
+        "ticket": {
+          "open": "Open",
+          "inProgress": "In Progress",
+          "waitingCustomer": "Waiting Customer",
+          "closed": "Closed"
+        },
+        "company": {
+          "active": "Active",
+          "suspended": "Suspended",
+          "archived": "Archived"
+        },
+        "customer": {
+          "lead": "Lead",
+          "invited": "Invited",
+          "active": "Active",
+          "inactive": "Inactive"
+        }
+      },
+      "priority": {
+        "ticket": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "urgent": "Urgent"
+        }
+      },
+      "type": {
+        "project": {
+          "residential": "Residential",
+          "commercial": "Commercial",
+          "mixed": "Mixed",
+          "lot": "Land lot"
+        },
+        "unit": {
+          "apartment": "Apartment",
+          "house": "House"
+        },
+        "document": {
+          "contract": "Contract",
+          "blueprint": "Blueprint",
+          "permit": "Permit",
+          "other": "Other"
+        },
+        "announcement": {
+          "general": "General",
+          "urgent": "Urgent",
+          "update": "Update"
+        }
+      }
+    },
+    "resourceForm": {
+      "selectPlaceholder": "Select",
+      "saving": "@:common.actions.saving"
+    },
+    "resourceCrud": {
+      "section": "Admin / {resource}",
+      "new": {
+        "title": "New record",
+        "description": "Creating item at",
+        "submit": "Create"
+      },
+      "show": {
+        "title": "Record details",
+        "id": "ID",
+        "edit": "@:common.actions.edit",
+        "notFound": "Record not found."
+      },
+      "edit": {
+        "title": "Edit record",
+        "submit": "@:common.actions.saveChanges"
+      },
+      "messages": {
+        "createSuccess": "{resource} created successfully.",
+        "createError": "Failed to create {resource}.",
+        "loadDetailsError": "Failed to load record details.",
+        "loadError": "Failed to load record.",
+        "updateSuccess": "Record updated successfully.",
+        "updateError": "Failed to update record."
+      }
+    },
+    "settings": {
+      "header": {
+        "section": "Admin / Settings",
+        "title": "Dashboard settings",
+        "description": "Area to centralize administrative parameters, operational policies, and environment preferences."
+      },
+      "activeGuidelines": {
+        "title": "Active guidelines",
+        "items": {
+          "rbac": "RBAC enabled for administrative routes.",
+          "announcements": "Announcement publishing with notification trigger.",
+          "audit": "Audit logging for critical mutations."
+        }
+      },
+      "nextAdjustments": {
+        "title": "Next adjustments",
+        "items": {
+          "permissions": "Permissions screen by role profile.",
+          "integrations": "External integrations configuration.",
+          "sla": "SLA parameters for tickets."
+        }
+      }
+    },
+    "resourcePage": {
+      "actions": {
+        "new": "New",
+        "refresh": "@:common.actions.refresh"
+      },
+      "cards": {
+        "records": "Records",
+        "endpoint": "Endpoint",
+        "mode": "Mode",
+        "modeValue": "Administrative listing."
+      },
+      "table": {
+        "actions": "@:common.table.actions",
+        "show": "@:common.actions.show",
+        "edit": "@:common.actions.edit",
+        "empty": "No records loaded."
+      },
+      "defaults": {
+        "name": "Name",
+        "status": "Status"
+      },
+      "messages": {
+        "loadError": "Failed to load {resource}."
+      }
+    },
+    "units": {
+      "status": {
+        "available": "Available",
+        "reserved": "Reserved",
+        "sold": "Sold",
+        "blocked": "Blocked"
+      },
+      "messages": {
+        "loadError": "Failed to load units.",
+        "createSuccess": "Unit created successfully.",
+        "createError": "Failed to create unit.",
+        "updateSuccess": "Unit updated successfully.",
+        "updateError": "Failed to update unit."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Units",
+          "title": "Units"
+        },
+        "actions": {
+          "new": "New unit",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "available": "Available",
+          "avgPrivateArea": "Avg private area"
+        },
+        "table": {
+          "code": "Code",
+          "projectId": "Project",
+          "unitLabel": "Unit label",
+          "status": "Status",
+          "privateArea": "Private area",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No units loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Units",
+          "title": "New unit"
+        },
+        "actions": {
+          "submit": "Create unit"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Units",
+          "title": "Edit unit"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Units",
+          "title": "Unit details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Unit not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "classification": "Classification",
+          "metadata": "Metadata"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "code": {
+            "label": "Code"
+          },
+          "tower": {
+            "label": "Tower"
+          },
+          "block": {
+            "label": "Block"
+          },
+          "floorLabel": {
+            "label": "Floor"
+          },
+          "unitLabel": {
+            "label": "Unit label"
+          },
+          "unitType": {
+            "label": "Unit type",
+            "options": {
+              "apartment": "Apartment",
+              "house": "House",
+              "office": "Office",
+              "store": "Store"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "available": "Available",
+              "reserved": "Reserved",
+              "sold": "Sold",
+              "blocked": "Blocked"
+            }
+          },
+          "privateArea": {
+            "label": "Private area"
+          },
+          "totalArea": {
+            "label": "Total area"
+          },
+          "bedrooms": {
+            "label": "Bedrooms"
+          },
+          "bathrooms": {
+            "label": "Bathrooms"
+          },
+          "parkingSpots": {
+            "label": "Parking spots"
+          },
+          "handoverAt": {
+            "label": "Handover at"
+          },
+          "metadataJson": {
+            "label": "Metadata JSON",
+            "placeholder": "Unit metadata JSON"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "customers": {
+      "status": {
+        "lead": "Lead",
+        "invited": "Invited",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "origin": {
+        "portal": "Portal",
+        "salesDesk": "Sales desk",
+        "import": "Import",
+        "support": "Support"
+      },
+      "messages": {
+        "loadError": "Failed to load customers.",
+        "createSuccess": "Customer created successfully.",
+        "createError": "Failed to create customer.",
+        "updateSuccess": "Customer updated successfully.",
+        "updateError": "Failed to update customer."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Customers",
+          "title": "Customers"
+        },
+        "actions": {
+          "new": "New customer",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Active",
+          "invited": "Invited"
+        },
+        "table": {
+          "customerCode": "Code",
+          "userId": "User ID",
+          "status": "Status",
+          "origin": "Origin",
+          "lastAccess": "Last access",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No customers loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Customers",
+          "title": "New customer"
+        },
+        "actions": {
+          "submit": "Create customer"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Customers",
+          "title": "Edit customer"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Customers",
+          "title": "Customer details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Customer not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "timeline": "Timeline",
+          "security": "Security"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "userId": {
+            "label": "User ID"
+          },
+          "customerCode": {
+            "label": "Customer code"
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "lead": "Lead",
+              "invited": "Invited",
+              "active": "Active",
+              "inactive": "Inactive"
+            }
+          },
+          "origin": {
+            "label": "Origin",
+            "options": {
+              "portal": "Portal",
+              "salesDesk": "Sales desk",
+              "import": "Import",
+              "support": "Support"
+            }
+          },
+          "lgpdConsentAt": {
+            "label": "LGPD consent at"
+          },
+          "invitedAt": {
+            "label": "Invited at"
+          },
+          "activatedAt": {
+            "label": "Activated at"
+          },
+          "lastPortalAccessAt": {
+            "label": "Last portal access at"
+          },
+          "encryptionKeyVersion": {
+            "label": "Encryption key version"
+          },
+          "internalNotesEncryptedRaw": {
+            "label": "Encrypted internal notes",
+            "placeholder": "Base64 or JSON byte array"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "stages": {
+      "status": {
+        "planning": "Planning",
+        "inProgress": "In progress",
+        "paused": "Paused",
+        "done": "Done"
+      },
+      "messages": {
+        "loadError": "Failed to load stages.",
+        "createSuccess": "Stage created successfully.",
+        "createError": "Failed to create stage.",
+        "updateSuccess": "Stage updated successfully.",
+        "updateError": "Failed to update stage."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Stages",
+          "title": "Construction stages"
+        },
+        "actions": {
+          "new": "New stage",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "inProgress": "In progress",
+          "avgProgress": "Avg progress"
+        },
+        "table": {
+          "name": "Name",
+          "status": "Status",
+          "progress": "Progress",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No stages loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Stages",
+          "title": "New stage"
+        },
+        "actions": {
+          "submit": "Create stage"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Stages",
+          "title": "Edit stage"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Stages",
+          "title": "Stage details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Stage not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "execution": "Execution"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "code": {
+            "label": "Code"
+          },
+          "name": {
+            "label": "Name"
+          },
+          "description": {
+            "label": "Description"
+          },
+          "position": {
+            "label": "Position"
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "planning": "Planning",
+              "inProgress": "In progress",
+              "paused": "Paused",
+              "done": "Done"
+            }
+          },
+          "plannedStartAt": {
+            "label": "Planned start at"
+          },
+          "plannedEndAt": {
+            "label": "Planned end at"
+          },
+          "actualStartAt": {
+            "label": "Actual start at"
+          },
+          "actualEndAt": {
+            "label": "Actual end at"
+          },
+          "progressPercentage": {
+            "label": "Progress (%)"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "customerUnits": {
+      "relationshipType": {
+        "owner": "Owner",
+        "spouse": "Spouse",
+        "tenant": "Tenant",
+        "proxy": "Proxy"
+      },
+      "accessStatus": {
+        "active": "Active",
+        "pending": "Pending",
+        "revoked": "Revoked"
+      },
+      "messages": {
+        "loadError": "Failed to load customer-unit links.",
+        "createSuccess": "Customer-unit link created successfully.",
+        "createError": "Failed to create customer-unit link.",
+        "updateSuccess": "Customer-unit link updated successfully.",
+        "updateError": "Failed to update customer-unit link."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Customer-Unit",
+          "title": "Customer-Unit Links"
+        },
+        "actions": {
+          "new": "New link",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Active",
+          "primary": "Primary"
+        },
+        "table": {
+          "customerId": "Customer ID",
+          "unitId": "Unit ID",
+          "relationshipType": "Relationship",
+          "accessStatus": "Access",
+          "primary": "Primary",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No links loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Customer-Unit",
+          "title": "New customer-unit link"
+        },
+        "actions": {
+          "submit": "Create link"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Customer-Unit",
+          "title": "Edit customer-unit link"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Customer-Unit",
+          "title": "Link details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Link not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "relationship": "Relationship and access"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "customerId": {
+            "label": "Customer ID"
+          },
+          "unitId": {
+            "label": "Unit ID"
+          },
+          "relationshipType": {
+            "label": "Relationship type",
+            "options": {
+              "owner": "Owner",
+              "spouse": "Spouse",
+              "tenant": "Tenant",
+              "proxy": "Proxy"
+            }
+          },
+          "accessStatus": {
+            "label": "Access status",
+            "options": {
+              "active": "Active",
+              "pending": "Pending",
+              "revoked": "Revoked"
+            }
+          },
+          "isPrimary": {
+            "label": "Primary link"
+          },
+          "grantedBy": {
+            "label": "Granted by"
+          },
+          "startsAt": {
+            "label": "Access starts at"
+          },
+          "endsAt": {
+            "label": "Access ends at"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "timelineEvents": {
+      "eventType": {
+        "update": "Update",
+        "milestone": "Milestone",
+        "issue": "Issue",
+        "delivery": "Delivery"
+      },
+      "visibility": {
+        "internal": "Internal",
+        "customer": "Customer",
+        "public": "Public"
+      },
+      "messages": {
+        "loadError": "Failed to load timeline events.",
+        "createSuccess": "Event created successfully.",
+        "createError": "Failed to create event.",
+        "updateSuccess": "Event updated successfully.",
+        "updateError": "Failed to update event."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Timeline",
+          "title": "Timeline events"
+        },
+        "actions": {
+          "new": "New event",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "customerVisible": "Customer visible",
+          "published": "Published"
+        },
+        "table": {
+          "title": "Title",
+          "projectId": "Project",
+          "eventType": "Type",
+          "visibility": "Visibility",
+          "occurredAt": "Occurred at",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No events loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Timeline",
+          "title": "New timeline event"
+        },
+        "actions": {
+          "submit": "Create event"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Timeline",
+          "title": "Edit timeline event"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Timeline",
+          "title": "Event details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Event not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "content": "Content"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "constructionStageId": {
+            "label": "Stage ID"
+          },
+          "eventType": {
+            "label": "Event type",
+            "options": {
+              "update": "Update",
+              "milestone": "Milestone",
+              "issue": "Issue",
+              "delivery": "Delivery"
+            }
+          },
+          "visibility": {
+            "label": "Visibility",
+            "options": {
+              "internal": "Internal",
+              "customer": "Customer",
+              "public": "Public"
+            }
+          },
+          "title": {
+            "label": "Title"
+          },
+          "body": {
+            "label": "Body"
+          },
+          "occurredAt": {
+            "label": "Occurred at"
+          },
+          "publishedAt": {
+            "label": "Published at"
+          },
+          "createdBy": {
+            "label": "Created by"
+          },
+          "metadataJson": {
+            "label": "Metadata JSON",
+            "placeholder": "Event metadata JSON"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "progressSnapshots": {
+      "messages": {
+        "loadError": "Failed to load progress snapshots.",
+        "createSuccess": "Snapshot created successfully.",
+        "createError": "Failed to create snapshot.",
+        "updateSuccess": "Snapshot updated successfully.",
+        "updateError": "Failed to update snapshot."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Progress",
+          "title": "Progress snapshots"
+        },
+        "actions": {
+          "new": "New snapshot",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "avgProgress": "Avg progress",
+          "withRisks": "With risks"
+        },
+        "table": {
+          "projectId": "Project",
+          "stageId": "Stage",
+          "referenceDate": "Reference",
+          "progress": "Progress",
+          "createdBy": "Created by",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No snapshots loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Progress",
+          "title": "New progress snapshot"
+        },
+        "actions": {
+          "submit": "Create snapshot"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Progress",
+          "title": "Edit progress snapshot"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Progress",
+          "title": "Snapshot details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Snapshot not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "report": "Progress report"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "constructionStageId": {
+            "label": "Stage ID"
+          },
+          "referenceDate": {
+            "label": "Reference date"
+          },
+          "progressPercentage": {
+            "label": "Progress (%)"
+          },
+          "summary": {
+            "label": "Summary"
+          },
+          "risks": {
+            "label": "Risks"
+          },
+          "nextSteps": {
+            "label": "Next steps"
+          },
+          "metricsJson": {
+            "label": "Metrics JSON",
+            "placeholder": "Aggregated metrics JSON"
+          },
+          "createdBy": {
+            "label": "Created by"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "announcements": {
+      "messages": {
+        "loadError": "Failed to load announcements.",
+        "createSuccess": "Announcement created successfully.",
+        "createError": "Failed to create announcement.",
+        "updateSuccess": "Announcement updated successfully.",
+        "updateError": "Failed to update announcement.",
+        "publishSuccess": "Announcement published and notifications emitted.",
+        "publishError": "Failed to publish announcement."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Announcements",
+          "title": "Announcements"
+        },
+        "actions": {
+          "new": "New announcement",
+          "refresh": "@:common.actions.refresh",
+          "publish": "Publish"
+        },
+        "metrics": {
+          "total": "Total",
+          "published": "Published",
+          "drafts": "Drafts"
+        },
+        "list": {
+          "priority": "priority",
+          "status": "status",
+          "published": "published",
+          "draft": "draft",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No announcements loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Announcements",
+          "title": "New announcement"
+        },
+        "actions": {
+          "submit": "Create announcement"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Announcements",
+          "title": "Edit announcement"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Announcements",
+          "title": "Announcement details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Announcement not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "content": "Content"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "priority": {
+            "label": "Priority",
+            "options": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High"
+            }
+          },
+          "visibility": {
+            "label": "Visibility",
+            "options": {
+              "internal": "Internal",
+              "customer": "Customer",
+              "public": "Public"
+            }
+          },
+          "title": {
+            "label": "Title"
+          },
+          "body": {
+            "label": "Body"
+          },
+          "publishedAt": {
+            "label": "Published at"
+          },
+          "expiresAt": {
+            "label": "Expires at"
+          },
+          "createdBy": {
+            "label": "Created by"
+          },
+          "metadataJson": {
+            "label": "Metadata JSON",
+            "placeholder": "Announcement metadata JSON"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "documents": {
+      "messages": {
+        "loadError": "Failed to load documents.",
+        "createSuccess": "Document created successfully.",
+        "createError": "Failed to create document.",
+        "updateSuccess": "Document updated successfully.",
+        "updateError": "Failed to update document."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Documents",
+          "title": "Documents"
+        },
+        "actions": {
+          "new": "New document",
+          "refresh": "@:common.actions.refresh"
+        },
+        "table": {
+          "title": "Title",
+          "projectId": "Project",
+          "category": "Category",
+          "visibility": "Visibility",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No documents loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Documents",
+          "title": "New document"
+        },
+        "actions": {
+          "submit": "Create document"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Documents",
+          "title": "Edit document"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Documents",
+          "title": "Document details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Document not found."
+      },
+      "form": {
+        "error_title": "Error",
+        "id": "ID",
+        "company": "Company",
+        "select_company": "Select a company",
+        "customer": "Customer",
+        "select_customer": "Select a customer",
+        "file": "File",
+        "select_file": "Select a file",
+        "uploaded_by": "Uploaded by",
+        "select_user": "Select a user",
+        "type": "Type",
+        "status": "Status",
+        "status_draft": "Draft",
+        "status_published": "Published",
+        "status_archived": "Archived",
+        "title": "Title",
+        "description": "Description",
+        "reference_date": "Reference date",
+        "visible_to_customer": "Visible to customer",
+        "external_reference": "External reference",
+        "metadata": "Metadata",
+        "created_at": "Created at",
+        "updated_at": "Updated at",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "create_document": "Create document",
+        "save_changes": "Save changes"
+      }
+    },
+    "tickets": {
+      "status": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "waitingCustomer": "Waiting customer",
+        "closed": "Closed"
+      },
+      "messages": {
+        "loadError": "Failed to load tickets.",
+        "createSuccess": "Ticket created successfully.",
+        "createError": "Failed to create ticket.",
+        "updateSuccess": "Ticket updated successfully.",
+        "updateError": "Failed to update ticket."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Tickets",
+          "title": "Tickets"
+        },
+        "actions": {
+          "new": "New ticket",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "open": "Open",
+          "highPriority": "High priority"
+        },
+        "list": {
+          "status": "status",
+          "priority": "priority",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No tickets loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Tickets",
+          "title": "New ticket"
+        },
+        "actions": {
+          "submit": "Create ticket"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Tickets",
+          "title": "Edit ticket"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Tickets",
+          "title": "Ticket details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Ticket not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "messages": "Message and audit"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "unitId": {
+            "label": "Unit ID"
+          },
+          "customerId": {
+            "label": "Customer ID"
+          },
+          "openedByUserId": {
+            "label": "Opened by User ID"
+          },
+          "assignedToUserId": {
+            "label": "Assigned to User ID"
+          },
+          "category": {
+            "label": "Category",
+            "options": {
+              "support": "Support",
+              "finance": "Finance",
+              "technical": "Technical",
+              "other": "Other"
+            }
+          },
+          "priority": {
+            "label": "Priority",
+            "options": {
+              "low": "Low",
+              "medium": "Medium",
+              "high": "High",
+              "urgent": "Urgent"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "open": "Open",
+              "inProgress": "In progress",
+              "waitingCustomer": "Waiting customer",
+              "closed": "Closed"
+            }
+          },
+          "subject": {
+            "label": "Subject"
+          },
+          "initialMessageEncryptedRaw": {
+            "label": "Encrypted initial message",
+            "placeholder": "Base64 or JSON byte array"
+          },
+          "encryptionKeyVersion": {
+            "label": "Encryption key version"
+          },
+          "lastCustomerMessageAt": {
+            "label": "Last customer message at"
+          },
+          "lastStaffMessageAt": {
+            "label": "Last staff message at"
+          },
+          "closedAt": {
+            "label": "Closed at"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "notifications": {
+      "messages": {
+        "loadError": "Failed to load notifications.",
+        "createSuccess": "Notification created successfully.",
+        "createError": "Failed to create notification.",
+        "updateSuccess": "Notification updated successfully.",
+        "updateError": "Failed to update notification."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Notifications",
+          "title": "Notifications"
+        },
+        "actions": {
+          "new": "New notification",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "queued": "Queued",
+          "failed": "Failed"
+        },
+        "list": {
+          "channel": "channel",
+          "status": "status",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No notifications loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Notifications",
+          "title": "New notification"
+        },
+        "actions": {
+          "submit": "Create notification"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Notifications",
+          "title": "Edit notification"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Notifications",
+          "title": "Notification details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Notification not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "content": "Content",
+          "schedule": "Schedule and delivery"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "userId": {
+            "label": "User ID"
+          },
+          "customerId": {
+            "label": "Customer ID"
+          },
+          "channel": {
+            "label": "Channel",
+            "options": {
+              "inApp": "In-app",
+              "email": "Email",
+              "sms": "SMS",
+              "push": "Push"
+            }
+          },
+          "notificationType": {
+            "label": "Notification type",
+            "options": {
+              "general": "General",
+              "system": "System",
+              "ticket": "Ticket",
+              "announcement": "Announcement"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "queued": "Queued",
+              "sent": "Sent",
+              "read": "Read",
+              "failed": "Failed"
+            }
+          },
+          "encryptionKeyVersion": {
+            "label": "Encryption key version"
+          },
+          "targetValidation": "User ID or Customer ID must be set.",
+          "title": {
+            "label": "Title"
+          },
+          "bodyEncryptedRaw": {
+            "label": "Encrypted body",
+            "placeholder": "Base64 or JSON byte array"
+          },
+          "payloadJson": {
+            "label": "Payload JSON",
+            "placeholder": "Notification extra data JSON"
+          },
+          "dedupeKey": {
+            "label": "Deduplication key"
+          },
+          "scheduledAt": {
+            "label": "Scheduled at"
+          },
+          "sentAt": {
+            "label": "Sent at"
+          },
+          "readAt": {
+            "label": "Read at"
+          },
+          "failedAt": {
+            "label": "Failed at"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "photoAlbums": {
+      "messages": {
+        "loadError": "Failed to load photo albums.",
+        "createSuccess": "Album created successfully.",
+        "createError": "Failed to create album.",
+        "updateSuccess": "Album updated successfully.",
+        "updateError": "Failed to update album."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Albums",
+          "title": "Photo albums"
+        },
+        "actions": {
+          "new": "New album",
+          "refresh": "@:common.actions.refresh"
+        },
+        "table": {
+          "title": "Title",
+          "projectId": "Project",
+          "visibility": "Visibility",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No albums loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Albums",
+          "title": "New album"
+        },
+        "actions": {
+          "submit": "Create album"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Albums",
+          "title": "Edit album"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Albums",
+          "title": "Album details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Album not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "content": "Content"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "constructionStageId": {
+            "label": "Stage ID"
+          },
+          "createdBy": {
+            "label": "Created by"
+          },
+          "visibility": {
+            "label": "Visibility",
+            "options": {
+              "internal": "Internal",
+              "customer": "Customer",
+              "public": "Public"
+            }
+          },
+          "title": {
+            "label": "Title"
+          },
+          "description": {
+            "label": "Description"
+          },
+          "publishedAt": {
+            "label": "Published at"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "photos": {
+      "messages": {
+        "loadError": "Failed to load photos.",
+        "createSuccess": "Photo created successfully.",
+        "createError": "Failed to create photo.",
+        "updateSuccess": "Photo updated successfully.",
+        "updateError": "Failed to update photo."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Photos",
+          "title": "Photos"
+        },
+        "actions": {
+          "new": "New photo",
+          "refresh": "@:common.actions.refresh"
+        },
+        "table": {
+          "originalFilename": "File",
+          "albumId": "Album",
+          "sizeBytes": "Size",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No photos loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Photos",
+          "title": "New photo"
+        },
+        "actions": {
+          "submit": "Create photo"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Photos",
+          "title": "Edit photo"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Photos",
+          "title": "Photo details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Photo not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "file": "File and metadata"
+        },
+        "fields": {
+          "companyId": {
+            "label": "Company ID"
+          },
+          "projectId": {
+            "label": "Project ID"
+          },
+          "albumId": {
+            "label": "Album ID"
+          },
+          "constructionStageId": {
+            "label": "Stage ID"
+          },
+          "uploadFile": {
+            "label": "Pick a file"
+          },
+          "storageKey": {
+            "label": "Storage Key"
+          },
+          "thumbnailStorageKey": {
+            "label": "Thumbnail Storage Key"
+          },
+          "originalFilename": {
+            "label": "Original filename"
+          },
+          "mimeType": {
+            "label": "MIME type"
+          },
+          "sizeBytes": {
+            "label": "Size (bytes)"
+          },
+          "checksumSha256": {
+            "label": "Checksum SHA-256"
+          },
+          "caption": {
+            "label": "Caption"
+          },
+          "capturedAt": {
+            "label": "Captured at"
+          },
+          "publishedAt": {
+            "label": "Published at"
+          },
+          "uploadedBy": {
+            "label": "Uploaded by"
+          },
+          "metadataJson": {
+            "label": "Metadata JSON",
+            "placeholder": "Photo metadata JSON"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    },
+    "ticketMessages": {
+      "messages": {
+        "loadError": "Failed to load ticket messages.",
+        "createSuccess": "Message created successfully.",
+        "createError": "Failed to create message.",
+        "updateSuccess": "Message updated successfully.",
+        "updateError": "Failed to update message."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Messages",
+          "title": "Ticket messages"
+        },
+        "actions": {
+          "new": "New message",
+          "refresh": "@:common.actions.refresh"
+        },
+        "list": {
+          "ticket": "ticket",
+          "attachments": "attachments",
+          "internalOnly": "internal",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No messages loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Messages",
+          "title": "New message"
+        },
+        "actions": {
+          "submit": "Create message"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Messages",
+          "title": "Edit message"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Messages",
+          "title": "Message details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Message not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "message": "Message"
+        },
+        "fields": {
+          "ticketId": {
+            "label": "Ticket ID"
+          },
+          "senderUserId": {
+            "label": "Sender User ID"
+          },
+          "senderCustomerId": {
+            "label": "Sender Customer ID"
+          },
+          "messageFormat": {
+            "label": "Message format",
+            "options": {
+              "plain": "Plain text",
+              "markdown": "Markdown",
+              "html": "HTML"
+            }
+          },
+          "attachmentCount": {
+            "label": "Attachment count"
+          },
+          "encryptionKeyVersion": {
+            "label": "Encryption key version"
+          },
+          "createdAt": {
+            "label": "Created at"
+          },
+          "internalOnly": {
+            "label": "Internal only"
+          },
+          "messageEncryptedRaw": {
+            "label": "Encrypted message",
+            "placeholder": "Base64 or JSON byte array"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
     }
+  },
+  "portal": {
+    "common": {
+      "actions": {
+        "refresh": "@:common.actions.refresh",
+        "show": "@:common.actions.show",
+        "edit": "@:common.actions.edit",
+        "new": "@:common.actions.new",
+        "save": "@:common.save",
+        "submit": "@:common.actions.submit",
+        "cancel": "@:common.actions.cancel",
+        "back": "@:common.actions.back",
+        "send": "@:common.actions.send"
+      },
+      "status": {
+        "planning": "Planning",
+        "inProgress": "In Progress",
+        "paused": "Paused",
+        "completed": "Completed",
+        "open": "Open",
+        "waiting": "Waiting",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "empty": "No records found.",
+      "error": "Failed to load data."
+    },
+    "dashboard": {
+      "cards": {
+        "projects": "My Projects",
+        "events": "Recent Events",
+        "photos": "Published Photos"
+      }
+    },
+    "projects": {
+      "title": "My Projects",
+      "description": "Track all your developments and construction works.",
+      "metrics": {
+        "total": "Total",
+        "active": "In Progress",
+        "completed": "Completed"
+      },
+      "table": {
+        "name": "Name",
+        "code": "Code",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "details": {
+        "title": "Project Details",
+        "info": "General Information",
+        "description": "Description"
+      },
+      "fields": {
+        "startDate": "Start Date",
+        "expectedEnd": "Expected End"
+      }
+    },
+    "timeline": {
+      "title": "Timeline Events",
+      "description": "Track the history of events and updates for your projects."
+    },
+    "photos": {
+      "title": "Photo Gallery",
+      "description": "Track construction progress through published photos.",
+      "metrics": {
+        "total": "Total Photos",
+        "albums": "Albums",
+        "lastUpdate": "Last Update"
+      }
+    },
+    "documents": {
+      "metrics": {
+        "total": "Total",
+        "size": "Total Size",
+        "recent": "Recent"
+      },
+      "table": {
+        "document": "Document",
+        "type": "Type",
+        "size": "Size",
+        "date": "Date"
+      }
+    },
+    "announcements": {
+      "title": "Announcements and Notifications",
+      "description": "Stay up to date with the latest news and communications.",
+      "metrics": {
+        "total": "Total",
+        "unread": "Unread",
+        "important": "Important"
+      }
+    },
+    "tickets": {
+      "title": "Support Tickets",
+      "description": "Track your support requests and inquiries.",
+      "metrics": {
+        "total": "Total",
+        "open": "Open",
+        "inProgress": "In Progress",
+        "resolved": "Resolved"
+      },
+      "table": {
+        "subject": "Subject",
+        "status": "Status",
+        "priority": "Priority",
+        "createdAt": "Created at"
+      },
+      "new": {
+        "title": "New Ticket",
+        "description": "Create a new support ticket for our team.",
+        "subject": "Subject",
+        "priority": "Priority",
+        "body": "Description",
+        "submit": "Create Ticket"
+      },
+      "details": {
+        "title": "Ticket Details",
+        "history": "History",
+        "addMessage": "Add message",
+        "info": "Information"
+      }
+    }
+  },
+  "proxy": {
+    "unavailable": "Backend API unavailable",
+    "unavailableForAuthSession": "Backend API unavailable for auth session",
+    "unavailableForAuthRefresh": "Backend API unavailable for auth refresh"
   }
 }

@@ -1,0 +1,229 @@
+{
+  "admin": {
+    "section": "Administración",
+    "title": "Panel",
+    "sidebar": {
+      "closeSidebar": "Cerrar barra lateral",
+      "permissions": "Permisos",
+      "sidebar": "Barra lateral",
+      "close": "Cerrar",
+      "admin": "Admin",
+      "defaultUser": "admin&#64;ejemplo.com",
+      "apiDocs": "Documentación API",
+      "dashboard": "Panel",
+      "default": "Visión general",
+      "coreResources": "Estructura Organizacional",
+      "operations": "Operaciones",
+      "financial": "Financiero",
+      "management": "Gestión",
+      "quickLinks": "Enlaces rápidos",
+      "workspace": "Espacio de trabajo",
+      "openApiDocs": "Abrir docs API",
+      "users": "Usuarios",
+      "roles": "Roles",
+      "auditLogs": "Logs de Auditoria",
+      "portal": "Portal"
+    },
+    "statusLabels": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "pending": "Pendiente",
+      "archived": "Archivado",
+      "inProgress": "En progreso",
+      "completed": "Completado",
+      "cancelled": "Cancelado",
+      "paid": "Pagado",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "unknown": "Desconocido"
+    },
+    "common": {
+      "dashboard": "Panel",
+      "new": "Nuevo",
+      "edit": "Editar",
+      "details": "Detalles",
+      "back": "Volver",
+      "refresh": "Actualizar",
+      "view": "Ver",
+      "delete": "Eliminar",
+      "actions": "Acciones",
+      "total": "Total",
+      "endpoint": "Endpoint",
+      "status": "Estado",
+      "resourceActive": "Recurso activo",
+      "awaitingRecords": "Esperando registros",
+      "loadingData": "Cargando datos...",
+      "loadingRecords": "Cargando registros...",
+      "errorLoadingData": "Error al cargar datos",
+      "tryAgain": "Intentar de nuevo",
+      "noRecords": "No se encontraron registros para este recurso.",
+      "filterPlaceholder": "Filtrar registros...",
+      "search": "Buscar",
+      "emptyValue": "Sin valor",
+      "viewDetails": "Ver detalles del registro",
+      "yes": "Sí",
+      "no": "No",
+      "table": {
+        "pageSize": "Elementos por página",
+        "page": "página",
+        "pagination": "Paginación",
+        "firstPage": "Primera página",
+        "previousPage": "Página anterior",
+        "nextPage": "Página siguiente",
+        "lastPage": "Última página"
+      },
+      "dialog": {
+        "confirm": "Confirmar",
+        "cancel": "Cancelar"
+      },
+      "bulkActions": {
+        "regionLabel": "Acciones en lote",
+        "selectedCount": "{count} registros seleccionados",
+        "clear": "Limpiar selección",
+        "selectAll": "Seleccionar todos los registros de esta página",
+        "selectRow": "Seleccionar registro",
+        "deleteSelected": "Eliminar seleccionados"
+      },
+      "id": "ID"
+    },
+    "roles": {
+      "title": "Roles",
+      "description": "Roles administrativos y sus alcances opcionales.",
+      "newTitle": "Nuevo Rol",
+      "newDescription": "Crear un nuevo rol administrativo.",
+      "editTitle": "Editar Rol",
+      "editDescription": "Actualizar el rol y su alcance opcional.",
+      "showTitle": "Detalles del Rol",
+      "showDescription": "Ver los datos del rol y su alcance asociado.",
+      "empty": "No se encontraron roles.",
+      "searchPlaceholder": "Filtrar roles...",
+      "table": {
+        "name": "Nombre",
+        "resourceType": "Tipo de recurso"
+      },
+      "fields": {
+        "name": "Nombre",
+        "resourceType": "Tipo de recurso"
+      },
+      "messages": {
+        "createSuccess": "Rol creado exitosamente",
+        "createError": "Error al crear rol",
+        "updateSuccess": "Rol actualizado exitosamente",
+        "updateError": "Error al actualizar rol",
+        "deleteSuccess": "Rol eliminado exitosamente",
+        "deleteError": "Error al eliminar rol",
+        "confirmDelete": "¿Seguro que deseas eliminar este rol?",
+        "confirmBulkDelete": "¿Seguro que deseas eliminar {count} roles? Esta acción no se puede deshacer.",
+        "bulkDeleteSuccess": "{count} roles eliminados exitosamente.",
+        "bulkDeletePartial": "{deleted} de {total} roles eliminados. {failed} fallaron."
+      }
+    },
+    "users": {
+      "title": "Usuarios",
+      "description": "Consulta operativa de usuarios públicos disponibles en el panel de administración.",
+      "showTitle": "Detalles del Usuario",
+      "showDescription": "Datos públicos de registro cargados en el panel de administración.",
+      "searchPlaceholder": "Filtrar usuarios...",
+      "table": {
+        "displayName": "Nombre para mostrar",
+        "email": "Correo",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "roles": "Roles",
+        "noRoles": "Ningún rol",
+        "nickname": "Apodo"
+      },
+      "fields": {
+        "displayName": "Nombre para mostrar",
+        "email": "Correo",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "fullName": "Nombre completo",
+        "nickname": "Apodo"
+      },
+      "empty": "No se encontraron usuarios.",
+      "roles": {
+        "card_title": "Roles del usuario",
+        "card_description": "Marca los roles que tendrá el usuario. El guardado reemplaza todas las asignaciones.",
+        "unsaved": "Hay cambios sin guardar.",
+        "saving": "Guardando...",
+        "save": "Guardar roles",
+        "updated": "Roles del usuario actualizados.",
+        "updateError": "Fallo al actualizar los roles."
+      }
+    },
+    "auditLogs": {
+      "title": "Auditoría",
+      "description": "Rastro administrativo de acciones y cambios críticos.",
+      "newTitle": "Nuevo Log",
+      "newDescription": "Registrar manualmente un evento de auditoría.",
+      "editTitle": "Editar Log",
+      "editDescription": "Actualizar el evento de auditoría.",
+      "showTitle": "Detalles del Log",
+      "showDescription": "Ver el evento y sus datos de contexto.",
+      "empty": "No se encontraron logs.",
+      "searchPlaceholder": "Filtrar logs...",
+      "table": {
+        "action": "Acción",
+        "resource": "Recurso",
+        "actor": "Actor",
+        "customer": "Cliente",
+        "createdAt": "Creado en"
+      },
+      "fields": {
+        "company": "Empresa",
+        "actorUser": "Usuario actor",
+        "targetCustomer": "Cliente objetivo",
+        "actorRoleSnapshot": "Rol capturado",
+        "action": "Acción",
+        "resourceType": "Tipo de recurso",
+        "resourceId": "ID del recurso",
+        "requestId": "Request ID",
+        "ipAddress": "IP",
+        "userAgent": "User Agent",
+        "changes": "Cambios",
+        "metadata": "Metadatos",
+        "createdAt": "Creado en"
+      },
+      "messages": {
+        "createSuccess": "Log creado exitosamente",
+        "createError": "Error al crear log",
+        "updateSuccess": "Log actualizado exitosamente",
+        "updateError": "Error al actualizar log"
+      }
+    },
+    "dashboard": {
+      "activeCustomers": "Clientes activos",
+      "openDebts": "Deudas abiertas",
+      "pendingPayments": "Pagos pendientes",
+      "pendingInvoices": "Facturas pendientes",
+      "financialSummary": "Resumen Financiero",
+      "totalDebts": "Total de deudas",
+      "completedPayments": "Pagos completados",
+      "visibleToCustomer": "Visible al cliente",
+      "noRecentActivity": "Sin actividad reciente.",
+      "totalUsers": "Total de Usuarios",
+      "totalRoles": "Total de Roles",
+      "totalAuditLogs": "Total de Logs de Auditoria",
+      "quickLinks": "Enlaces rápidos",
+      "recentActivity": "Actividad Reciente",
+      "subtitle": "Resumen rápido de usuarios, roles y logs de auditoría.",
+      "refresh": "Actualizar",
+      "activityUser": "Usuario",
+      "activityRole": "Rol",
+      "activityAudit": "Auditoría",
+      "chartResourceDistribution": "Distribución de recursos",
+      "chartAuditActions": "Acciones de auditoría por tipo",
+      "chartAuditActivity": "Actividad de auditoría en el tiempo",
+      "chartAuditActivityCumulative": "Volumen acumulado de auditoría en el tiempo",
+      "auditLogCount": "Logs de auditoría"
+    },
+    "footer": {
+      "workspaceDescription": "espacio de trabajo de administración para operaciones y supervisión de telemetría.",
+      "apiDocs": "Documentación API",
+      "contact": "Contacto",
+      "privacy": "Privacidad",
+      "terms": "Términos"
+    }
+  }
+}

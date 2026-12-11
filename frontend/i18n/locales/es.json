@@ -1,188 +1,329 @@
 {
-  "toast": {
-    "close": "Cerrar notificación"
-  },
-  "layout": {
-    "auth": {
-      "footer": "Mensajería con cifrado de extremo a extremo"
+  "admin": {
+    "section": "Admin",
+    "title": "Resumen operativo",
+    "description": "Monitorea los módulos críticos y acompaña el estado actual de la administración.",
+    "quickActions": {
+      "title": "Acciones rápidas",
+      "reviewTickets": "Revisar tickets abiertos y definir prioridades.",
+      "publishAnnouncements": "Publicar anuncios pendientes para clientes.",
+      "updateProgress": "Actualizar snapshots de avance de los proyectos."
     },
-    "default": {
-      "toggleNavigation": "Alternar navegación",
-      "searchPlaceholder": "Buscar...",
-      "newChat": "Nuevo chat",
-      "settings": "Configuración",
-      "logout": "Cerrar sesión"
-    }
-  },
-  "auth": {
-    "common": {
-      "email": "Correo electrónico",
-      "emailPlaceholder": "tu{'@'}ejemplo.com",
-      "password": "Contraseña",
-      "passwordPlaceholder": "••••••••",
-      "or": "o",
-      "e2eBadge": "Cifrado de extremo a extremo"
-    },
-    "errors": {
-      "registrationFailed": "Error al registrarse",
-      "loginFailed": "Error al iniciar sesión",
-      "unauthenticated": "No autenticado"
-    },
-    "login": {
-      "title": "Bienvenido de nuevo",
-      "subtitle": "Inicia sesión en tu cuenta segura",
-      "forgotPassword": "¿Olvidaste tu contraseña?",
-      "authCode": "Código de autenticación",
-      "authCodePlaceholder": "000000",
-      "submit": "Iniciar sesión",
-      "noAccount": "¿No tienes una cuenta?",
-      "createOne": "Crea una"
-    },
-    "register": {
-      "title": "Crear cuenta",
-      "subtitle": "Únete a la red de mensajería segura",
-      "successTitle": "¡Cuenta creada con éxito!",
-      "successHint": "Revisa tu correo para confirmar tu cuenta.",
-      "passwordPlaceholder": "Mín. 8 caracteres",
-      "confirmPassword": "Confirmar contraseña",
-      "confirmPasswordPlaceholder": "Repite la contraseña",
-      "passwordMismatch": "Las contraseñas no coinciden",
-      "submit": "Crear cuenta",
-      "hasAccount": "¿Ya tienes una cuenta?",
-      "signIn": "Iniciar sesión",
-      "strength": {
-        "tooShort": "Demasiado corta",
-        "weak": "Débil",
-        "fair": "Regular",
-        "good": "Buena",
-        "strong": "Fuerte"
-      }
-    },
-    "confirm": {
-      "loading": "Confirmando tu correo...",
-      "successTitle": "¡Correo confirmado!",
-      "successHint": "Tu cuenta está lista. Ahora puedes iniciar sesión.",
-      "signIn": "Iniciar sesión",
-      "errorTitle": "Falló la confirmación",
-      "backToLogin": "Volver al inicio de sesión",
-      "missingToken": "Falta el token de confirmación",
-      "invalidLink": "Enlace de confirmación inválido o expirado"
-    }
-  },
-  "settings": {
-    "title": "Configuración",
-    "profile": {
-      "title": "Perfil",
-      "firstName": "Nombre",
-      "firstNamePlaceholder": "Juan",
-      "lastName": "Apellido",
-      "lastNamePlaceholder": "Pérez",
-      "nickname": "Apodo",
-      "nicknamePlaceholder": "{'@'}usuario",
-      "bio": "Biografía",
-      "bioPlaceholder": "Sobre ti...",
-      "save": "Guardar perfil"
-    },
-    "security": {
-      "title": "Seguridad",
-      "twoFactor": "Autenticación de dos factores",
-      "twoFactorHint": "Añade seguridad extra con una app TOTP",
-      "enabled": "Activado",
-      "disabled": "Desactivado",
-      "manage": "Gestionar",
-      "enable": "Activar",
-      "activeSessions": "Sesiones activas",
-      "activeSessionsHint": "Dispositivos donde has iniciado sesión",
-      "view": "Ver",
-      "encryptionKeys": "Claves de cifrado",
-      "encryptionKeysHint": "Ver tu número de seguridad / verificar identidad"
-    },
-    "danger": {
-      "title": "Zona de riesgo",
-      "signOut": "Cerrar sesión"
-    }
-  },
-  "chat": {
-    "common": {
-      "directMessage": "Mensaje directo",
-      "group": "Grupo",
-      "unknown": "Desconocido"
-    },
-    "index": {
-      "title": "Selecciona una conversación",
-      "subtitle": "Elige un chat existente en la barra lateral o inicia uno nuevo",
-      "startConversation": "Iniciar nueva conversación",
-      "securityTip": "Todos los mensajes están cifrados de extremo a extremo"
-    },
-    "list": {
-      "empty": {
-        "search": "No se encontraron conversaciones",
-        "default": "Aún no hay conversaciones",
-        "hint": "Inicia un nuevo chat para comenzar a enviar mensajes"
+    "module": "Módulo",
+    "modules": {
+      "dashboard": {
+        "description": "KPIs consolidados y visibilidad operacional."
       },
-      "time": {
-        "now": "ahora",
-        "minutes": "{count}m",
-        "hours": "{count}h"
+      "projects": {
+        "description": "Acompaña entregas, hitos y estado de los proyectos."
+      },
+      "announcements": {
+        "description": "Gestiona comunicaciones enviadas a los clientes."
+      },
+      "settings": {
+        "title": "Configuración",
+        "description": "Ajusta parámetros administrativos y políticas internas."
       }
     },
-    "conversation": {
-      "members": "{count} miembros",
-      "searchMessages": "Buscar mensajes",
-      "info": "Información de la conversación",
-      "searchPlaceholder": "Buscar en esta conversación...",
-      "typingOne": "escribiendo...",
-      "typingMany": "{count} personas escribiendo...",
-      "today": "Hoy",
-      "yesterday": "Ayer",
-      "thisUser": "Este usuario",
-      "peerNoKeysNotification": "⚠️ {peerName} aún no configuró las claves de cifrado. Los mensajes aparecerán cifrados hasta que vuelva a iniciar sesión."
-    },
-    "input": {
-      "attachFile": "Adjuntar archivo",
-      "placeholder": "Escribe un mensaje...",
-      "emoji": "Emoji",
-      "e2eNotice": "Cifrado de extremo a extremo",
-      "errors": {
-        "cannotFindPeer": "No se pudo encontrar al usuario de la conversación",
-        "peerNoKeys": "El otro usuario aún no configuró las claves de cifrado. Pídele que inicie sesión nuevamente y actualice la página.",
-        "needPeerBundle": "Se requiere el paquete de claves del otro usuario para crear una nueva sesión"
+    "navbar": {
+      "search": {
+        "placeholder": "Buscar...",
+        "ariaLabel": "Buscar"
+      },
+      "profile": {
+        "ariaLabel": "Perfil",
+        "avatarAlt": "Avatar del usuario",
+        "myAccount": "Mi cuenta",
+        "settings": "Configuración",
+        "logout": "Cerrar sesión",
+        "defaultName": "Admin"
+      },
+      "activity": {
+        "title": "Actividad",
+        "items": {
+          "ticketCreated": "Nuevo ticket creado por Juan.",
+          "projectUpdated": "Proyecto \"Aurora\" actualizado.",
+          "announcementsPending": "2 anuncios pendientes de publicación."
+        }
       }
     },
-    "newModal": {
-      "title": "Nueva conversación",
-      "addByEmail": "Agregar por correo",
-      "emailPlaceholder": "contacto{'@'}ejemplo.com",
-      "startConversation": "Iniciar conversación",
-      "cancel": "Cancelar",
-      "errors": {
-        "invalidEmail": "Dirección de correo inválida",
-        "userNotFound": "Usuario no encontrado",
-        "selectUserFirst": "Selecciona primero un usuario",
-        "noUserSelected": "Ningún usuario seleccionado",
-        "createFailed": "No se pudo crear la conversación"
+    "account": {
+      "section": "Cuenta",
+      "title": "Mi cuenta",
+      "description": "Datos básicos del usuario autenticado en el panel administrativo.",
+      "profileTitle": "Perfil",
+      "permissionsTitle": "Permisos",
+      "fields": {
+        "id": "ID",
+        "email": "Correo electrónico",
+        "profile": "Perfil"
+      },
+      "emptyRoles": "Ningún rol asignado.",
+      "goSettings": "Ir a configuración"
+    },
+    "sidebar": {
+      "dropdown": "Menú desplegable",
+      "avatarAlt": "Avatar del usuario",
+      "reports": "Informes",
+      "alerts": "Alertas",
+      "telemetry": "Telemetría",
+      "core": "Núcleo",
+      "fieldOperations": "Operaciones de Campo",
+      "monitoring": "Monitoreo",
+      "monitoringAndReports": "Monitoreo e Informes",
+      "terms": "Términos",
+      "privacy": "Privacidad",
+      "alertsHub": "Centro de Alertas",
+      "reportsHub": "Centro de Informes",
+      "debts": "Deudas",
+      "documents": "Documentos",
+      "payments": "Pagos",
+      "audit": "Auditoría"
+    },
+    "dashboard": {
+      "search": {
+        "placeholder": "Escribe para buscar...",
+        "ariaLabel": "Buscar"
+      },
+      "profile": {
+        "title": "Perfil",
+        "myAccount": "Mi cuenta",
+        "settings": "Configuración",
+        "billing": "Facturación",
+        "manageTeam": "Administrar equipo",
+        "customisation": "Personalización",
+        "addTeamAccount": "Agregar cuenta de equipo",
+        "logout": "Cerrar sesión"
+      },
+      "activity": {
+        "title": "Actividad",
+        "mentionedYou": "te mencionó en el tema de tendencias",
+        "requestedFeedback": "solicitó comentarios sobre su diseño.",
+        "invitesYou": "te invita a revisar un archivo.",
+        "sharedUpdate": "ha compartido una actualización del proyecto.",
+        "wantsView": "quiere ver tu proyecto de diseño",
+        "inviteFromLink": "Invitación desde enlace",
+        "newTags": "nuevas etiquetas a Web Redesign",
+        "reply": "Responder",
+        "time": {
+          "minsAgo": "Hace {n} min",
+          "hourAgo": "Hace 1 hora",
+          "hoursAgo": "Hace {n} horas",
+          "daysAgo": "Hace {n} días"
+        }
+      },
+      "sidebar": {
+        "pages": "Páginas",
+        "dashboard": "Panel",
+        "default": "Predeterminado",
+        "analytics": "Analíticas",
+        "ecommerce": "Comercio",
+        "accountSetting": "Configuración de cuenta",
+        "account": "Cuenta",
+        "security": "Seguridad",
+        "billingPlans": "Facturación y planes",
+        "notifications": "Notificaciones",
+        "connections": "Conexiones",
+        "misc": "Varios",
+        "error": "Error",
+        "underMaintenance": "En mantenimiento",
+        "authentications": "Autenticaciones",
+        "loginBasic": "Inicio - Básico",
+        "loginCover": "Inicio - Portada",
+        "registerBasic": "Registro - Básico",
+        "registerCover": "Registro - Portada",
+        "forgotPasswordBasic": "Olvidé contraseña - Básico",
+        "forgotPasswordCover": "Olvidé contraseña - Portada",
+        "faq": "Preguntas frecuentes",
+        "pricing": "Precios",
+        "formsTables": "Formularios y tablas",
+        "formValidation": "Validación de formularios",
+        "dataTables": "Tablas de datos",
+        "basic": "Básico",
+        "advanced": "Avanzado",
+        "extensions": "Extensiones",
+        "applications": "Aplicaciones",
+        "user": "Usuario",
+        "list": "Lista",
+        "view": "Vista",
+        "rolesPermissions": "Roles y permisos",
+        "roles": "Roles",
+        "permission": "Permiso",
+        "order": "Pedido",
+        "orderList": "Lista de pedidos",
+        "orderDetails": "Detalles del pedido",
+        "orderTracking": "Seguimiento del pedido",
+        "vendor": "Proveedor",
+        "vendorList": "Lista de proveedores",
+        "vendorCreate": "Crear proveedor",
+        "vendorDetails": "Detalles del proveedor"
+      },
+      "workspace": {
+        "title": "Espacio de trabajo",
+        "flyonui": "FlyonUI"
       }
     },
-    "status": {
-      "sending": "Enviando...",
-      "sent": "Enviado",
-      "delivered": "Entregado",
-      "read": "Leído",
-      "failed": "Falló"
+    "projects": {
+      "status": {
+        "planning": "Planificación",
+        "inProgress": "En progreso",
+        "paused": "Pausado",
+        "completed": "Concluido"
+      },
+      "messages": {
+        "loadError": "Error al cargar proyectos."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Proyectos",
+          "title": "Proyectos"
+        },
+        "actions": {
+          "new": "Nuevo",
+          "refresh": "Actualizar"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Activos",
+          "source": "Origen",
+          "sourceDetail": "Lista integrada con el endpoint"
+        },
+        "table": {
+          "name": "Nombre",
+          "code": "Código",
+          "status": "Estado",
+          "actions": "Acciones",
+          "empty": "No hay proyectos cargados."
+        }
+      }
     },
-    "message": {
-      "deleted": "Mensaje eliminado",
-      "replyingTo": "Respondiendo al mensaje",
-      "encrypted": "Cifrado",
-      "encryptedWithIcon": "🔒 Mensaje cifrado",
-      "unableToDecrypt": "[No se pudo descifrar]",
-      "image": "Imagen",
-      "sharedImage": "Imagen compartida",
-      "photo": "📷 Foto",
-      "file": "📁 Archivo",
-      "react": "Reaccionar",
-      "reply": "Responder",
-      "delete": "Eliminar"
+    "stages": {
+      "index": {
+        "header": {
+          "title": "Etapas de obra"
+        }
+      }
+    },
+    "announcements": {
+      "index": {
+        "header": {
+          "title": "Anuncios"
+        }
+      }
+    },
+    "tickets": {
+      "index": {
+        "header": {
+          "title": "Tickets"
+        }
+      }
+    },
+    "companies": {
+      "index": {
+        "table": {
+          "legalName": "Razón social",
+          "slug": "Slug",
+          "subdomain": "Subdominio"
+        }
+      },
+      "show": {
+        "fields": {
+          "legalName": "Razón social",
+          "slug": "Slug",
+          "subdomain": "Subdominio"
+        }
+      },
+      "form": {
+        "sections": {
+          "companyData": "Datos de la empresa",
+          "statusPolicies": "Estado y políticas",
+          "featureFlags": "Feature flags (checkboxes FlyonUI)",
+          "advancedWarning": "Usa Base64 o un arreglo JSON de bytes para los campos cifrados (ej: [1,2,3])."
+        },
+        "fields": {
+          "legalName": {
+            "label": "Razón social",
+            "placeholder": "Build Track Empreendimentos LTDA",
+            "helper": "Ingresa la razón social completa."
+          },
+          "tradeName": {
+            "label": "Nombre comercial",
+            "placeholder": "Build Track",
+            "helper": "Nombre de exhibición opcional."
+          },
+          "slug": {
+            "label": "Slug",
+            "placeholder": "build-track",
+            "prefix": "org/",
+            "helper": "Identificador interno único."
+          },
+          "subdomain": {
+            "label": "Subdominio",
+            "placeholder": "buildtrack",
+            "suffix": ".platform",
+            "helper": "Usa minúsculas, números y guion."
+          },
+          "visualTheme": {
+            "label": "Tema visual",
+            "options": {
+              "default": "Predeterminado",
+              "corporate": "Corporativo",
+              "light": "Claro",
+              "dark": "Oscuro"
+            }
+          },
+          "encryptionKeyVersion": {
+            "label": "Versión de clave de cifrado"
+          },
+          "status": {
+            "label": "Estado",
+            "options": {
+              "active": "Activa",
+              "suspended": "Suspendida",
+              "archived": "Archivada"
+            }
+          },
+          "logoFile": {
+            "label": "Selecciona un archivo",
+            "helper": "El nombre del archivo del logo se guardará en settings."
+          },
+          "advancedSwitch": "Campos criptográficos avanzados",
+          "flags": {
+            "portalEnabled": "Portal habilitado",
+            "notifications": "Notificaciones",
+            "ticketing": "Tickets",
+            "financePreview": "Vista previa financiera",
+            "publicGallery": "Galería pública",
+            "autoTimeline": "Timeline automática",
+            "requireLgpd": "Requerir LGPD",
+            "maintenanceMode": "Modo mantenimiento"
+          },
+          "internalNotes": {
+            "label": "Notas internas",
+            "placeholder": "Notas operativas internas"
+          },
+          "settingsJson": {
+            "label": "Settings JSON",
+            "placeholder": "\"theme\": \"default\""
+          },
+          "advanced": {
+            "cnpjEncrypted": "CNPJ cifrado",
+            "cnpjBlindIndex": "Blind index de CNPJ",
+            "contactEmailEncrypted": "Email de contacto cifrado",
+            "contactEmailBlindIndex": "Blind index de email de contacto",
+            "contactPhoneEncrypted": "Teléfono de contacto cifrado",
+            "contactPhoneBlindIndex": "Blind index de teléfono de contacto"
+          }
+        },
+        "actions": {
+          "saving": "Guardando..."
+        }
+      }
     }
+  },
+  "proxy": {
+    "unavailable": "API de backend no disponible",
+    "unavailableForAuthSession": "API de backend no disponible para sesión de autenticación",
+    "unavailableForAuthRefresh": "API de backend no disponible para actualización de autenticación"
   }
 }

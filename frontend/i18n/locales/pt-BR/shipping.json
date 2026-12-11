@@ -1,0 +1,13 @@
+{
+  "shipping": {
+    "validation": {
+      "firstNameRequired": "Nome é obrigatório",
+      "lastNameRequired": "Sobrenome é obrigatório",
+      "address1Required": "Endereço é obrigatório",
+      "cityRequired": "Cidade é obrigatória",
+      "stateRequired": "Estado é obrigatório",
+      "zipCodeRequired": "CEP é obrigatório",
+      "phoneRequired": "Telefone é obrigatório"
+    }
+  }
+}

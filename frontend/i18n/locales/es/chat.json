@@ -1,0 +1,85 @@
+{
+  "chat": {
+    "common": {
+      "directMessage": "Mensaje directo",
+      "group": "Grupo",
+      "unknown": "Desconocido"
+    },
+    "index": {
+      "title": "Selecciona una conversación",
+      "subtitle": "Elige un chat existente en la barra lateral o inicia uno nuevo",
+      "startConversation": "Iniciar nueva conversación",
+      "securityTip": "Todos los mensajes están cifrados de extremo a extremo"
+    },
+    "list": {
+      "empty": {
+        "search": "No se encontraron conversaciones",
+        "default": "Aún no hay conversaciones",
+        "hint": "Inicia un nuevo chat para comenzar a enviar mensajes"
+      },
+      "time": {
+        "now": "ahora",
+        "minutes": "{count}m",
+        "hours": "{count}h"
+      }
+    },
+    "conversation": {
+      "members": "{count} miembros",
+      "searchMessages": "Buscar mensajes",
+      "info": "Información de la conversación",
+      "searchPlaceholder": "Buscar en esta conversación...",
+      "typingOne": "escribiendo...",
+      "typingMany": "{count} personas escribiendo...",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "thisUser": "Este usuario",
+      "peerNoKeysNotification": "⚠️ {peerName} aún no configuró las claves de cifrado. Los mensajes aparecerán cifrados hasta que vuelva a iniciar sesión."
+    },
+    "input": {
+      "attachFile": "Adjuntar archivo",
+      "placeholder": "Escribe un mensaje...",
+      "emoji": "Emoji",
+      "e2eNotice": "Cifrado de extremo a extremo",
+      "errors": {
+        "cannotFindPeer": "No se pudo encontrar al usuario de la conversación",
+        "peerNoKeys": "El otro usuario aún no configuró las claves de cifrado. Pídele que inicie sesión nuevamente y actualice la página.",
+        "needPeerBundle": "Se requiere el paquete de claves del otro usuario para crear una nueva sesión"
+      }
+    },
+    "newModal": {
+      "title": "Nueva conversación",
+      "addByEmail": "Agregar por correo",
+      "emailPlaceholder": "contacto{'@'}ejemplo.com",
+      "startConversation": "Iniciar conversación",
+      "cancel": "Cancelar",
+      "errors": {
+        "invalidEmail": "Dirección de correo inválida",
+        "userNotFound": "Usuario no encontrado",
+        "selectUserFirst": "Selecciona primero un usuario",
+        "noUserSelected": "Ningún usuario seleccionado",
+        "createFailed": "No se pudo crear la conversación"
+      }
+    },
+    "status": {
+      "sending": "Enviando...",
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "read": "Leído",
+      "failed": "Falló"
+    },
+    "message": {
+      "deleted": "Mensaje eliminado",
+      "replyingTo": "Respondiendo al mensaje",
+      "encrypted": "Cifrado",
+      "encryptedWithIcon": "🔒 Mensaje cifrado",
+      "unableToDecrypt": "[No se pudo descifrar]",
+      "image": "Imagen",
+      "sharedImage": "Imagen compartida",
+      "photo": "📷 Foto",
+      "file": "📁 Archivo",
+      "react": "Reaccionar",
+      "reply": "Responder",
+      "delete": "Eliminar"
+    }
+  }
+}

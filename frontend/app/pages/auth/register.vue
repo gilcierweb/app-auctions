@@ -1,206 +1,222 @@
 <template>
   <div class="space-y-6">
-    <!-- Header -->
-    <div class="text-center">
-      <h3 class="text-2xl font-bold text-base-content mb-1">{{ t('auth.register.title') }}</h3>
-      <p class="text-sm text-base-content/70">{{ t('auth.register.subtitle') }}</p>
+    <div class="flex items-center gap-3">
+      <NuxtLink :to="localePath('/')" class="flex items-center gap-3">
+        <span class="text-primary">
+          <svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="34" height="34" rx="8.5" fill="currentColor" fill-opacity="0.15" />
+            <path d="M10 23L16.8 11H18.4L25 23H21.8L17.6 15.3L13.2 23H10Z" fill="currentColor" />
+          </svg>
+        </span>
+        <h2 class="text-xl font-bold text-base-content">{{ $t('common.appName') }}</h2>
+      </NuxtLink>
     </div>
 
-    <!-- Register Form -->
-    <form v-if="!success" @submit.prevent="submit" class="space-y-4">
-      <!-- Email Input -->
-      <div class="form-control">
-        <label class="label-text mb-1.5 block text-base-content/70" for="email">
-          {{ t('auth.common.email') }}
-        </label>
-        <div class="input input-bordered flex items-center gap-3 px-4 py-3">
-          <span class="icon-[tabler--mail] size-5 text-base-content/50 shrink-0"></span>
-          <input
-            id="email"
-            v-model="email"
-            type="email"
-            autocomplete="email"
-            :placeholder="t('auth.common.emailPlaceholder')"
-            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
-            :disabled="loading"
-            required
-          />
-        </div>
+    <div>
+      <h3 class="mb-1.5 text-2xl font-semibold text-base-content">{{ $t('auth.register.title') }}</h3>
+      <p class="text-base-content/80">
+        {{ $t('auth.register.hasAccount') }}
+        <NuxtLink :to="localePath('/auth/login')" class="link link-animated link-primary font-normal">
+          {{ $t('auth.register.login') }}
+        </NuxtLink>
+      </p>
+    </div>
+
+    <div
+      v-if="success"
+      class="space-y-4 rounded-xl border border-success/20 bg-success/5 p-6 text-center"
+    >
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-success/15">
+        <span class="icon-[tabler--mail-opened] h-7 w-7 text-success"></span>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-semibold text-base-content">{{ $t('auth.register.success.title') }}</h3>
+        <p class="text-sm text-base-content/70">
+          {{ $t('auth.register.success.message', { email: email }) }}
+        </p>
+      </div>
+      <NuxtLink
+        :to="localePath('/auth/login')"
+        class="btn btn-primary btn-gradient btn-block"
+      >
+        {{ $t('auth.register.success.goToLogin') }}
+      </NuxtLink>
+    </div>
+
+    <form v-else novalidate class="space-y-4" @submit.prevent="onSubmit">
+      <AppAlert
+        v-if="errorMsg"
+        tone="error"
+        variant="soft"
+        :message="errorMsg"
+        :dismissible="false"
+        class="text-sm"
+      />
+
+      <div>
+        <label class="label-text" for="email">{{ $t('auth.register.email') }}*</label>
+        <input
+          id="email"
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          :placeholder="$t('auth.register.emailPlaceholder')"
+          :disabled="isLoading"
+          class="input w-full"
+          :class="{ 'is-invalid': errors.email }"
+        />
+        <span v-if="errors.email" class="text-error text-xs mt-1 block">{{ errors.email }}</span>
       </div>
 
-      <!-- Password Input -->
-      <div class="form-control">
-        <label class="label-text mb-1.5 block text-base-content/70" for="password">
-          {{ t('auth.common.password') }}
-        </label>
-        <div class="input input-bordered flex items-center gap-3 px-4 py-3">
-          <span class="icon-[tabler--lock] size-5 text-base-content/50 shrink-0"></span>
+      <div>
+        <label class="label-text" for="password">{{ $t('auth.register.password') }}*</label>
+        <div class="relative">
           <input
             id="password"
             v-model="password"
             :type="showPassword ? 'text' : 'password'"
             autocomplete="new-password"
-            :placeholder="t('auth.register.passwordPlaceholder')"
-            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
-            :disabled="loading"
-            minlength="8"
-            required
+            :placeholder="$t('auth.register.passwordPlaceholder')"
+            :disabled="isLoading"
+            class="input w-full pr-12"
+            :class="{ 'is-invalid': errors.password }"
           />
-          <button
-            type="button"
-            class="text-base-content/50 hover:text-primary transition-colors shrink-0"
-            @click="showPassword = !showPassword"
-            aria-label="Toggle password visibility"
-          >
-            <span v-if="!showPassword" class="icon-[tabler--eye] size-5"></span>
-            <span v-else class="icon-[tabler--eye-off] size-5"></span>
+          <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-base-content transition-colors" aria-label="toggle password visibility" @click="showPassword = !showPassword">
+            <span :class="[showPassword ? 'hidden' : 'block', 'icon-[tabler--eye] size-5 shrink-0']" />
+            <span :class="[showPassword ? 'block' : 'hidden', 'icon-[tabler--eye-off] size-5 shrink-0']" />
           </button>
         </div>
-        <!-- Strength indicator -->
-        <div class="flex gap-1 mt-2">
-          <div
-            v-for="n in 4"
-            :key="n"
-            class="h-1 flex-1 rounded-full transition-colors duration-300"
-            :class="strengthColor(n)"
-          ></div>
+        <span v-if="errors.password" class="text-error text-xs mt-1 block">{{ errors.password }}</span>
+        <div class="space-y-2 pt-2">
+          <div class="flex gap-2">
+            <div v-for="i in 4" :key="i" :class="['h-1.5 flex-1 rounded-full transition-all', passwordStrength >= i ? strengthColor : 'bg-base-300']" />
+          </div>
+          <p class="text-xs font-medium" :class="strengthTextColor">
+            {{ strengthLabel || $t('auth.register.errors.setStrongPassword') }}
+          </p>
         </div>
-        <p class="text-xs text-base-content/50 mt-1">{{ strengthLabel }}</p>
       </div>
 
-      <!-- Confirm Password Input -->
-      <div class="form-control">
-        <label class="label-text mb-1.5 block text-base-content/70" for="confirmPassword">
-          {{ t('auth.register.confirmPassword') }}
+      <div>
+        <label class="label-text" for="password_confirmation">{{ $t('auth.register.confirmPassword') }}*</label>
+        <input
+          id="password_confirmation"
+          v-model="password_confirmation"
+          :type="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          :placeholder="$t('auth.register.confirmPasswordPlaceholder')"
+          :disabled="isLoading"
+          class="input w-full"
+          :class="{ 'is-invalid': errors.password_confirmation }"
+        />
+        <span v-if="errors.password_confirmation" class="text-error text-xs mt-1 block">{{ errors.password_confirmation }}</span>
+      </div>
+
+      <div class="rounded-lg border border-base-300 bg-base-100 p-4">
+        <label class="flex items-start gap-3">
+          <input v-model="age_confirmed" type="checkbox" class="checkbox checkbox-primary checkbox-sm mt-0.5" :class="{ 'is-invalid': errors.age_confirmed }" />
+          <p class="text-sm text-base-content/80 leading-relaxed">
+            {{ $t('auth.register.terms.consent') }}
+            <NuxtLink :to="localePath('/terms')" class="link link-primary font-normal">{{ $t('auth.register.terms.termsOfUse') }}</NuxtLink>
+            {{ $t('auth.register.terms.and') }}
+            <NuxtLink :to="localePath('/privacy')" class="link link-primary font-normal">{{ $t('auth.register.terms.privacyPolicy') }}</NuxtLink>.
+          </p>
         </label>
-        <div
-          class="input input-bordered flex items-center gap-3 px-4 py-3"
-          :class="confirmPassword && confirmPassword !== password ? 'input-error' : ''"
-        >
-          <span class="icon-[tabler--lock-check] size-5 text-base-content/50 shrink-0"></span>
-          <input
-            id="confirmPassword"
-            v-model="confirmPassword"
-            :type="showConfirmPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            :placeholder="t('auth.register.confirmPasswordPlaceholder')"
-            class="bg-transparent border-0 outline-none w-full text-base-content placeholder:text-base-content/50"
-            :disabled="loading"
-            required
-          />
-          <button
-            type="button"
-            class="text-base-content/50 hover:text-primary transition-colors shrink-0"
-            @click="showConfirmPassword = !showConfirmPassword"
-            aria-label="Toggle confirm password visibility"
-          >
-            <span v-if="!showConfirmPassword" class="icon-[tabler--eye] size-5"></span>
-            <span v-else class="icon-[tabler--eye-off] size-5"></span>
-          </button>
-        </div>
-        <p v-if="confirmPassword && confirmPassword !== password" class="text-xs text-error mt-1 flex items-center gap-1">
-          <span class="icon-[tabler--alert-circle] size-3"></span>
-          {{ t('auth.register.passwordMismatch') }}
-        </p>
+        <span v-if="errors.age_confirmed" class="text-error text-xs mt-1 block">{{ errors.age_confirmed }}</span>
       </div>
 
-      <!-- Submit Button -->
       <button
         type="submit"
-        class="btn btn-lg btn-primary btn-block shadow-lg shadow-primary/20"
-        :disabled="loading || (!!confirmPassword && confirmPassword !== password)"
+        :disabled="isLoading || !meta.valid"
+        class="btn btn-lg btn-primary btn-gradient btn-block disabled:opacity-60"
       >
-        <span v-if="loading" class="loading loading-spinner loading-sm"></span>
-        <span v-else class="flex items-center justify-center gap-2">
-          <span class="icon-[tabler--user-plus] size-5"></span>
-          {{ t('auth.register.submit') }}
-        </span>
+        <span v-if="isLoading" class="icon-[tabler--loader-2] h-5 w-5 animate-spin"></span>
+        <template v-else>{{ $t('auth.register.submit') }}</template>
       </button>
     </form>
-
-    <!-- Success Message -->
-    <div v-else class="alert alert-success">
-      <span class="icon-[tabler--check] size-5"></span>
-      <span>{{ t('auth.register.successTitle') }} {{ t('auth.register.successHint') }}</span>
-    </div>
-
-    <!-- Divider -->
-    <div class="divider text-base-content/50 text-sm">{{ t('auth.common.or') }}</div>
-
-    <!-- Login Link -->
-    <div class="text-center">
-      <p class="text-sm text-base-content/70">
-        {{ t('auth.register.hasAccount') }}
-        <NuxtLink to="/auth/login" class="link link-primary font-medium">
-          {{ t('auth.register.signIn') }}
-        </NuxtLink>
-      </p>
-    </div>
-
-    <!-- Security Badge -->
-    <div class="flex items-center justify-center gap-2 text-xs text-base-content/50 pt-2">
-      <span class="icon-[tabler--shield-check] size-4 text-primary"></span>
-      <span>{{ t('auth.common.e2eBadge') }}</span>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { toTypedSchema } from '@vee-validate/valibot'
+import { useForm } from 'vee-validate'
+import { mapAuthError } from '~/utils/auth-errors'
+import { registerSchema, type RegisterValues } from '~/forms/auth-schemas'
+
 definePageMeta({
   layout: 'auth',
-  guestOnly: true,
 })
 
 const { t } = useI18n()
-const { register, loading } = useAuth()
-const { showError, showSuccess } = useApiAlert()
+const authStore = useAuthStore()
+const localePath = useLocalePath()
 
-const email = ref('')
-const password = ref('')
-const confirmPassword = ref('')
+const isLoading = ref(false)
 const showPassword = ref(false)
-const showConfirmPassword = ref(false)
+const errorMsg = ref('')
 const success = ref(false)
 
-const strength = computed(() => {
+// Human verification is optional and vendor-neutral: a deployment renders the
+// widget of its choice and hands the solved token over through this composable.
+const { token: captchaToken, clear: clearCaptchaToken } = useCaptchaToken()
+
+const schema = computed(() => toTypedSchema(registerSchema(t)))
+const { handleSubmit, errors, meta, defineField } = useForm<RegisterValues>({
+  validationSchema: schema,
+  initialValues: { email: '', password: '', password_confirmation: '', age_confirmed: false },
+})
+
+const [email] = defineField('email')
+const [password] = defineField('password')
+const [password_confirmation] = defineField('password_confirmation')
+const [age_confirmed] = defineField('age_confirmed')
+
+const passwordStrength = computed(() => {
   const p = password.value
   if (!p) return 0
-  let s = 0
-  if (p.length >= 8) s++
-  if (p.length >= 12) s++
-  if (/[A-Z]/.test(p) && /[0-9]/.test(p)) s++
-  if (/[^A-Za-z0-9]/.test(p)) s++
-  return s
+  let score = 0
+  if (p.length >= 12) score++
+  if (/[A-Z]/.test(p)) score++
+  if (/[0-9]/.test(p)) score++
+  if (/[^A-Za-z0-9]/.test(p)) score++
+  return score
+})
+
+const strengthColor = computed(() => {
+  const colors = ['', 'bg-rose-500', 'bg-orange-400', 'bg-yellow-400', 'bg-emerald-500']
+  return colors[passwordStrength.value]
+})
+
+const strengthTextColor = computed(() => {
+  const colors = ['', 'text-error', 'text-warning', 'text-warning', 'text-success']
+  return colors[passwordStrength.value] || 'text-base-content/50'
 })
 
 const strengthLabel = computed(() => {
-  if (!password.value) return ''
-  return [
-    t('auth.register.strength.tooShort'),
-    t('auth.register.strength.weak'),
-    t('auth.register.strength.fair'),
-    t('auth.register.strength.good'),
-    t('auth.register.strength.strong'),
-  ][strength.value]
+  const labels = ['', t('auth.register.strength.weak'), t('auth.register.strength.fair'), t('auth.register.strength.good'), t('auth.register.strength.strong')]
+  return passwordStrength.value ? t('auth.register.strength.label', { strength: labels[passwordStrength.value] }) : ''
 })
 
-function strengthColor(n: number) {
-  if (n > strength.value) return 'bg-base-300'
-  const colors = ['', 'bg-error', 'bg-warning', 'bg-info', 'bg-success']
-  return colors[strength.value] || 'bg-base-300'
-}
-
-async function submit() {
-  if (password.value !== confirmPassword.value) {
-    showError({ message: t('auth.register.passwordMismatch') })
-    return
-  }
+const onSubmit = handleSubmit(async (values) => {
+  errorMsg.value = ''
+  isLoading.value = true
   try {
-    await register(email.value, password.value, confirmPassword.value)
+    await authStore.register({
+      email: values.email,
+      password: values.password,
+      password_confirmation: values.password_confirmation,
+      age_confirmed: values.age_confirmed,
+      // Only sent when a widget handed a token over (see useCaptchaToken).
+      ...(captchaToken.value ? { captcha_token: captchaToken.value } : {}),
+    })
     success.value = true
-    showSuccess(`${t('auth.register.successTitle')} ${t('auth.register.successHint')}`)
-  } catch (e: any) {
-    showError(e, 'auth.register.errors.generic')
+  } catch (err: any) {
+    errorMsg.value = mapAuthError(err, t, 'auth.register.error.generic')
+    // A rejected token is single-use: drop it so the next attempt asks the
+    // widget for a fresh one.
+    captchaToken.value && clearCaptchaToken()
+  } finally {
+    isLoading.value = false
   }
-}
+})
 </script>

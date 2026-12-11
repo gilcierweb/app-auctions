@@ -1,0 +1,50 @@
+{
+  "timeAgo": {
+    "now": "agora",
+    "minutes": " min",
+    "hours": " h",
+    "days": " d",
+    "weeks": " sem"
+  },
+  "common": {
+    "appName": "Boilerplate Rust Nuxt",
+    "success": "Sucesso",
+    "error": "Erro",
+    "errorExtended": {
+      "unexpected": "Ocorreu um erro inesperado. Tente novamente.",
+      "network": "Falha de conexão com o servidor. Verifique sua internet e tente novamente.",
+      "rateLimited": "Muitas tentativas. Aguarde alguns instantes e tente novamente."
+    },
+    "loading": "Carregando...",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "submit": "Enviar",
+    "back": "Voltar",
+    "next": "Próximo",
+    "previous": "Anterior",
+    "close": "Fechar",
+    "yes": "Sim",
+    "no": "Não",
+    "or": "ou",
+    "and": "e",
+    "search": "Pesquisar",
+    "actions": {
+      "show": "Ver",
+      "edit": "Editar",
+      "new": "Novo",
+      "refresh": "Atualizar",
+      "saveChanges": "Salvar alterações",
+      "saving": "Salvando...",
+      "send": "Enviar",
+      "cancel": "Cancelar",
+      "back": "Voltar",
+      "submit": "Enviar"
+    },
+    "table": {
+      "actions": "Ações"
+    },
+    "closeMenu": "Fechar menu",
+    "confirm": "Confirmar",
+    "emptyValue": "—"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "portal": {
+    "navbar": {
+      "openMenu": "Abrir menu",
+      "subtitle": "Portal do Cliente",
+      "logout": "Sair",
+      "userMenu": "Menu do usuário",
+      "dashboard": "Painel",
+      "support": "Suporte",
+      "backToSite": "Voltar ao site",
+      "roles": {
+        "admin": "Administrador",
+        "manager": "Gerente",
+        "editor": "Editor",
+        "viewer": "Visualizador",
+        "support": "Suporte",
+        "customer": "Cliente"
+      },
+      "fallbackName": "Cliente"
+    },
+    "dashboard": {
+      "description": "Acompanhe seus documentos, solicitações e tickets em um só lugar.",
+      "quickAccess": "Acesso Rápido",
+      "cards": {
+        "documents": "Documentos"
+      }
+    },
+    "sidebar": {
+      "clientArea": "Área do cliente"
+    },
+    "support": {
+      "quickContact": "Para atendimento rápido, entre em contato via WhatsApp.",
+      "openWhatsApp": "Abrir WhatsApp",
+      "defaultWhatsAppText": "Olá, preciso de suporte no portal do cliente."
+    }
+  }
+}

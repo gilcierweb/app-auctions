@@ -1,0 +1,447 @@
+{
+  "admin": {
+    "theme": {
+      "toggle": "Alternar modo escuro"
+    },
+    "documents": {
+      "title": "Documentos",
+      "description": "Arquivos e registros documentais publicados para os clientes.",
+      "newTitle": "Novo Documento",
+      "newDescription": "Cadastre um documento anexado para cliente.",
+      "editTitle": "Editar Documento",
+      "editDescription": "Atualize o documento cadastrado.",
+      "showTitle": "Detalhes do Documento",
+      "showDescription": "Visualize o documento e seu arquivo relacionado.",
+      "empty": "Nenhum documento encontrado.",
+      "searchPlaceholder": "Filtrar documentos...",
+      "table": {
+        "title": "Título",
+        "customer": "Cliente",
+        "file": "Arquivo",
+        "reference": "Referência",
+        "status": "Status",
+        "actions": "Ações"
+      },
+      "fields": {
+        "id": "ID",
+        "company": "Empresa",
+        "customer": "Cliente",
+        "file": "Arquivo",
+        "uploadedBy": "Enviado por",
+        "status": "Status",
+        "type": "Tipo",
+        "reference": "Referência",
+        "title": "Título",
+        "description": "Descrição",
+        "visibleToCustomer": "Visível ao cliente",
+        "externalReference": "Referência externa",
+        "metadata": "Metadados",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Documento criado com sucesso",
+        "createError": "Erro ao criar documento",
+        "updateSuccess": "Documento atualizado com sucesso",
+        "updateError": "Erro ao atualizar documento",
+        "deleteSuccess": "Documento excluído com sucesso",
+        "deleteError": "Erro ao excluir documento",
+        "confirmDelete": "Tem certeza que deseja excluir este documento?"
+      }
+    },
+    "invoiceRequests": {
+      "title": "Solicitações de Nota",
+      "description": "Fluxo operacional de emissão fiscal.",
+      "newTitle": "Nova Solicitação",
+      "newDescription": "Registre uma solicitação fiscal vinculada ao cliente.",
+      "editTitle": "Editar Solicitação",
+      "editDescription": "Atualize os dados fiscais da solicitação.",
+      "showTitle": "Detalhes da Solicitação",
+      "showDescription": "Visualize a solicitação fiscal e seus vínculos.",
+      "empty": "Nenhuma solicitação encontrada.",
+      "searchPlaceholder": "Filtrar solicitações...",
+      "table": {
+        "customer": "Cliente",
+        "service": "Serviço",
+        "amount": "Valor",
+        "status": "Status",
+        "createdAt": "Criado em",
+        "actions": "Ações"
+      },
+      "fields": {
+        "company": "Empresa",
+        "customer": "Cliente",
+        "requestedBy": "Solicitado por",
+        "issuedDocument": "Documento emitido",
+        "status": "Status",
+        "fiscalProvider": "Provedor fiscal",
+        "serviceDescription": "Descrição do serviço",
+        "serviceAmount": "Valor do serviço",
+        "serviceDate": "Data do serviço",
+        "providerReference": "Referência do provedor",
+        "metadata": "Metadados",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Solicitação criada com sucesso",
+        "createError": "Erro ao criar solicitação",
+        "updateSuccess": "Solicitação atualizada com sucesso",
+        "updateError": "Erro ao atualizar solicitação",
+        "deleteSuccess": "Solicitação excluída com sucesso",
+        "deleteError": "Erro ao excluir solicitação",
+        "confirmDelete": "Tem certeza que deseja excluir esta solicitação?"
+      }
+    },
+    "issuedInvoices": {
+      "title": "Notas Fiscais Emitidas",
+      "newTitle": "Nova Nota Fiscal",
+      "newDescription": "Registre uma nota fiscal emitida",
+      "editTitle": "Editar Nota Fiscal",
+      "editDescription": "Atualize os dados da nota emitida",
+      "showTitle": "Detalhes da Nota Fiscal",
+      "showDescription": "Visualize os dados da nota emitida",
+      "empty": "Nenhuma nota fiscal encontrada.",
+      "messages": {
+        "createSuccess": "Nota fiscal criada com sucesso",
+        "createError": "Erro ao criar nota fiscal",
+        "updateSuccess": "Nota fiscal atualizada com sucesso",
+        "updateError": "Erro ao atualizar nota fiscal",
+        "deleteSuccess": "Nota fiscal excluída com sucesso",
+        "deleteError": "Erro ao excluir nota fiscal"
+      }
+    },
+    "paymentTransactions": {
+      "title": "Transações de Pagamento",
+      "newTitle": "Nova Transação",
+      "newDescription": "Registre um evento de pagamento ou tentativa",
+      "editTitle": "Editar Transação",
+      "editDescription": "Atualize os dados do evento de pagamento",
+      "showTitle": "Detalhes da Transação",
+      "showDescription": "Visualize os dados do evento de pagamento",
+      "fields": {
+        "customer": "Cliente",
+        "provider": "Provedor"
+      },
+      "messages": {
+        "createSuccess": "Transação criada com sucesso",
+        "createError": "Erro ao criar transação",
+        "updateSuccess": "Transação atualizada com sucesso",
+        "updateError": "Erro ao atualizar transação",
+        "statusUpdateSuccess": "Status da transação atualizado com sucesso",
+        "deleteSuccess": "Transação excluída com sucesso",
+        "deleteError": "Erro ao excluir transação"
+      }
+    },
+    "storageObjects": {
+      "title": "Arquivos de Armazenamento",
+      "newTitle": "Novo Arquivo",
+      "newDescription": "Registre metadados de um arquivo no storage",
+      "editTitle": "Editar Arquivo",
+      "editDescription": "Atualize os metadados do arquivo",
+      "showTitle": "Detalhes do Arquivo",
+      "showDescription": "Visualize os metadados do arquivo",
+      "searchPlaceholder": "Buscar arquivos...",
+      "messages": {
+        "createSuccess": "Arquivo criado com sucesso",
+        "createError": "Erro ao criar arquivo",
+        "updateSuccess": "Arquivo atualizado com sucesso",
+        "updateError": "Erro ao atualizar arquivo"
+      }
+    },
+    "users": {
+      "notFound": "Usuário não encontrado.",
+      "messages": {
+        "createSuccess": "Usuário criado com sucesso",
+        "createError": "Falha ao criar usuário",
+        "updateSuccess": "Usuário atualizado com sucesso",
+        "updateError": "Falha ao atualizar usuário",
+        "deleteSuccess": "Usuário excluído com sucesso",
+        "deleteError": "Falha ao excluir usuário",
+        "confirmDelete": "Tem certeza que deseja excluir este usuário?"
+      }
+    },
+    "companyDomains": {
+      "title": "Domínios",
+      "newTitle": "Novo Domínio",
+      "newDescription": "Preencha os dados para criar um novo domínio de empresa",
+      "editTitle": "Editar Domínio",
+      "editDescription": "Atualize os dados do domínio",
+      "showTitle": "Detalhes do Domínio",
+      "showDescription": "Visualize os detalhes do registro",
+      "empty": "Nenhum domínio encontrado.",
+      "searchPlaceholder": "Buscar domínios...",
+      "fields": {
+        "id": "ID",
+        "company": "Empresa",
+        "host": "Host",
+        "domainType": "Tipo de Domínio",
+        "isPrimary": "Primário",
+        "verifiedAt": "Verificado em",
+        "createdAt": "Criado em"
+      },
+      "messages": {
+        "createSuccess": "Domínio criado com sucesso",
+        "createError": "Erro ao criar domínio",
+        "updateSuccess": "Domínio atualizado com sucesso",
+        "updateError": "Erro ao atualizar domínio",
+        "deleteSuccess": "Domínio excluído com sucesso",
+        "deleteError": "Erro ao excluir domínio"
+      }
+    },
+    "companySettings": {
+      "title": "Configurações",
+      "newTitle": "Nova Configuração",
+      "newDescription": "Configure os parâmetros da empresa",
+      "editTitle": "Editar Configuração",
+      "editDescription": "Atualize os parâmetros da empresa",
+      "showTitle": "Detalhes da Configuração",
+      "showDescription": "Visualize os parâmetros da empresa",
+      "empty": "Nenhuma configuração encontrada.",
+      "searchPlaceholder": "Buscar configurações...",
+      "fields": {
+        "company": "Empresa",
+        "timezone": "Timezone",
+        "locale": "Locale",
+        "currency": "Moeda",
+        "invoiceProvider": "Provedor Fiscal",
+        "paymentProvider": "Provedor de Pagamento",
+        "whatsappProvider": "Provedor WhatsApp",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Configuração criada com sucesso",
+        "createError": "Erro ao criar configuração",
+        "updateSuccess": "Configuração atualizada com sucesso",
+        "updateError": "Erro ao atualizar configuração",
+        "deleteSuccess": "Configuração excluída com sucesso",
+        "deleteError": "Erro ao excluir configuração"
+      }
+    },
+    "customerUsers": {
+      "title": "Usuários do Cliente",
+      "newTitle": "Novo Vínculo",
+      "newDescription": "Vincule um usuário ao cliente para acesso ao portal",
+      "editTitle": "Editar Vínculo",
+      "editDescription": "Atualize os dados do acesso ao portal",
+      "showTitle": "Detalhes do Vínculo",
+      "showDescription": "Visualize os detalhes do acesso ao portal",
+      "empty": "Nenhum vínculo encontrado.",
+      "searchPlaceholder": "Buscar vínculos...",
+      "fields": {
+        "id": "ID",
+        "customer": "Cliente",
+        "user": "Usuário",
+        "portalRole": "Papel no Portal",
+        "accessStatus": "Status de Acesso",
+        "primaryContact": "Contato Primário",
+        "invitedAt": "Convidado em",
+        "acceptedAt": "Aceito em",
+        "createdAt": "Criado em"
+      },
+      "messages": {
+        "createSuccess": "Vínculo criado com sucesso",
+        "createError": "Erro ao criar vínculo",
+        "updateSuccess": "Vínculo atualizado com sucesso",
+        "updateError": "Erro ao atualizar vínculo",
+        "deleteSuccess": "Vínculo excluído com sucesso",
+        "deleteError": "Erro ao excluir vínculo"
+      }
+    },
+    "debtCategories": {
+      "title": "Categorias de Débito",
+      "description": "Estrutura financeira normalizada para classificar cobranças.",
+      "newTitle": "Nova Categoria",
+      "newDescription": "Cadastre uma categoria financeira reutilizável.",
+      "editTitle": "Editar Categoria",
+      "editDescription": "Atualize o cadastro da categoria financeira.",
+      "showTitle": "Detalhes da Categoria",
+      "showDescription": "Visualize a classificação financeira vinculada aos débitos.",
+      "empty": "Nenhuma categoria encontrada.",
+      "searchPlaceholder": "Filtrar categorias...",
+      "table": {
+        "company": "Empresa",
+        "code": "Código",
+        "name": "Nome",
+        "status": "Status",
+        "order": "Ordem",
+        "actions": "Ações"
+      },
+      "fields": {
+        "id": "ID",
+        "company": "Empresa",
+        "code": "Código",
+        "name": "Nome",
+        "status": "Status",
+        "order": "Ordem",
+        "description": "Descrição",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Categoria criada com sucesso",
+        "createError": "Erro ao criar categoria",
+        "updateSuccess": "Categoria atualizada com sucesso",
+        "updateError": "Erro ao atualizar categoria",
+        "deleteSuccess": "Categoria excluída com sucesso",
+        "deleteError": "Erro ao excluir categoria",
+        "confirmDelete": "Tem certeza que deseja excluir esta categoria?"
+      }
+    },
+    "debts": {
+      "title": "Débitos",
+      "description": "Cobranças registradas com categoria, vencimento e status.",
+      "newTitle": "Novo Débito",
+      "newDescription": "Registre uma cobrança vinculada a cliente e categoria.",
+      "editTitle": "Editar Débito",
+      "editDescription": "Atualize os dados da cobrança.",
+      "showTitle": "Detalhes do Débito",
+      "showDescription": "Visualize a cobrança e seus vínculos operacionais.",
+      "empty": "Nenhum débito encontrado.",
+      "searchPlaceholder": "Filtrar débitos...",
+      "table": {
+        "title": "Título",
+        "customer": "Cliente",
+        "category": "Categoria",
+        "amount": "Valor",
+        "dueDate": "Vencimento",
+        "status": "Status",
+        "actions": "Ações"
+      },
+      "fields": {
+        "company": "Empresa",
+        "createdBy": "Criado por",
+        "description": "Descrição",
+        "competence": "Competência",
+        "externalReference": "Referência externa",
+        "metadata": "Metadados",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Débito criado com sucesso",
+        "createError": "Erro ao criar débito",
+        "updateSuccess": "Débito atualizado com sucesso",
+        "updateError": "Erro ao atualizar débito",
+        "deleteSuccess": "Débito excluído com sucesso",
+        "deleteError": "Erro ao excluir débito",
+        "confirmDelete": "Tem certeza que deseja excluir este débito?"
+      }
+    },
+    "customers": {
+      "index": {
+        "header": {
+          "title": "Clientes"
+        }
+      },
+      "new": {
+        "header": {
+          "title": "Novo Cliente",
+          "description": "Preencha os dados para criar um novo cliente"
+        }
+      },
+      "edit": {
+        "header": {
+          "title": "Editar Cliente",
+          "description": "Atualize os dados do cliente"
+        }
+      },
+      "show": {
+        "description": "Informações detalhadas do cliente"
+      },
+      "fields": {
+        "id": "ID",
+        "code": "Código",
+        "status": "Status",
+        "origin": "Origem",
+        "lgpdConsent": "Consentimento LGPD",
+        "invitedAt": "Convite em",
+        "activatedAt": "Ativado em",
+        "lastAccess": "Último Acesso",
+        "createdAt": "Criado em",
+        "updatedAt": "Atualizado em"
+      },
+      "messages": {
+        "createSuccess": "Cliente criado com sucesso",
+        "createError": "Erro ao criar cliente",
+        "updateSuccess": "Cliente atualizado com sucesso",
+        "updateError": "Erro ao atualizar cliente"
+      }
+    },
+    "reports": {
+      "company": "Empresa",
+      "allCompanies": "Todas",
+      "branch": "Filial",
+      "allBranches": "Todas",
+      "startDate": "Data inicial",
+      "endDate": "Data final",
+      "rankingLimit": "Limite ranking",
+      "applyFilters": "Aplicar filtros",
+      "clear": "Limpar",
+      "noData": "Sem dados no filtro atual.",
+      "loading": "Carregando relatórios...",
+      "orders": "Pedidos",
+      "grossTotal": "Total bruto",
+      "amountReceived": "Valor recebido",
+      "netRevenue": "Receita líquida",
+      "ordersByStatus": "Pedidos por status",
+      "paymentByStatus": "Pagamento por status",
+      "topBranches": "Top filiais",
+      "topCustomers": "Top clientes",
+      "expensesByCategory": "Despesas por categoria",
+      "payoutsByStatus": "Payouts por status",
+      "revenueByDay": "Receita por dia",
+      "table": {
+        "status": "Status",
+        "orders": "Pedidos",
+        "total": "Total",
+        "paid": "Pago",
+        "pending": "Pendente",
+        "branch": "Filial",
+        "received": "Recebido",
+        "expenses": "Despesas",
+        "net": "Líquido",
+        "customer": "Cliente",
+        "category": "Categoria",
+        "payouts": "Payouts",
+        "grossSales": "Venda bruta",
+        "netPayout": "Payout líquido",
+        "date": "Data"
+      }
+    },
+    "dashboard": {
+      "companies": "Empresas",
+      "sites": "Sites",
+      "devices": "Dispositivos",
+      "alerts": "Alertas",
+      "coverageRate": "Taxa de cobertura",
+      "syncConfidence": "Confiança de sincronização",
+      "fleetDensity": "Densidade da frota",
+      "criticalPressure": "Pressão crítica",
+      "resourceByDomain": "Recursos por domínio",
+      "adminCoverage": "Visão geral da cobertura administrativa",
+      "operationsMetrics": "Métricas operacionais",
+      "openAlerts": "Alertas em aberto",
+      "telemetryEvents": "Eventos de telemetria",
+      "generatedReports": "Relatórios gerados",
+      "totalRecords": "Total de registros",
+      "resourceGoal": "Meta de recursos",
+      "planCompleted": "Plano concluído",
+      "coveragePlan": "Plano de cobertura",
+      "coverageDescription": "Percentual de grupos de recursos atualmente preenchidos com dados.",
+      "operationalAnalysis": "Indicadores de análise operacional",
+      "openStatistics": "Estatísticas abertas",
+      "healthSignals": "Sinais de saúde",
+      "statusActive": "Ativo",
+      "statusPending": "Pendente",
+      "table": {
+        "resource": "Recurso",
+        "endpoint": "Endpoint",
+        "status": "Status",
+        "total": "Total",
+        "actions": "Ações"
+      }
+    }
+  }
+}

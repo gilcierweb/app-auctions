@@ -1,147 +1,294 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
 import tailwindcss from "@tailwindcss/vite";
 
+// nuxt.config.ts is loaded by jiti BEFORE Nuxt registers its aliases, so the
+// `~~` / `~` specifiers that work everywhere else in the project do not resolve
+// here. A relative path works in Node, Bun and in the Cloudflare build alike.
+import { contentSecurityPolicy } from "./shared/utils/csp";
+
+const isDev = process.env.NODE_ENV !== "production";
+
 export default defineNuxtConfig({
-    compatibilityDate: '2025-07-15',
-    devtools: {enabled: true},
-    css: ['~/assets/css/main.css'],
-    srcDir: 'app',
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+  experimental: {
+    staticRoutes: true,
+  },
+  css: ['~/assets/css/main.css'],
 
-    vite: {
-        plugins: [
-            tailwindcss(),
+  vite: {
+    plugins: [
+      tailwindcss(),
+    ],
+  },
+
+  modules: ['@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxtjs/i18n', '@vite-pwa/nuxt', 'nuxt-security', '@vee-validate/nuxt', 'nuxt-charts', '@vueuse/nuxt'],
+
+  app: {
+    head: {
+      title: "App Auctions - A production-ready Rust (Actix Web) + Nuxt 4 auction platform with live bidding, secure chat, wallets and a modern developer experience.",
+      meta: [
+        { charset: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "description", content: "A production-ready Rust (Actix Web) + Nuxt 4 auction platform with live bidding, secure chat, wallets and a modern developer experience." },
+        { name: "robots", content: "noindex, nofollow" }, // keep off search engines
+        { name: "theme-color", content: "#FF6F00" },
+      ],
+    },
+    // pageTransition: { name: 'fade', mode: 'out-in' },
+  },
+
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      id: '/?source=pwa',
+      name: 'App Auctions',
+      short_name: 'App Auctions',
+      description: 'A production-ready Rust (Actix Web) + Nuxt 4 auction platform with live bidding, secure chat, wallets and a modern developer experience.',
+      start_url: '/?source=twa',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#0A0A0F',
+      theme_color: '#00E5FF',
+      categories: ['saas', 'monitoring', 'industrial'],
+      icons: [
+        // regular icons
+        { src: '/pwa-icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/pwa-icon-512.png', sizes: '512x512', type: 'image/png' },
+        // maskable icon required for high-quality install UI
+        { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+      screenshots: [
+        { src: '/screenshot-1.webp', sizes: '1280x720', type: 'image/webp' },
+        { src: '/screenshot-2.webp', sizes: '1280x720', type: 'image/webp' },
+      ],
+    },
+    workbox: {
+      runtimeCaching: [
+        // Example: cache game assets
+        {
+          urlPattern: /\.(?:png|jpg|jpeg|webp|gif|svg|mp3|wav|ogg|mp4|webm|glb|gltf|bin|ttf|woff2)$/,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'assets-cache',
+            expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 }, // 30 days
+          },
+        },
+      ],
+    },
+    devOptions: {
+      enabled: false,
+    },
+  },
+
+security: {
+    headers: {
+      // Assigning this key REPLACES the whole policy nuxt-security would
+      // otherwise build, so the full directive set (including the ones the
+      // default provides, such as base-uri and object-src) comes from the
+      // shared module and is covered by unit tests.
+      contentSecurityPolicy: contentSecurityPolicy(isDev),
+    },
+    // CSRF disabled at Nitro level for API proxy routes via routeRules above.
+    // The Actix backend has its own HMAC-SHA256 CSRF protection (CsrfProtection
+    // middleware) with token rotation, expiry, and grace period.
+    csrf: true,
+  },
+
+// -- Runtime Config
+  runtimeConfig: {
+    // Server-only (private)
+    backendApiBase: process.env.NUXT_BACKEND_API_BASE || process.env.BACKEND_API_BASE || "http://localhost:8080/api/v1",
+    backendApiKey: process.env.NUXT_BACKEND_API_KEY || process.env.BACKEND_API_KEY || "",
+    // Public (exposed to client) - NEVER put secrets here
+    public: {
+      // @ts-ignore
+      apiBase: "/api/v1", // Always use relative URL for proxy (recommended)
+      // @ts-ignore
+      wsBase: process.env.NUXT_PUBLIC_WS_BASE || "ws://localhost:8080/api/v1",
+      // @ts-ignore
+      cdnUrl: process.env.NUXT_PUBLIC_CDN_URL || "https://cdn.rust-nuxt-boilerplate.com",
+      // @ts-ignore
+      stripeKey: process.env.NUXT_PUBLIC_STRIPE_KEY || "",
+      // @ts-ignore
+      appName: process.env.NUXT_PUBLIC_APP_NAME || "App Auctions",
+      // @ts-ignore
+      // ─────────────────────────────────────────────────────────────
+      // SECURITY_AUDIT.md I8 / S14:
+      //   Direct backend URL for client-side (CSR) requests. Bypasses
+      //   the Nitro /api/v1 reverse proxy.
+      //
+      //   ┌─ Risks when set ──────────────────────────────────────┐
+      //   │ • Bakes the backend URL into the client bundle.       │
+      //   │ • Exposes deployment topology to anyone (curl, DNS).   │
+      //   │ • Skips Nitro's auth/cookie mapping (csrf cookies, safe │  │
+      //   │   headers, request_id correlation).                    │  │
+      //   └────────────────────────────────────────────────────────┘  │
+      //
+      //   Leave empty (default) unless you have a deliberate reason
+      //   (e.g. public demo where the backend is also CDN-fronted).
+      //   In production-like environments the server plugin at
+      //   server/plugins/security-check.ts clears a configured value
+      //   (secure default → Nitro proxy) unless NUXT_ALLOW_DIRECT_API=true.
+      //   Docs: see SECURITY_AUDIT.md and docs/.env.example.
+      // ------------------------------------------------------------
+      apiDirectBase: process.env.NUXT_PUBLIC_API_BASE || "",
+    },
+  },
+
+  i18n: {
+    locales: [
+      {
+        code: "en",
+        iso: "en-US",
+        name: "English",
+        flag: "🇺🇸",
+        files: [
+          "en.json",
+          "en/common.json",
+          "en/auth.json",
+          "en/landing.json",
+          "en/portal.json",
+          "en/seed.json",
+          "en/authorization.json",
+          "en/admin-audit.json",
+          "en/admin-modules.json",
+          "en/admin-permissions.json",
+          "en/admin-roles.json",
+          "en/admin-resources.json",
+          "en/chat.json",
+          "en/settings.json",
+          "en/profiles.json",
+          "en/stores.json",
+          "en/shipping.json",
         ],
-        optimizeDeps: {
-            include: [
-                'flyonui/flyonui', // CJS
-            ]
-        }
-
-    },
-
-    modules: ['@pinia/nuxt', 'pinia-plugin-persistedstate/nuxt', '@nuxtjs/i18n'],
-
-    app: {
-        head: {
-            title: 'Auctions',
-            meta: [
-                {charset: 'utf-8'},
-                {name: 'viewport', content: 'width=device-width, initial-scale=1'},
-                {name: 'description', content: 'Auctions'},
-                {name: 'robots', content: 'noindex, nofollow'}, // keep off search engines
-                {name: 'theme-color', content: '#7C3AED'},
-            ],
-            link: [
-                {rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'},
-                {
-                    rel: 'preconnect',
-                    href: 'https://fonts.googleapis.com',
-                },
-                {
-                    rel: 'stylesheet',
-                    href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap',
-                },
-            ],
-        },
-        // Transitions disabled temporarily to debug blank screen issue
-        pageTransition: { name: 'fade', mode: 'out-in' },       
-  
-    },
-
-    // -- Runtime Config , 'nuxt-security'
-    // security: {
-    //     headers: {
-    //         contentSecurityPolicy: {
-    //             'script-src': [
-    //                 "'self'",
-    //                 "'unsafe-eval'",
-    //                 "'strict-dynamic'",
-    //                 "'nonce-{{nonce}}'"
-    //             ],
-    //             'style-src': ["'self'", "https://fonts.googleapis.com", "'unsafe-inline'"],
-    //             'font-src': ["'self'", "https://fonts.gstatic.com"],
-    //             'img-src': ["'self'", "data:", "https://cdn.simple-chat.com"],
-    //             'connect-src': [
-    //                 "'self'",
-    //                 process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080',
-    //                 process.env.NUXT_PUBLIC_WS_URL || 'ws://localhost:8080'
-    //             ]
-    //         }
-    //     }
-    // },
-
-    runtimeConfig: {
-        // Server-only (private)
-        apiSecret: '',
-        // Public (exposed to client)
-        public: {
-            // @ts-ignore
-            apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080/api/v1',
-            // @ts-ignore
-            wsUrl: process.env.NUXT_PUBLIC_WS_URL || 'ws://localhost:8080/ws',
-            // @ts-ignore
-            cdnUrl: process.env.NUXT_PUBLIC_CDN_URL || 'https://cdn.simple-chat.com',
-            // @ts-ignore
-            stripeKey: process.env.NUXT_PUBLIC_STRIPE_KEY || '',
-            // @ts-ignore
-            appName: process.env.NUXT_PUBLIC_APP_NAME || 'Simple Chat',
-            // @ts-ignore
-            apiKey: process.env.NUXT_PUBLIC_API_KEY || 'dev-api-key-change-in-production',
-        },
-    },
-
-    i18n: {
-        locales: [
-            {
-                code: 'en',
-                iso: 'en-US',
-                file: 'en.json',
-                name: 'English'
-            },
-            {
-                code: 'es',
-                iso: 'es-ES',
-                file: 'es.json',
-                name: 'Español'
-            },
-            {
-                code: 'pt',
-                iso: 'pt-BR',
-                file: 'pt-BR.json',
-                name: 'Português'
-            },
-            {
-                code: 'pt-BR',
-                iso: 'pt-BR',
-                file: 'pt-BR.json',
-                name: 'Português Brasil'
-            }
+      },
+      {
+        code: "es",
+        iso: "es-ES",
+        name: "Español",
+        flag: "🇪🇸",
+        files: [
+          "es.json",
+          "es/common.json",
+          "es/auth.json",
+          "es/landing.json",
+          "es/seed.json",
+          "es/authorization.json",
+          "es/admin-audit.json",
+          "es/admin-modules.json",
+          "es/admin-permissions.json",
+          "es/admin-roles.json",
+          "es/admin-resources.json",
+          "es/portal.json",
+          "es/chat.json",
+          "es/settings.json",
+          "es/profiles.json",
+          "es/stores.json",
+          "es/shipping.json",
         ],
-        defaultLocale: 'pt-BR',
-        strategy: 'prefix_except_default',
-        lazy: true,
-        detectBrowserLanguage: {
-            useCookie: true,
-            cookieKey: 'i18n_redirected',
-            redirectOn: 'root'
-        }
+      },
+      {
+        code: "pt-BR",
+        iso: "pt-BR",
+        name: "Português Brasil",
+        flag: "🇧🇷",
+        files: [
+          "pt-BR.json",
+          "pt-BR/common.json",
+          "pt-BR/auth.json",
+          "pt-BR/landing.json",
+          "pt-BR/portal.json",
+          "pt-BR/seed.json",
+          "pt-BR/authorization.json",
+          "pt-BR/admin-audit.json",
+          "pt-BR/admin-modules.json",
+          "pt-BR/admin-permissions.json",
+          "pt-BR/admin-roles.json",
+          "pt-BR/admin-resources.json",
+          "pt-BR/portal-modules.json",
+          "pt-BR/chat.json",
+          "pt-BR/settings.json",
+          "pt-BR/profiles.json",
+          "pt-BR/stores.json",
+          "pt-BR/shipping.json",
+        ],
+      },
+      {
+        code: "pt",
+        iso: "pt-BR",
+        name: "Português",
+        flag: "🇧🇷",
+        files: [
+          "pt-BR.json",
+          "pt-BR/common.json",
+          "pt-BR/auth.json",
+          "pt-BR/landing.json",
+          "pt-BR/portal.json",
+          "pt-BR/seed.json",
+          "pt-BR/authorization.json",
+          "pt-BR/admin-audit.json",
+          "pt-BR/admin-modules.json",
+          "pt-BR/admin-permissions.json",
+          "pt-BR/admin-roles.json",
+          "pt-BR/admin-resources.json",
+          "pt-BR/portal-modules.json",
+          "pt-BR/chat.json",
+          "pt-BR/settings.json",
+          "pt-BR/profiles.json",
+          "pt-BR/stores.json",
+          "pt-BR/shipping.json",
+        ],
+      },
+    ],
+    defaultLocale: "pt-BR",
+    strategy: "prefix_except_default",
+    lazy: true,
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: "i18n_redirected",
+      redirectOn: "root",
     },
+  },
 
-    piniaPluginPersistedstate: {
-        storage: 'cookies',
-        cookieOptions: {
-            sameSite: 'lax',           // ✅ Proteção CSRF + navegação amigável
-            // NOTA: httpOnly: true NÃO pode ser usado aqui porque o plugin
-            // precisa ler o cookie via JavaScript para hidratar o store.
-            // Tokens de autenticação NÃO devem ser persistidos via este plugin!
-            // Eles devem ficar em memória (ref) ou em cookies HttpOnly gerenciados
-            // pelo backend Rust (proxy /api/proxy preserva esses cookies).
-            maxAge: 7 * 24 * 60 * 60,  // 7 dias
+  nitro: {
+    preset: "cloudflare_module",
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true
+    },
+    compressPublicAssets: true,
+    routeRules: {
+      // Backend API proxies — never cache
+      '/api/v1/**': {
+        security: {
+          // CSRF stays off: the backend owns the HMAC CSRF scheme. The edge
+          // rate limiter is on for `/auth/**` (login, register, refresh,
+          // reset) so the backend's 10/min-per-IP lockout is enforced at the
+          // edge too — a longer edge window would let attackers race a second
+          // request after the lockout ticked over.
+          rateLimiter: true,
+          csrf: false,
         },
+        // nuxt-csurf reads `csurf` from route rules (NOT security.csrf)
+        csurf: false,
+      },
+      // Public marketing pages — Stale-While-Revalidate (ISR)
+      // Pages revalidated in background; visitors always get a fast cached version
+      '/': { swr: 60 },           // Home: revalidate every 60s
+      '/about': { swr: 3600 },    // About: revalidate every 1h
+      '/contact': { swr: 3600 },  // Contact: revalidate every 1h
+      '/how-work': { swr: 3600 }, // How it works: revalidate every 1h
+      '/terms': { swr: 86400 },   // Terms: revalidate daily
+      '/privacy': { swr: 86400 }, // Privacy: revalidate daily
+      // Authenticated areas — MUST be explicitly uncached (no ISR / no SWR)
+      // These routes serve per-user data and must never be cached at the edge.
+      '/portal/**': { swr: false, cache: false, headers: { 'cache-control': 'no-store, no-cache, must-revalidate, private' } },
+      '/admin/**': { swr: false, cache: false, headers: { 'cache-control': 'no-store, no-cache, must-revalidate, private' } },
+      '/auth/**': { swr: false, cache: false, headers: { 'cache-control': 'no-store, no-cache, must-revalidate, private' } },
     },
+  },
 
-    nitro: {
-        compressPublicAssets: true,
-    },
-
-})
+  ssr: true,
+});

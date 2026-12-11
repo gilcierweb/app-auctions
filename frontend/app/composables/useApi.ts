@@ -1,140 +1,141 @@
-// app/composables/useApi.ts
-// SSR-friendly data fetching com useFetch - evita double fetch
+import type { MaybeRefOrGetter } from 'vue'
+import type { FetchError } from 'ofetch'
+import { resolveApiBase } from '~/utils/api-base'
 
-interface UseApiOptions {
-  method?: 'get' | 'post' | 'put' | 'delete' | 'patch'
+type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+type ApiRequestOptions = {
+  method?: ApiMethod
   body?: any
-  headers?: Record<string, string>
-  query?: Record<string, string>
-  server?: boolean
-  immediate?: boolean
-  watch?: any[]
-  default?: () => any
-  onResponseError?: (context: { response: any }) => void
+  query?: Record<string, any>
+  params?: Record<string, any>
+  headers?: HeadersInit
 }
 
-/**
- * useApi - Composable SSR-friendly para data fetching
- * 
- * Usa useFetch por baixo para:
- * - Evitar double fetch (SSR + client)
- * - Payload extraction automática
- * - Reatividade nativa (data, pending, error, refresh)
- * 
- * @param url - Path da API (ex: '/auctions', '/auctions/123')
- * @param options - Opções de fetch
- * @returns { data, pending, error, refresh, execute }
- * 
- * @example
- * // Em uma página - executa no SSR automaticamente
- * const { data: auctions, pending, error, refresh } = useApi<Auction[]>('/auctions')
- * 
- * @example
- * // Com opções
- * const { data: auction } = useApi<Auction>('/auctions/123', {
- *   server: true,
- *   default: () => null,
- * })
- */
-export function useApi<T>(
-  url: string | (() => string),
-  options: UseApiOptions = {}
-) {
-  const config = useRuntimeConfig()
-  
-  // Usar o proxy interno para preservar cookies HttpOnly
-  const baseURL = '/api/proxy'
-  
-  // Headers com cookies do request original (importante para SSR)
-  const headers = {
-    ...useRequestHeaders(['cookie', 'authorization']),
-    ...options.headers,
-  }
-  
-  // Construir URL completa
-  const fullUrl = computed(() => {
-    const path = typeof url === 'function' ? url() : url
-    // Guarda contra path invalido (null, undefined, vazio, placeholder, invalid, ou empty)
-    if (!path || path === 'null' || path === 'undefined' || path === '' || path.includes('/invalid') || path.includes('/placeholder') || path.includes('/empty')) {
-      return '' // Retorna string vazia para impedir requisição inválida
-    }
-    const queryString = options.query 
-      ? '?' + new URLSearchParams(options.query).toString()
-      : ''
-    return `${baseURL}${path}${queryString}`
-  })
-  
-  // useFetch com configuração SSR-friendly
-  const { data, pending, error, refresh, execute, status } = useFetch<T>(fullUrl, {
-    method: (options.method || 'get') as any,
-    headers,
-    body: options.body,
-    server: options.server !== false, // Default: executa no SSR
-    immediate: options.immediate !== false, // Default: executa imediatamente
-    watch: options.watch,
-    default: options.default,
-    // Transformar erro para formato consistente
-    onResponseError({ response }) {
-      console.error('[useApi] Error:', response.status, response._data)
-    },
-  })
-  
-  return {
-    data,
-    pending,
-    loading: pending, // Alias para consistência
-    error,
-    refresh,
-    execute,
-    status,
-  }
-}
+export const useApi = () => {
+  const { $api } = useNuxtApp()
+  const { clearFormAlertMessage, setFormAlertMessage } = useFormAlert()
 
-/**
- * useApiLazy - Versão lazy (não executa automaticamente)
- * Útil para ações de usuário (botões, submits)
- */
-export function useApiLazy<T>(
-  url: string | (() => string),
-  options: UseApiOptions = {}
-) {
-  return useApi<T>(url, {
-    ...options,
-    immediate: false,
-  })
-}
+  // Imperative client for event-driven work such as form submissions and mutations.
+  const request = async <T>(endpoint: string, options: ApiRequestOptions = {}) => {
+    try {
+      const response = await $api<T>(endpoint, options)
+      const maybeError = (response as any)?.error
 
-/**
- * useAuthApi - useApi com autenticação obrigatória
- * Redireciona para login se 401
- */
-export function useAuthApi<T>(
-  url: string | (() => string),
-  options: UseApiOptions = {}
-) {
-  const router = useRouter()
-  const authStore = useAuthStore()
-  
-  const { data, pending, error, refresh, execute, status } = useApi<T>(url, {
-    ...options,
-    onResponseError({ response }) {
-      if (response.status === 401) {
-        // Nao faz logout automatico - deixa o middleware/auth.global.ts tratar
-        // Apenas redireciona para login se necessario
-        if (!authStore.isAuthenticated) {
-          router.push('/auth/login')
-        }
+      if (maybeError?.message) {
+        setFormAlertMessage(String(maybeError.message))
+        const apiError: any = new Error(String(maybeError.message))
+        apiError.statusCode = 400
+        apiError.code = 'BAD_REQUEST'
+        apiError.data = response
+        throw apiError
       }
-    },
-  })
-  
-  return {
-    data,
-    pending,
-    loading: pending,
-    error,
-    refresh,
-    execute,
-    status,
+
+      clearFormAlertMessage()
+      return response
+    } catch (error: any) {
+      const apiMessage =
+        error?.data?.error?.message ||
+        error?.response?._data?.error?.message
+
+      if (apiMessage) {
+        setFormAlertMessage(String(apiMessage))
+        const normalizedError: any = new Error(String(apiMessage))
+        normalizedError.statusCode = error?.statusCode || error?.response?.status || 400
+        normalizedError.data = error?.data || error?.response?._data
+        normalizedError.response = error?.response
+        normalizedError.cause = error
+        throw normalizedError
+      }
+
+      throw error
+    }
   }
+
+  return {
+    request,
+    get: <T>(endpoint: string, options: Omit<ApiRequestOptions, 'method' | 'body'> = {}) =>
+      request<T>(endpoint, { ...options, method: 'GET' }),
+    post: <T>(endpoint: string, options: Omit<ApiRequestOptions, 'method'> = {}) =>
+      request<T>(endpoint, { ...options, method: 'POST' }),
+    put: <T>(endpoint: string, options: Omit<ApiRequestOptions, 'method'> = {}) =>
+      request<T>(endpoint, { ...options, method: 'PUT' }),
+    patch: <T>(endpoint: string, options: Omit<ApiRequestOptions, 'method'> = {}) =>
+      request<T>(endpoint, { ...options, method: 'PATCH' }),
+    delete: <T>(endpoint: string, options: Omit<ApiRequestOptions, 'method' | 'body'> = {}) =>
+      request<T>(endpoint, { ...options, method: 'DELETE' }),
+  }
+}
+
+function isAbsoluteUrl(value: string) {
+  return /^https?:\/\//i.test(value)
+}
+
+function withApiBase(value: string, apiBase: string) {
+  if (!value.startsWith('/')) {
+    return `${apiBase}/${value}`
+  }
+
+  return `${apiBase}${value}`
+}
+
+function normalizeApiUrl(value: string, apiBase: string) {
+  if (isAbsoluteUrl(value) || value.startsWith(apiBase)) {
+    return value
+  }
+
+  if (value.startsWith('/api/')) {
+    return value
+  }
+
+  return withApiBase(value, apiBase)
+}
+
+function withRouteFetchDefaults(options: Record<string, any>) {
+  // Default behavior: use SSR (server: true) unless explicitly disabled
+  // This ensures data is fetched on server and hydrated to client for better UX
+  return options
+}
+
+export function useApiFetch<T>(url: string | (() => string), options: Record<string, any> = {}) {
+  const { $api } = useNuxtApp()
+  const config = useRuntimeConfig()
+  const apiBase = resolveApiBase(config, import.meta.server)
+  const fetchOptions = withRouteFetchDefaults(options)
+  const route = useRoute()
+  const resolvedUrl =
+    typeof url === 'function'
+      ? () => normalizeApiUrl(url(), apiBase)
+      : normalizeApiUrl(url, apiBase)
+
+  return useFetch<T, FetchError>(resolvedUrl, {
+    ...fetchOptions,
+    $fetch: $api as typeof $fetch,
+  })
+}
+
+export function useApiLazyFetch<T>(
+  url: string | (() => string),
+  options: Record<string, any> = {},
+) {
+  const { $api } = useNuxtApp()
+  const config = useRuntimeConfig()
+  const apiBase = resolveApiBase(config, import.meta.server)
+  const fetchOptions = withRouteFetchDefaults(options)
+  const resolvedUrl =
+    typeof url === 'function'
+      ? () => normalizeApiUrl(url(), apiBase)
+      : normalizeApiUrl(url, apiBase)
+
+  return useLazyFetch<T, FetchError>(resolvedUrl, {
+    ...fetchOptions,
+    $fetch: $api as typeof $fetch,
+  })
+}
+
+export function useApiAsyncData<T>(
+  key: MaybeRefOrGetter<string>,
+  handler: () => Promise<T>,
+) {
+  return useAsyncData(key, handler)
 }

@@ -1,0 +1,179 @@
+{
+  "admin": {
+    "roles": {
+      "messages": {
+        "loadError": "Falha ao carregar cargos."
+      },
+      "form": {
+        "error_title": "Erro",
+        "id": "ID",
+        "name": "Nome",
+        "resource_type": "Tipo de recurso",
+        "resource_id": "ID do recurso",
+        "created_at": "Criado em",
+        "updated_at": "Atualizado em",
+        "cancel": "Cancelar",
+        "saving": "Salvando...",
+        "create_role": "Criar cargo",
+        "save_changes": "Salvar alterações",
+        "class_level": "Nível de classe",
+        "scope_hint": "Deixe os dois vazios para um cargo de nível de classe."
+      },
+      "validation": {
+        "name_required": "O nome é obrigatório",
+        "name_invalid": "O nome deve ter entre 1 e 50 caracteres",
+        "resource_type_invalid": "O tipo de recurso deve ter no máximo 255 caracteres",
+        "resource_id_invalid": "O ID do recurso deve ser um UUID válido",
+        "scope_invalid": "Os dois campos de escopo caminham juntos: preencha os dois ou nenhum",
+        "name_hint": "Um nome curto e estável, usado pelas regras de acesso."
+      },
+      "not_found": {
+        "title": "Cargo não encontrado",
+        "description": "O identificador não corresponde a nenhum cargo do catálogo."
+      },
+      "dialog": {
+        "deleteTitle": "Excluir cargo"
+      },
+      "permissions": {
+        "card_title": "Permissões do cargo",
+        "card_description": "Cada permissão do catálogo pode permitir, negar ou permanecer sem vínculo para este cargo.",
+        "loadError": "Falha ao carregar o catálogo de permissões.",
+        "catalog_truncated": "O catálogo foi carregado em uma página de cem itens: pode haver permissões além dela, e salvar substitui todos os vínculos do cargo.",
+        "saving": "Salvando...",
+        "save": "Salvar permissões",
+        "updated": "Permissões do cargo atualizadas.",
+        "updateError": "Falha ao atualizar as permissões.",
+        "unsaved": "Há alterações não salvas.",
+        "locked_title": "Alteração bloqueada",
+        "locked_warning": "Sem roles:read e roles:update nenhum cargo conseguiria administrar o sistema, então o backend recusa a gravação."
+      },
+      "members": {
+        "card_title": "Membros do cargo",
+        "empty": "Nenhum usuário possui este cargo."
+      }
+    },
+    "memberships": {
+      "roles": {
+        "admin": "Admin",
+        "manager": "Gerente",
+        "editor": "Editor",
+        "viewer": "Visualizador"
+      },
+      "status": {
+        "active": "Ativo",
+        "invited": "Convidado",
+        "suspended": "Suspenso"
+      },
+      "messages": {
+        "loadError": "Falha ao carregar vínculos.",
+        "createSuccess": "Vínculo criado com sucesso.",
+        "createError": "Falha ao criar vínculo.",
+        "updateSuccess": "Vínculo atualizado com sucesso.",
+        "updateError": "Falha ao atualizar vínculo."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Associações",
+          "title": "Vínculos Usuário-Empresa"
+        },
+        "actions": {
+          "new": "Novo vínculo",
+          "refresh": "@:common.actions.refresh"
+        },
+        "metrics": {
+          "total": "Total",
+          "active": "Ativos",
+          "primary": "Primários"
+        },
+        "table": {
+          "user": "Usuário",
+          "company": "Empresa",
+          "role": "Papel",
+          "status": "Status",
+          "primary": "Principal",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "Nenhum vínculo carregado."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Associações",
+          "title": "Novo vínculo"
+        },
+        "actions": {
+          "submit": "Criar vínculo"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Associações",
+          "title": "Editar vínculo"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Associações",
+          "title": "Detalhes do vínculo"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "fields": {
+          "primary": "Principal"
+        },
+        "empty": "Vínculo não encontrado."
+      },
+      "form": {
+        "sections": {
+          "main": "Dados principais",
+          "audit": "Auditoria"
+        },
+        "fields": {
+          "userId": {
+            "label": "ID do usuário"
+          },
+          "companyId": {
+            "label": "ID da empresa"
+          },
+          "membershipRole": {
+            "label": "Papel no vínculo",
+            "options": {
+              "admin": "Admin",
+              "manager": "Gerente",
+              "editor": "Editor",
+              "viewer": "Visualizador"
+            }
+          },
+          "status": {
+            "label": "Status",
+            "options": {
+              "active": "Ativo",
+              "invited": "Convidado",
+              "suspended": "Suspenso"
+            }
+          },
+          "isPrimary": {
+            "label": "Vínculo principal"
+          },
+          "invitedBy": {
+            "label": "Convidado por"
+          },
+          "joinedAt": {
+            "label": "Data de entrada"
+          },
+          "lastAccessedAt": {
+            "label": "Último acesso em"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        }
+      }
+    }
+  }
+}

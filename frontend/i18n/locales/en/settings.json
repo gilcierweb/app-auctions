@@ -1,0 +1,35 @@
+{
+  "settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "firstName": "First name",
+      "firstNamePlaceholder": "John",
+      "lastName": "Last name",
+      "lastNamePlaceholder": "Doe",
+      "nickname": "Nickname",
+      "nicknamePlaceholder": "{'@'}username",
+      "bio": "Bio",
+      "bioPlaceholder": "About you...",
+      "save": "Save profile"
+    },
+    "security": {
+      "title": "Security",
+      "twoFactor": "Two-factor authentication",
+      "twoFactorHint": "Add extra security with a TOTP app",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "manage": "Manage",
+      "enable": "Enable",
+      "activeSessions": "Active sessions",
+      "activeSessionsHint": "Devices where you're logged in",
+      "view": "View",
+      "encryptionKeys": "Encryption keys",
+      "encryptionKeysHint": "View your safety number / verify identity"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "signOut": "Sign out"
+    }
+  }
+}

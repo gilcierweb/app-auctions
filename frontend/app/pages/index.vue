@@ -1,868 +1,786 @@
 <template>
-  <div class="min-h-screen bg-base-100">
-    <!-- Section 1: Navigation -->
-    <AppHeader />
-
-    <!-- Section 2: Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-base-100 via-base-200 to-base-100 py-20 lg:py-32">
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-20 left-10 w-72 h-72 bg-primary rounded-full blur-3xl"></div>
-        <div class="absolute bottom-20 right-10 w-96 h-96 bg-secondary rounded-full blur-3xl"></div>
-      </div>
-      <div class="container mx-auto px-4 relative z-10">
-        <div class="flex flex-col lg:flex-row items-center gap-12">
-          <div class="lg:w-1/2 text-center lg:text-left">
-            <div class="badge badge-primary badge-soft mb-4">
-              <span class="icon-[carbon--fire] mr-1"></span>
-              Mais de 10.000 veículos leiloados
+  <div>
+    <main class="pt-20">
+      <!-- Section 1: Hero -->
+      <section id="hero" class="relative bg-surface-container-lowest overflow-hidden py-24 lg:py-32">
+        <div
+            class="absolute inset-0 bg-gradient-to-br from-primary-container/10 to-transparent pointer-events-none"></div>
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-16 items-center relative z-10">
+          <div class="max-w-xl">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-container/10 text-primary-fixed-variant text-label-sm font-label-sm mb-6 border border-primary-container/20">
+              <span class="relative flex h-2 w-2"><span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span
+                  class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span>
+              {{ $t('landing.auto.index.1') }}
             </div>
-            <h1 class="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
-              Encontre seu <span class="text-primary">veículo ideal</span> pelo melhor preço
-            </h1>
-            <p class="text-lg text-base-content/70 mb-8 max-w-xl mx-auto lg:mx-0">
-              Auction Platform. Carros, motos, caminhões e mais com total segurança e transparência.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-              <NuxtLink class="btn btn-primary btn-lg gap-2" to="/auctions">
-                <span class="icon-[carbon--search] text-lg"></span>
-                Explorar Leilões
-              </NuxtLink>
-              <button class="btn btn-outline btn-lg gap-2">
-                <span class="icon-[carbon--play-filled] text-lg"></span>
-                Ver Demo
-              </button>
-            </div>
-            <div class="mt-8 flex items-center justify-center lg:justify-start gap-4 text-sm text-base-content/60">
-              <div class="flex -space-x-2">
-                <div class="avatar">
-                  <div class="w-8 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User" />
-                  </div>
-                </div>
-                <div class="avatar">
-                  <div class="w-8 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka" alt="User" />
-                  </div>
-                </div>
-                <div class="avatar">
-                  <div class="w-8 rounded-full ring-2 ring-base-100">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Zack" alt="User" />
-                  </div>
-                </div>
-                <div class="avatar placeholder">
-                  <div class="w-8 rounded-full ring-2 ring-base-100 bg-neutral text-neutral-content text-xs">
-                    +2k
-                  </div>
-                </div>
-              </div>
-              <span>Usuários ativos agora</span>
+            <h1 class="font-display-xl text-display-xl text-on-surface mb-6 leading-tight">
+{{ $t('landing.auto.index.2') }}
+</h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant mb-10">
+{{ $t('landing.auto.index.3') }}
+</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <a
+class="bg-primary text-on-primary px-8 py-4 rounded-xl font-headline-md text-headline-md font-medium hover:bg-primary-container hover:text-on-primary-container hover:-translate-y-0.5 active:scale-95 transition-all shadow-sm shadow-primary/20 flex items-center gap-2"
+                 href="https://github.com/gilcierweb/rust-nuxt-boilerplate" target="_blank">{{ $t('landing.auto.index.4') }} <span
+                  class="icon-[tabler--arrow-right]"></span></a>
+              <a
+class="px-8 py-4 rounded-xl font-headline-md text-headline-md text-on-surface hover:bg-surface-container transition-colors flex items-center gap-2 border border-outline-variant/50"
+                 href="#features">{{ $t('landing.auto.index.5') }} <span class="icon-[tabler--compass]"></span></a>
             </div>
           </div>
-          <div class="lg:w-1/2">
-            <div class="relative">
-              <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&h=600&fit=crop" alt="Luxury Car" class="rounded-2xl shadow-2xl w-full object-cover" />
-              <!-- Floating Cards -->
-              <div class="absolute -bottom-4 -left-4 bg-base-100 p-4 rounded-xl shadow-lg border border-base-200">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center">
-                    <span class="icon-[carbon--checkmark-filled] text-success"></span>
+          <div
+              class="relative lg:h-[560px] w-full rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/10 border border-outline-variant/20 bg-surface">
+            <div class="absolute inset-0 bg-surface-container-low flex flex-col">
+              <div class="h-12 border-b border-outline-variant/20 flex items-center px-4 gap-2 bg-surface">
+                <div class="w-3 h-3 rounded-full bg-error/50"></div>
+                <div class="w-3 h-3 rounded-full bg-tertiary/50"></div>
+                <div class="w-3 h-3 rounded-full bg-primary/50"></div>
+              </div>
+              <div class="flex-1 relative p-6">
+                <div
+                    class="bg-surface rounded-xl border border-outline-variant/20 h-full flex flex-col overflow-hidden">
+                  <div class="p-4 border-b border-outline-variant/20 flex items-center gap-2">
+                    <span class="icon-[tabler--code] text-primary"></span>
+                    <span class="font-headline-sm text-headline-sm text-on-surface">{{ $t('landing.auto.index.6') }}</span>
                   </div>
+                  <pre
+                      class="flex-1 p-4 overflow-auto font-mono text-sm text-on-surface-variant bg-surface-container-lowest"><code v-pre>use actix_web::{App, HttpServer, web};
+use config::AppConfig;
+use db::database::{Database, DBPool};
+use repositories::AppContainer;
+use routes::router::config;
+
+#[actix_web::main]
+async fn main() -> std::io::Result&lt;()&gt; {
+    let config = AppConfig::from_env()?;
+    let db = Database::new();
+    let pool = db.pool.clone();
+
+    let container = web::Data::new(
+        AppContainer::new(pool.clone(), config.clone())
+    );
+
+    HttpServer::new(move || {
+        App::new()
+            .app_data(container.clone())
+            .configure(config)
+    })
+    .bind((config.host, config.port))?
+    .run()
+    .await
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Stats/Trust Bar -->
+      <section id="stats" class="py-12 bg-surface border-y border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <p class="text-center font-label-sm text-label-sm text-outline mb-8 uppercase tracking-widest">
+{{ $t('landing.auto.index.7') }}
+</p>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-outline-variant/20">
+            <div class="text-center px-4">
+              <div class="font-display-xl text-display-xl text-primary mb-2">15+</div>
+              <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.index.8') }}</div>
+            </div>
+            <div class="text-center px-4">
+              <div class="font-display-xl text-display-xl text-primary mb-2">3</div>
+              <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.index.9') }}</div>
+            </div>
+            <div class="text-center px-4">
+              <div class="font-display-xl text-display-xl text-primary mb-2">100%</div>
+              <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.index.10') }}</div>
+            </div>
+            <div class="text-center px-4">
+              <div class="font-display-xl text-display-xl text-primary mb-2">{{ $t('landing.auto.index.11') }}</div>
+              <div class="font-body-md text-body-md text-on-surface-variant">{{ $t('landing.auto.index.12') }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Value Proposition -->
+      <section id="value" class="py-24 bg-surface-container-lowest">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="font-display-xl text-display-xl text-on-surface mb-6">
+{{ $t('landing.auto.index.13') }}
+</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">
+{{ $t('landing.auto.index.14') }}
+</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div
+                class="bg-surface p-8 rounded-2xl border border-outline-variant/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-primary-container/10 flex items-center justify-center mb-6 text-primary">
+                <span class="icon-[tabler--bolt] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-3">{{ $t('landing.auto.index.15') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.16') }}
+</p>
+            </div>
+            <div
+                class="bg-surface p-8 rounded-2xl border border-outline-variant/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-secondary-container/10 flex items-center justify-center mb-6 text-secondary">
+                <span class="icon-[tabler--shield-lock] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-3">{{ $t('landing.auto.index.17') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.18') }}
+</p>
+            </div>
+            <div
+                class="bg-surface p-8 rounded-2xl border border-outline-variant/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-tertiary-container/10 flex items-center justify-center mb-6 text-tertiary">
+                <span class="icon-[tabler--building-estate] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-3">{{ $t('landing.auto.index.19') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.20') }}
+</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Tech Stack Showcase -->
+      <section id="tech-stack" class="py-24 bg-surface-container-low border-y border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div
+                class="order-2 lg:order-1 relative rounded-[2rem] overflow-hidden shadow-xl border border-outline-variant/30 aspect-[4/3] bg-surface-container">
+              <div
+                  class="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center">
+                <div class="text-center p-8">
+<span class="icon-[tabler--file-code-2] text-8xl text-primary/30 mb-4"></span>
+                  <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.21') }}</h3>
+                  <p class="font-body-md text-body-md text-on-surface-variant max-w-xs mx-auto">
+{{ $t('landing.auto.index.22') }}
+</p>
+</div>
+              </div>
+            </div>
+            <div class="order-1 lg:order-2 max-w-xl">
+              <span class="font-label-sm text-label-sm text-primary tracking-widest uppercase mb-4 block">{{ $t('landing.auto.index.23') }}</span>
+              <h2 class="font-display-xl text-display-xl text-on-surface mb-6">{{ $t('landing.auto.index.24') }}</h2>
+              <p class="font-body-lg text-body-lg text-on-surface-variant mb-8">
+{{ $t('landing.auto.index.25') }}
+</p>
+              <ul class="space-y-4 mb-8">
+                <li class="flex items-start gap-3">
+<span class="icon-[tabler--circle-check] text-primary mt-0.5"></span><span
+                    class="font-body-md text-body-md text-on-surface"><strong>{{ $t('landing.auto.index.26') }}</strong> {{ $t('landing.auto.index.27') }}</span>
+                </li>
+                <li class="flex items-start gap-3">
+<span class="icon-[tabler--circle-check] text-primary mt-0.5"></span><span
+                    class="font-body-md text-body-md text-on-surface"><strong>{{ $t('landing.auto.index.28') }}</strong> {{ $t('landing.auto.index.29') }}</span>
+                </li>
+                <li class="flex items-start gap-3">
+<span class="icon-[tabler--circle-check] text-primary mt-0.5"></span><span
+                    class="font-body-md text-body-md text-on-surface"><strong>{{ $t('landing.auto.index.30') }}</strong> {{ $t('landing.auto.index.31') }}</span>
+                </li>
+                <li class="flex items-start gap-3">
+<span class="icon-[tabler--circle-check] text-primary mt-0.5"></span><span
+                    class="font-body-md text-body-md text-on-surface"><strong>{{ $t('landing.auto.index.32') }}</strong> {{ $t('landing.auto.index.33') }}</span>
+                </li>
+              </ul>
+              <a
+class="text-primary font-headline-md text-headline-md font-medium hover:underline flex items-center gap-1"
+                 href="#tech-details">{{ $t('landing.auto.index.34') }} <span class="icon-[tabler--chevron-right] text-sm"></span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Feature Grid (Bento) -->
+      <section id="features" class="py-24 bg-surface-container-lowest">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16">
+<h2 class="font-display-xl text-display-xl text-on-surface mb-4">
+{{ $t('landing.auto.index.35') }}
+</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+{{ $t('landing.auto.index.36') }}
+</p>
+</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[280px]">
+            <div
+                class="md:col-span-2 bg-surface border border-outline-variant/30 rounded-3xl p-8 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div class="relative z-10 w-2/3">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
+                  <span class="icon-[tabler--shield]"></span>
+</div>
+                <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.37') }}</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.38') }}
+</p>
+</div>
+              <div
+                  class="absolute -right-10 -bottom-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors"></div>
+            </div>
+            <div
+                class="bg-surface-container-low border border-outline-variant/30 rounded-3xl p-8 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary mb-4">
+                <span class="icon-[tabler--shield-cog]"></span>
+              </div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.39') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.40') }}
+</p>
+</div>
+            <div
+                class="bg-surface-container-low border border-outline-variant/30 rounded-3xl p-8 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div class="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center text-tertiary mb-4">
+                <span class="icon-[tabler--database]"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.41') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.42') }}
+</p>
+</div>
+            <div
+                class="md:col-span-2 bg-surface border border-outline-variant/30 rounded-3xl p-8 relative overflow-hidden group hover:shadow-md transition-shadow">
+              <div class="relative z-10 w-2/3">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4">
+                  <span class="icon-[tabler--api]"></span>
+</div>
+                <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.43') }}</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.44') }}
+</p>
+</div>
+              <div
+                  class="absolute -right-10 -bottom-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Architecture Overview -->
+      <section id="architecture" class="py-24 bg-surface border-y border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16 max-w-3xl mx-auto">
+<h2
+              class="font-display-xl text-display-xl text-on-surface mb-4">
+{{ $t('landing.auto.index.45') }}
+</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">
+{{ $t('landing.auto.index.46') }}
+</p>
+          </div>
+          <div class="grid md:grid-cols-4 gap-6">
+            <div
+                class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 text-center hover:shadow-lg transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-primary-container/10 flex items-center justify-center mx-auto mb-4 text-primary">
+                <span class="icon-[tabler--building] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.47') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.48') }}
+</p>
+</div>
+            <div
+                class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 text-center hover:shadow-lg transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-secondary-container/10 flex items-center justify-center mx-auto mb-4 text-secondary">
+                <span class="icon-[tabler--server] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.49') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.50') }}
+</p>
+</div>
+            <div
+                class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 text-center hover:shadow-lg transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-tertiary-container/10 flex items-center justify-center mx-auto mb-4 text-tertiary">
+                <span class="icon-[tabler--tool] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.51') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.52') }}
+</p>
+</div>
+            <div
+                class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 text-center hover:shadow-lg transition-all duration-300">
+              <div
+                  class="w-14 h-14 rounded-xl bg-primary-container/10 flex items-center justify-center mx-auto mb-4 text-primary">
+                <span class="icon-[tabler--cloud] text-3xl"></span>
+</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.53') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.54') }}
+</p>
+</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Admin Panel Features -->
+      <section id="admin" class="py-24 bg-surface-container-low">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div
+                class="order-2 lg:order-1 relative rounded-[2rem] overflow-hidden shadow-xl border border-outline-variant/30 aspect-[4/3] bg-surface-container">
+              <div
+                  class="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center p-8">
+                <div class="text-center">
+<span class="icon-[tabler--layout-dashboard] text-8xl text-primary/30 mb-4"></span>
+                  <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.55') }}</h3>
+                  <p class="font-body-md text-body-md text-on-surface-variant max-w-xs mx-auto">
+{{ $t('landing.auto.index.56') }}
+</p>
+</div>
+              </div>
+            </div>
+            <div class="order-1 lg:order-2 max-w-xl">
+<span
+                class="font-label-sm text-label-sm text-primary tracking-widest uppercase mb-4 block">{{ $t('landing.auto.index.57') }}</span>
+              <h2 class="font-display-xl text-display-xl text-on-surface mb-6">
+{{ $t('landing.auto.index.58') }}
+</h2>
+              <p class="font-body-lg text-body-lg text-on-surface-variant mb-8">
+{{ $t('landing.auto.index.59') }}
+</p>
+              <div class="space-y-6">
+                <div class="bg-surface p-6 rounded-2xl border border-outline-variant/20 shadow-sm flex gap-4">
+                  <div class="mt-1 text-secondary"><span class="icon-[tabler--users]"></span></div>
                   <div>
-                    <p class="text-sm font-semibold">Leilão Verificado</p>
-                    <p class="text-xs text-base-content/60">Garantia de autenticidade</p>
-                  </div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-1">{{ $t('landing.auto.index.60') }}</h4>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.61') }}
+</p>
+</div>
+                </div>
+                <div class="bg-surface p-6 rounded-2xl border border-outline-variant/20 shadow-sm flex gap-4">
+                  <div class="mt-1 text-secondary"><span class="icon-[tabler--history]"></span></div>
+                  <div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-1">{{ $t('landing.auto.index.62') }}</h4>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.63') }}
+</p>
+</div>
                 </div>
               </div>
-              <div class="absolute -top-4 -right-4 bg-base-100 p-4 rounded-xl shadow-lg border border-base-200">
-                <div class="flex items-center gap-2">
-                  <span class="icon-[carbon--timer] text-primary"></span>
-                  <span class="text-sm font-semibold">Termina em 2h 45m</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 3: Search & Filters -->
-    <section class="py-8 bg-base-100 border-b border-base-200">
-      <div class="container mx-auto px-4">
-        <div class="join w-full max-w-4xl mx-auto shadow-lg">
-          <div class="join-item flex-1">
-            <label class="input input-lg w-full join-item">
-              <span class="icon-[carbon--search] text-base-content/50"></span>
-              <input type="text" placeholder="Buscar por marca, modelo ou palavra-chave..." class="w-full" />
-            </label>
+      <!-- Section 8: Developer Experience -->
+      <section id="dx" class="py-24 bg-surface border-t border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div
+                class="order-2 lg:order-1 relative rounded-[2rem] overflow-hidden shadow-xl border border-outline-variant/30 aspect-[4/3] bg-surface-container">
+              <div class="absolute inset-0 bg-surface-container-high flex items-center justify-center">
+<pre
+                  class="p-6 bg-surface-container-lowest rounded-xl border border-outline-variant/20 w-full max-w-md text-sm overflow-auto text-on-surface-variant"><code v-pre># Hot reload in action
+cargo watch -x run
+# Or with docker
+docker compose up --watch</code></pre>
+              </div>
+            </div>
+            <div class="order-1 lg:order-2 max-w-xl">
+<span
+                class="font-label-sm text-label-sm text-tertiary tracking-widest uppercase mb-4 block">{{ $t('landing.auto.index.64') }}</span>
+              <h2 class="font-display-xl text-display-xl text-on-surface mb-6">{{ $t('landing.auto.index.65') }}</h2>
+              <p class="font-body-lg text-body-lg text-on-surface-variant mb-8">
+{{ $t('landing.auto.index.66') }}
+</p>
+              <div class="grid grid-cols-2 gap-6">
+                <div class="bg-surface-container-low p-5 rounded-2xl">
+<span
+                    class="icon-[tabler--refresh] text-tertiary mb-2 block"></span><h4
+                    class="font-headline-md text-headline-md text-on-surface mb-1 text-sm">
+{{ $t('landing.auto.index.67') }}
+</h4>
+                  <p class="font-body-md text-body-md text-on-surface-variant text-xs">
+{{ $t('landing.auto.index.68') }}
+</p>
+</div>
+                <div class="bg-surface-container-low p-5 rounded-2xl">
+<span
+                    class="icon-[tabler--bug] text-tertiary mb-2 block"></span>
+                  <h4 class="font-headline-md text-headline-md text-on-surface mb-1 text-sm">{{ $t('landing.auto.index.69') }}</h4>
+                  <p class="font-body-md text-body-md text-on-surface-variant text-xs">
+{{ $t('landing.auto.index.70') }}
+</p>
+</div>
+                <div class="bg-surface-container-low p-5 rounded-2xl">
+<span
+                    class="icon-[tabler--terminal] text-tertiary mb-2 block"></span><h4
+                    class="font-headline-md text-headline-md text-on-surface mb-1 text-sm">
+{{ $t('landing.auto.index.71') }}
+</h4>
+                  <p class="font-body-md text-body-md text-on-surface-variant text-xs">
+{{ $t('landing.auto.index.72') }}
+</p>
+</div>
+                <div class="bg-surface-container-low p-5 rounded-2xl">
+<span
+                    class="icon-[tabler--file-text] text-tertiary mb-2 block"></span><h4
+                    class="font-headline-md text-headline-md text-on-surface mb-1 text-sm">
+{{ $t('landing.auto.index.73') }}
+</h4>
+                  <p class="font-body-md text-body-md text-on-surface-variant text-xs">
+{{ $t('landing.auto.index.74') }}
+</p>
+</div>
+              </div>
+            </div>
           </div>
-          <select class="select select-lg join-item hidden sm:block">
-            <option>Todas as categorias</option>
-            <option>Carros</option>
-            <option>Motos</option>
-            <option>Caminhões</option>
-            <option>SUVs</option>
-          </select>
-          <select class="select select-lg join-item hidden md:block">
-            <option>Qualquer preço</option>
-            <option>Até R$ 30.000</option>
-            <option>R$ 30.000 - 60.000</option>
-            <option>R$ 60.000 - 100.000</option>
-            <option>Acima de R$ 100.000</option>
-          </select>
-          <button class="btn btn-primary btn-lg join-item px-6">
-            Buscar
-          </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 4: Statistics -->
-    <section class="py-16 bg-base-200">
-      <div class="container mx-auto px-4">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="stat bg-base-100 rounded-2xl shadow-sm p-6">
-            <div class="stat-figure text-primary">
-              <span class="icon-[carbon--vehicle--filled] text-3xl"></span>
-            </div>
-            <div class="stat-title text-sm">Veículos Leiloados</div>
-            <div class="stat-value text-3xl font-bold text-primary">10.2K+</div>
-            <div class="stat-desc text-success">↗︎ 12% este mês</div>
-          </div>
-          <div class="stat bg-base-100 rounded-2xl shadow-sm p-6">
-            <div class="stat-figure text-secondary">
-              <span class="icon-[carbon--group] text-3xl"></span>
-            </div>
-            <div class="stat-title text-sm">Usuários Ativos</div>
-            <div class="stat-value text-3xl font-bold text-secondary">50K+</div>
-            <div class="stat-desc text-success">↗︎ 8% este mês</div>
-          </div>
-          <div class="stat bg-base-100 rounded-2xl shadow-sm p-6">
-            <div class="stat-figure text-accent">
-              <span class="icon-[carbon--money] text-3xl"></span>
-            </div>
-            <div class="stat-title text-sm">Valor Total em Leilões</div>
-            <div class="stat-value text-3xl font-bold text-accent">R$ 500M+</div>
-            <div class="stat-desc">Em transações</div>
-          </div>
-          <div class="stat bg-base-100 rounded-2xl shadow-sm p-6">
-            <div class="stat-figure text-info">
-              <span class="icon-[carbon--checkmark--filled] text-3xl"></span>
-            </div>
-            <div class="stat-title text-sm">Taxa de Satisfação</div>
-            <div class="stat-value text-3xl font-bold text-info">98%</div>
-            <div class="stat-desc">Avaliações positivas</div>
+      <!-- Section 9: Security Features -->
+      <section id="security" class="py-24 bg-surface-container-lowest border-t border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-6 text-center">
+<span
+            class="font-label-sm text-label-sm text-primary tracking-widest uppercase mb-4 block">{{ $t('landing.auto.index.75') }}</span>
+          <h2 class="font-display-xl text-display-xl text-on-surface mb-6 max-w-2xl mx-auto">
+{{ $t('landing.auto.index.76') }}
+</h2>
+          <p class="font-body-lg text-body-lg text-on-surface-variant mb-12 max-w-3xl mx-auto">
+{{ $t('landing.auto.index.77') }}
+</p>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-surface border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🔐</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.78') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.79') }}
+</p>
+</div>
+            <div
+                class="bg-surface border-2 border-primary/20 p-8 rounded-3xl shadow-md relative transform md:-translate-y-4">
+              <div
+                  class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-3 py-1 rounded-full font-label-sm text-label-sm">
+                {{ $t('landing.auto.index.80') }}
+              </div>
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🛡️</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.81') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.82') }}
+</p>
+</div>
+            <div class="bg-surface border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🔒</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.83') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.84') }}
+</p>
+</div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 5: Categories -->
-    <section id="categories" class="py-20 bg-base-100">
-      <div class="container mx-auto px-4">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-4">Categorias de Veículos</h2>
-          <p class="text-base-content/70 max-w-2xl mx-auto">
-            Explore nossas categorias e encontre exatamente o que você procura
-          </p>
+      <!-- Section 10: Deployment Ready -->
+      <section id="deployment" class="py-24 bg-surface border-y border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-6 text-center">
+<h2
+            class="font-display-xl text-display-xl text-on-surface mb-6 max-w-3xl mx-auto">
+{{ $t('landing.auto.index.85') }}
+</h2>
+          <p class="font-body-lg text-body-lg text-on-surface-variant mb-16 max-w-2xl mx-auto">
+{{ $t('landing.auto.index.86') }}
+</p>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-surface-container-lowest border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🐳</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.87') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.88') }}
+</p>
+</div>
+            <div
+                class="bg-surface border-2 border-primary/20 p-8 rounded-3xl shadow-md relative transform md:-translate-y-4">
+              <div
+                  class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-3 py-1 rounded-full font-label-sm text-label-sm">
+                {{ $t('landing.auto.index.89') }}
+              </div>
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">☸️</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.90') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.91') }}
+</p>
+</div>
+            <div class="bg-surface-container-lowest border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🌐</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.92') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+{{ $t('landing.auto.index.93') }}
+</p>
+</div>
+          </div>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-primary hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <span class="icon-[carbon--car] text-3xl text-primary"></span>
-              </div>
-              <h3 class="card-title text-lg">Carros</h3>
-              <p class="text-sm text-base-content/60">2.450 ativos</p>
-            </div>
-          </a>
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-secondary hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-secondary/10 flex items-center justify-center mb-4 group-hover:bg-secondary/20 transition-colors">
-                <span class="icon-[carbon--motorbike] text-3xl text-secondary"></span>
-              </div>
-              <h3 class="card-title text-lg">Motos</h3>
-              <p class="text-sm text-base-content/60">1.230 ativos</p>
-            </div>
-          </a>
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-accent hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mb-4 group-hover:bg-accent/20 transition-colors">
-                <span class="icon-[carbon--truck] text-3xl text-accent"></span>
-              </div>
-              <h3 class="card-title text-lg">Caminhões</h3>
-              <p class="text-sm text-base-content/60">890 ativos</p>
-            </div>
-          </a>
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-info hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-info/10 flex items-center justify-center mb-4 group-hover:bg-info/20 transition-colors">
-                <span class="icon-[carbon--suv] text-3xl text-info"></span>
-              </div>
-              <h3 class="card-title text-lg">SUVs</h3>
-              <p class="text-sm text-base-content/60">1.567 ativos</p>
-            </div>
-          </a>
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-success hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-success/10 flex items-center justify-center mb-4 group-hover:bg-success/20 transition-colors">
-                <span class="icon-[carbon--electric] text-3xl text-success"></span>
-              </div>
-              <h3 class="card-title text-lg">Elétricos</h3>
-              <p class="text-sm text-base-content/60">456 ativos</p>
-            </div>
-          </a>
-          <a href="#" class="card bg-base-100 border border-base-200 hover:border-warning hover:shadow-lg transition-all group">
-            <div class="card-body items-center text-center p-6">
-              <div class="w-16 h-16 rounded-2xl bg-warning/10 flex items-center justify-center mb-4 group-hover:bg-warning/20 transition-colors">
-                <span class="icon-[carbon--classic] text-3xl text-warning"></span>
-              </div>
-              <h3 class="card-title text-lg">Clássicos</h3>
-              <p class="text-sm text-base-content/60">234 ativos</p>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 6: Featured/Live Auctions -->
-    <section id="auctions" class="py-20 bg-base-200">
-      <div class="container mx-auto px-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-12 gap-4">
-          <div>
-            <h2 class="text-3xl lg:text-4xl font-bold mb-2">Leilões em Destaque</h2>
-            <p class="text-base-content/70">Não perca as melhores oportunidades</p>
-          </div>
-          <div class="flex gap-2">
-            <button class="btn btn-outline btn-sm active">Todos</button>
-            <button class="btn btn-outline btn-sm">Ao Vivo</button>
-            <button class="btn btn-outline btn-sm">Encerrando</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Loading State -->
-          <div v-if="loading" class="col-span-full flex justify-center py-12">
-            <span class="loading loading-spinner loading-lg text-primary"></span>
-          </div>
-          
-          <!-- Error State -->
-          <div v-else-if="error" class="col-span-full text-center py-12">
-            <p class="text-error">{{ error }}</p>
-            <button class="btn btn-primary mt-4" @click="loadAuctions">Tentar novamente</button>
-          </div>
-          
-          <!-- Auction Cards -->
-          <NuxtLink 
-            v-for="auction in auctions" 
-            :key="auction.id"
-            :to="`/auctions/${auction.id}`" 
-            class="card bg-base-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-base-200 cursor-pointer"
-          >
-            <figure class="relative">
-              <img :src="getPrimaryImage(auction)" :alt="auction.title" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute top-4 left-4">
-                <span class="badge badge-error badge-soft gap-1.5 animate-pulse">
-                  <span class="icon-[tabler--live-photo] size-4"></span>
-                  AO VIVO
-                </span>
-              </div>
-              <div class="absolute top-4 right-4">
-                <button class="btn btn-circle btn-sm bg-base-100/90 hover:bg-base-100 backdrop-blur border-0 shadow-sm" @click.prevent>
-                  <span class="icon-[tabler--heart] size-4 text-error"></span>
+      <!-- Section 11: Pricing / License -->
+      <section id="license" class="py-24 bg-surface-container-lowest">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16">
+<h2 class="font-display-xl text-display-xl text-on-surface mb-4">
+{{ $t('landing.auto.index.94') }}
+</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">
+{{ $t('landing.auto.index.95') }}
+</p>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              <div class="bg-surface border border-outline-variant/30 rounded-3xl p-8 flex flex-col">
+<h3
+                  class="font-headline-lg text-headline-lg text-on-surface mb-2">
+{{ $t('landing.auto.index.96') }}
+</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+{{ $t('landing.auto.index.97') }}
+</p>
+                <div class="mb-6"><span class="text-4xl font-bold text-on-surface font-display-xl">{{ $t('landing.auto.index.98') }}</span></div>
+                <ul class="space-y-4 mb-8 flex-1">
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.99') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.100') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.101') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.102') }}</span>
+</li>
+                </ul>
+                <button
+                    class="w-full py-3 rounded-xl border border-primary text-primary font-headline-md text-headline-md hover:bg-primary/5 transition-colors"
+                    disabled>
+{{ $t('landing.auto.index.103') }}
                 </button>
               </div>
-            </figure>
-            <div class="card-body p-5">
-              <div class="flex justify-between items-start mb-3">
-                <div>
-                  <h3 class="card-title text-lg font-semibold line-clamp-1">{{ auction.title }}</h3>
-                  <p class="text-sm text-base-content/60 flex items-center gap-1 mt-1">
-                    <span class="icon-[tabler--calendar] size-3.5"></span>
-                    {{ auction.location_text || 'Localização não informada' }}
-                  </p>
+              <div
+                  class="bg-primary text-on-primary border border-primary rounded-3xl p-8 flex flex-col relative shadow-xl shadow-primary/20 transform md:-translate-y-4">
+                <div
+                    class="absolute top-0 right-8 transform -translate-y-1/2 bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full font-label-sm text-label-sm">
+                  {{ $t('landing.auto.index.104') }}
                 </div>
-              </div>
-              <div class="flex items-center gap-2 mb-4">
-                <div class="avatar">
-                  <div class="w-7 rounded-full ring-2 ring-base-100">
-                    <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${getSellerName(auction)}`" alt="Seller" />
-                  </div>
-                </div>
-                <span class="text-sm text-base-content/70 font-medium">{{ getSellerName(auction) }}</span>
-              </div>
-              <div class="divider my-2"></div>
-              <div class="flex justify-between items-end">
-                <div>
-                  <p class="text-xs text-base-content/60 mb-1">{{ auction.current_bid ? 'Lance atual' : 'Lance inicial' }}</p>
-                  <p class="text-2xl font-bold text-primary">{{ formatCurrency(auction.current_bid || auction.starting_price, auction.currency) }}</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-xs text-base-content/60 mb-1">Termina em</p>
-                  <p class="text-sm font-mono font-semibold flex items-center gap-1">
-                    <span class="icon-[tabler--clock] size-4"></span>
-                    {{ formatTimeRemaining(auction.end_at) }}
-                  </p>
-                </div>
-              </div>
-              <div class="mt-4 space-y-2">
-                <button class="btn btn-primary w-full gap-2" @click.prevent>
-                  <span class="icon-[tabler--gavel] size-4"></span>
-                  Dar Lance
-                </button>
-                <button v-if="auction.buy_now_price" class="btn btn-success btn-soft w-full gap-2" @click.prevent>
-                  <span class="icon-[tabler--shopping-cart] size-4"></span>
-                  Comprar Agora {{ formatCurrency(auction.buy_now_price, auction.currency) }}
+                <h3 class="font-headline-lg text-headline-lg mb-2">{{ $t('landing.auto.index.105') }}</h3>
+                <p class="font-body-md text-body-md text-primary-fixed mb-6">
+{{ $t('landing.auto.index.106') }}
+</p>
+                <div class="mb-6"><span class="text-4xl font-bold font-display-xl">{{ $t('landing.auto.index.107') }}</span></div>
+                <ul class="space-y-4 mb-8 flex-1">
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.108') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.109') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.110') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.111') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary-fixed text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.112') }}</span>
+</li>
+                </ul>
+                <button
+                    class="w-full py-3 rounded-xl bg-on-primary text-primary font-headline-md text-headline-md hover:bg-white/90 transition-colors">
+                  {{ $t('landing.auto.index.113') }}
                 </button>
               </div>
+              <div class="bg-surface border border-outline-variant/30 rounded-3xl p-8 flex flex-col">
+<h3
+                  class="font-headline-lg text-headline-lg text-on-surface mb-2">
+{{ $t('landing.auto.index.114') }}
+</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+{{ $t('landing.auto.index.115') }}
+</p>
+                <div class="mb-6"><span class="text-4xl font-bold text-on-surface font-display-xl">{{ $t('landing.auto.index.116') }}</span></div>
+                <ul class="space-y-4 mb-8 flex-1">
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.117') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.118') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.119') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.120') }}</span>
+</li>
+                  <li class="flex items-center gap-3">
+<span class="icon-[tabler--check] text-primary text-sm"></span><span
+                      class="font-body-md text-sm">{{ $t('landing.auto.index.121') }}</span>
+</li>
+                </ul>
+                <button
+                    class="w-full py-3 rounded-xl border border-primary text-primary font-headline-md text-headline-md hover:bg-primary/5 transition-colors">
+                  {{ $t('landing.auto.index.122') }}
+                </button>
+              </div>
             </div>
-          </NuxtLink>
-          
-          <!-- Empty State -->
-          <div v-if="!loading && auctions.length === 0" class="col-span-full text-center py-12">
-            <p class="text-base-content/60">Nenhum leilão ativo no momento</p>
           </div>
         </div>
-        <div class="text-center mt-10">
-          <NuxtLink to="/auctions" class="btn btn-outline btn-lg gap-2">
-            Ver Todos os Leilões
-            <span class="icon-[tabler--arrow-right] size-5"></span>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 7: How It Works -->
-    <section id="how-it-works" class="py-20 bg-base-100">
-      <div class="container mx-auto px-4">
-        <div class="text-center mb-16">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-4">Como Funciona</h2>
-          <p class="text-base-content/70 max-w-2xl mx-auto">
-            Leiloar ou comprar veículos nunca foi tão fácil. Siga estes simples passos.
-          </p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <!-- For Buyers -->
-          <div class="card bg-base-200">
-            <div class="card-body">
-              <div class="flex items-center gap-3 mb-6">
-                <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
-                  <span class="icon-[carbon--shopping-cart] text-2xl text-primary"></span>
+      <!-- Section 12: Getting Started -->
+      <section id="getting-started" class="py-24 bg-primary text-on-primary">
+        <div class="max-w-[1440px] mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+          <div class="max-w-xl">
+<span
+              class="font-label-sm text-label-sm text-primary-fixed-dim tracking-widest uppercase mb-4 block">{{ $t('landing.auto.index.123') }}</span>
+            <h2 class="font-display-xl text-display-xl mb-6 text-on-primary">{{ $t('landing.auto.index.124') }}</h2>
+            <p class="font-body-lg text-body-lg text-primary-fixed mb-8">
+{{ $t('landing.auto.index.125') }}
+</p>
+            <pre
+                class="bg-surface-container-lowest text-on-surface rounded-xl p-6 overflow-x-auto text-sm font-mono"><code v-pre># 1. Clone
+git clone https://github.com/gilcierweb/rust-nuxt-boilerplate.git
+cd rust-nuxt-boilerplate
+
+# 2. Start (includes DB, Redis, backend, frontend)
+docker compose up --build
+
+# 3. Open http://localhost:3000</code></pre>
+          </div>
+          <div class="relative h-[500px] w-full flex justify-center items-center">
+            <div
+                class="relative w-64 h-[480px] bg-surface rounded-[3rem] border-8 border-surface-container-highest shadow-2xl overflow-hidden z-10 transform -rotate-6">
+              <div class="w-full h-full bg-surface p-4 pt-8">
+                <div class="w-20 h-1 bg-outline-variant/30 rounded-full mx-auto mb-6"></div>
+                <div class="h-24 bg-primary/10 rounded-xl mb-4"></div>
+                <div class="space-y-3">
+                  <div class="h-12 bg-surface-container rounded-lg"></div>
+                  <div class="h-12 bg-surface-container rounded-lg"></div>
+                  <div class="h-12 bg-surface-container rounded-lg"></div>
                 </div>
-                <h3 class="card-title text-2xl">Para Compradores</h3>
               </div>
-              <ul class="steps steps-vertical">
-                <li class="step step-primary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">1. Cadastre-se</h4>
-                    <p class="text-sm text-base-content/60">Crie sua conta gratuitamente em menos de 2 minutos</p>
-                  </div>
-                </li>
-                <li class="step step-primary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">2. Encontre seu veículo</h4>
-                    <p class="text-sm text-base-content/60">Use filtros avançados para encontrar o veículo ideal</p>
-                  </div>
-                </li>
-                <li class="step step-primary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">3. Faça seus lances</h4>
-                    <p class="text-sm text-base-content/60">Participe do leilão em tempo real com notificações</p>
-                  </div>
-                </li>
-                <li class="step step-primary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">4. Finalize a compra</h4>
-                    <p class="text-sm text-base-content/60">Pague com segurança e receba seu veículo</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- For Sellers -->
-          <div class="card bg-base-200">
-            <div class="card-body">
-              <div class="flex items-center gap-3 mb-6">
-                <div class="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center">
-                  <span class="icon-[carbon--store] text-2xl text-secondary"></span>
+              <div
+                  class="absolute w-64 h-[480px] bg-surface rounded-[3rem] border-8 border-surface-container-highest shadow-2xl overflow-hidden z-0 transform rotate-6 translate-x-12 translate-y-8 opacity-80">
+                <div class="w-full h-full bg-surface p-4 pt-8">
+                  <div class="w-20 h-1 bg-outline-variant/30 rounded-full mx-auto mb-6"></div>
+                  <div class="h-32 bg-secondary/10 rounded-xl mb-4"></div>
                 </div>
-                <h3 class="card-title text-2xl">Para Vendedores</h3>
               </div>
-              <ul class="steps steps-vertical">
-                <li class="step step-secondary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">1. Cadastre-se</h4>
-                    <p class="text-sm text-base-content/60">Verifique sua identidade para maior confiança</p>
-                  </div>
-                </li>
-                <li class="step step-secondary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">2. Anuncie seu veículo</h4>
-                    <p class="text-sm text-base-content/60">Adicione fotos, descrição e defina o lance inicial</p>
-                  </div>
-                </li>
-                <li class="step step-secondary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">3. Acompanhe os lances</h4>
-                    <p class="text-sm text-base-content/60">Receba notificações de cada novo lance</p>
-                  </div>
-                </li>
-                <li class="step step-secondary">
-                  <div class="text-left">
-                    <h4 class="font-semibold">4. Receba o pagamento</h4>
-                    <p class="text-sm text-base-content/60">Dinheiro na conta após a entrega do veículo</p>
-                  </div>
-                </li>
-              </ul>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section 8: Testimonials -->
-    <section class="py-20 bg-gradient-to-br from-primary/5 to-secondary/5">
-      <div class="container mx-auto px-4">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-4">O que dizem nossos usuários</h2>
-          <p class="text-base-content/70 max-w-2xl mx-auto">
-            Milhares de pessoas já compraram e venderam veículos pela nossa plataforma
-          </p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="card bg-base-100 shadow-sm">
-            <div class="card-body">
-              <div class="flex gap-1 mb-4">
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
+      <!-- Section 13: Community & Ecosystem -->
+      <section id="community" class="py-24 bg-surface border-y border-outline-variant/20">
+        <div class="max-w-[1440px] mx-auto px-6 text-center">
+<h2
+            class="font-display-xl text-display-xl text-on-surface mb-6 max-w-3xl mx-auto">
+{{ $t('landing.auto.index.126') }}
+</h2>
+          <p class="font-body-lg text-body-lg text-on-surface-variant mb-16 max-w-2xl mx-auto">
+{{ $t('landing.auto.index.127') }}
+</p>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-surface-container-lowest border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">💬</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.128') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+{{ $t('landing.auto.index.129') }}
+</p><a class="btn btn-outline btn-primary" href="#" target="_blank"><span
+                class="icon-[tabler--message-circle] mr-2"></span>{{ $t('landing.auto.index.130') }}</a>
+</div>
+            <div
+                class="bg-surface border-2 border-primary/20 p-8 rounded-3xl shadow-md relative transform md:-translate-y-4">
+              <div
+                  class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-3 py-1 rounded-full font-label-sm text-label-sm">
+                {{ $t('landing.auto.index.131') }}
               </div>
-              <p class="text-base-content/80 mb-6">
-                "Vendi meu carro em apenas 3 dias pelo melhor preço do mercado. O processo foi super seguro e transparente."
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">🐙</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.132') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+{{ $t('landing.auto.index.133') }}
+</p><a class="btn btn-primary" href="#" target="_blank"><span
+                class="icon-[tabler--code] mr-2"></span>{{ $t('landing.auto.index.134') }}</a>
+</div>
+            <div class="bg-surface-container-lowest border border-outline-variant/30 p-8 rounded-3xl shadow-sm">
+              <div class="text-4xl font-black text-primary mb-4 font-display-xl">📖</div>
+              <h3 class="font-headline-lg text-headline-lg text-on-surface mb-2">{{ $t('landing.auto.index.135') }}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+{{ $t('landing.auto.index.136') }}
+</p><a class="btn btn-outline btn-primary" href="#" target="_blank"><span
+                class="icon-[tabler--book] mr-2"></span>{{ $t('landing.auto.index.137') }}</a>
+</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 14: Footer CTA -->
+      <section id="cta" class="py-24 bg-surface-container-lowest">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+              class="bg-surface p-8 md:p-16 rounded-3xl border border-outline-variant/30 text-center relative overflow-hidden">
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+            <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-secondary/5 rounded-full blur-3xl"></div>
+            <div class="relative z-10">
+<h2 class="font-display-xl text-display-xl text-on-surface mb-4">
+{{ $t('landing.auto.index.138') }}
+</h2>
+              <p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-2xl mx-auto">
+{{ $t('landing.auto.index.139') }}
               </p>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="w-12 rounded-full">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Roberto" alt="Roberto" />
-                  </div>
-                </div>
-                <div>
-                  <p class="font-semibold">Roberto Almeida</p>
-                  <p class="text-sm text-base-content/60">Vendedor desde 2023</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="card bg-base-100 shadow-sm">
-            <div class="card-body">
-              <div class="flex gap-1 mb-4">
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-              </div>
-              <p class="text-base-content/80 mb-6">
-                "Comprei uma moto Harley com 30% de desconto. A plataforma é intuitiva e as notificações em tempo real são ótimas."
-              </p>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="w-12 rounded-full">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Patricia" alt="Patricia" />
-                  </div>
-                </div>
-                <div>
-                  <p class="font-semibold">Patrícia Lima</p>
-                  <p class="text-sm text-base-content/60">Compradora desde 2024</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="card bg-base-100 shadow-sm">
-            <div class="card-body">
-              <div class="flex gap-1 mb-4">
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-                <span class="icon-[carbon--star-filled] text-warning"></span>
-              </div>
-              <p class="text-base-content/80 mb-6">
-                "Como revendedor, a plataforma me ajuda a encontrar veículos com preços competitivos. Já fiz mais de 50 leilões!"
-              </p>
-              <div class="flex items-center gap-3">
-                <div class="avatar">
-                  <div class="w-12 rounded-full">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Fernando" alt="Fernando" />
-                  </div>
-                </div>
-                <div>
-                  <p class="font-semibold">Fernando Costa</p>
-                  <p class="text-sm text-base-content/60">Revendedor Profissional</p>
-                </div>
-              </div>
+              <div class="flex flex-wrap justify-center gap-4">
+<a
+                  href="https://github.com/gilcierweb/rust-nuxt-boilerplate" target="_blank"
+                  class="bg-primary text-on-primary px-8 py-4 rounded-xl font-headline-md text-headline-md font-medium hover:bg-primary-container hover:text-on-primary-container hover:-translate-y-0.5 active:scale-95 transition-all shadow-sm shadow-primary/20 flex items-center gap-2"><span
+                  class="icon-[tabler--rocket]"></span>{{ $t('landing.auto.index.140') }}</a><a
+                  href="#getting-started"
+                  class="px-8 py-4 rounded-xl font-headline-md text-headline-md text-on-surface hover:bg-surface-container transition-colors flex items-center gap-2 border border-outline-variant/50"><span
+                  class="icon-[tabler--player-play]"></span>{{ $t('landing.auto.index.141') }}</a>
+</div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Section 9: App Download -->
-    <section class="py-20 bg-base-100">
-      <div class="container mx-auto px-4">
-        <div class="card bg-gradient-to-r from-primary to-secondary text-primary-content overflow-hidden">
-          <div class="card-body p-8 lg:p-12">
-            <div class="flex flex-col lg:flex-row items-center gap-8">
-              <div class="lg:w-2/3">
-                <h2 class="text-3xl lg:text-4xl font-bold mb-4">Baixe nosso aplicativo</h2>
-                <p class="text-lg text-primary-content/80 mb-6">
-                  Receba notificações de lances em tempo real, favorite leilões e participe de qualquer lugar. Disponível para iOS e Android.
-                </p>
-                <div class="flex flex-wrap gap-4">
-                  <button class="btn bg-black text-white border-black hover:bg-black/80 gap-2">
-                    <span class="icon-[carbon--logo--apple] text-xl"></span>
-                    App Store
-                  </button>
-                  <button class="btn bg-black text-white border-black hover:bg-black/80 gap-2">
-                    <span class="icon-[carbon--logo--google] text-xl"></span>
-                    Google Play
-                  </button>
-                </div>
-                <div class="flex gap-6 mt-6 text-sm">
-                  <div class="flex items-center gap-2">
-                    <span class="icon-[carbon--checkmark-filled]"></span>
-                    <span>Notificações push</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="icon-[carbon--checkmark-filled]"></span>
-                    <span>Lances rápidos</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="icon-[carbon--checkmark-filled]"></span>
-                    <span>Chat integrado</span>
-                  </div>
-                </div>
-              </div>
-              <div class="lg:w-1/3 flex justify-center">
-                <div class="relative">
-                  <div class="w-64 h-[500px] bg-base-100 rounded-[3rem] border-8 border-base-300 shadow-2xl overflow-hidden">
-                    <div class="p-4 bg-primary h-full">
-                      <div class="bg-base-100 rounded-2xl p-4 h-full flex flex-col">
-                        <div class="flex items-center gap-2 mb-4">
-                          <span class="icon-[carbon--vehicle--filled] text-primary"></span>
-                          <span class="font-bold text-sm">App Auctions</span>
-                        </div>
-                        <div class="space-y-2 flex-1">
-                          <div class="h-20 bg-base-200 rounded-lg"></div>
-                          <div class="h-20 bg-base-200 rounded-lg"></div>
-                          <div class="h-20 bg-base-200 rounded-lg"></div>
-                        </div>
-                        <div class="flex justify-around pt-2 border-t border-base-200">
-                          <span class="icon-[carbon--home] text-primary"></span>
-                          <span class="icon-[carbon--search] text-base-content/40"></span>
-                          <span class="icon-[carbon--favorite] text-base-content/40"></span>
-                          <span class="icon-[carbon--user] text-base-content/40"></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 10: FAQ -->
-    <section id="faq" class="py-20 bg-base-200">
-      <div class="container mx-auto px-4 max-w-3xl">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-4">Perguntas Frequentes</h2>
-          <p class="text-base-content/70">
-            Tire suas dúvidas sobre como usar a plataforma
-          </p>
-        </div>
-        <div class="accordion accordion-shadow *:accordion-item-active:shadow-md bg-base-100 rounded-box">
-          <div class="accordion-item accordion-item-active:scale-[1.02] accordion-item-active:mb-3 active transition-transform ease-in duration-300 delay-[1ms]" id="faq-lances">
-            <button class="accordion-toggle inline-flex items-center gap-x-4 px-5 py-4 text-start w-full" aria-controls="faq-lances-collapse" aria-expanded="true">
-              <span class="icon-[tabler--plus] accordion-item-active:hidden text-base-content size-5 block shrink-0"></span>
-              <span class="icon-[tabler--minus] accordion-item-active:block text-base-content size-5 hidden shrink-0"></span>
-              <span class="text-lg font-medium">Como funcionam os lances?</span>
-            </button>
-            <div id="faq-lances-collapse" class="accordion-content w-full overflow-hidden transition-[height] duration-300" aria-labelledby="faq-lances" role="region">
-              <div class="px-5 pb-4">
-                <p class="text-base-content/70 font-normal">
-                  Os lances funcionam em sistema de aumento progressivo. Cada leilão tem um incremento mínimo definido pelo vendedor. Você pode dar lances manuais ou ativar o lance automático até um valor máximo que você definir.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item accordion-item-active:scale-[1.02] accordion-item-active:my-3 transition-transform ease-in duration-300 delay-[1ms]" id="faq-seguranca">
-            <button class="accordion-toggle inline-flex items-center gap-x-4 px-5 py-4 text-start w-full" aria-controls="faq-seguranca-collapse" aria-expanded="false">
-              <span class="icon-[tabler--plus] accordion-item-active:hidden text-base-content size-5 block shrink-0"></span>
-              <span class="icon-[tabler--minus] accordion-item-active:block text-base-content size-5 hidden shrink-0"></span>
-              <span class="text-lg font-medium">É seguro comprar pela plataforma?</span>
-            </button>
-            <div id="faq-seguranca-collapse" class="accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="faq-seguranca" role="region">
-              <div class="px-5 pb-4">
-                <p class="text-base-content/70 font-normal">
-                  Sim! Todos os vendedores passam por verificação de identidade. O pagamento é processado com segurança e fica em escrow até a confirmação da entrega. Também temos sistema de avaliações e denúncias.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item accordion-item-active:scale-[1.02] accordion-item-active:my-3 transition-transform ease-in duration-300 delay-[1ms]" id="faq-taxas">
-            <button class="accordion-toggle inline-flex items-center gap-x-4 px-5 py-4 text-start w-full" aria-controls="faq-taxas-collapse" aria-expanded="false">
-              <span class="icon-[tabler--plus] accordion-item-active:hidden text-base-content size-5 block shrink-0"></span>
-              <span class="icon-[tabler--minus] accordion-item-active:block text-base-content size-5 hidden shrink-0"></span>
-              <span class="text-lg font-medium">Quais as taxas da plataforma?</span>
-            </button>
-            <div id="faq-taxas-collapse" class="accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="faq-taxas" role="region">
-              <div class="px-5 pb-4">
-                <p class="text-base-content/70 font-normal">
-                  Para compradores: gratuita. Para vendedores: cobramos uma comissão de 5% sobre o valor final do leilão apenas se o veículo for vendido. Não há taxas de anúncio ou mensalidades.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item accordion-item-active:scale-[1.02] accordion-item-active:my-3 transition-transform ease-in duration-300 delay-[1ms]" id="faq-visita">
-            <button class="accordion-toggle inline-flex items-center gap-x-4 px-5 py-4 text-start w-full" aria-controls="faq-visita-collapse" aria-expanded="false">
-              <span class="icon-[tabler--plus] accordion-item-active:hidden text-base-content size-5 block shrink-0"></span>
-              <span class="icon-[tabler--minus] accordion-item-active:block text-base-content size-5 hidden shrink-0"></span>
-              <span class="text-lg font-medium">Posso ver o veículo antes de dar lances?</span>
-            </button>
-            <div id="faq-visita-collapse" class="accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="faq-visita" role="region">
-              <div class="px-5 pb-4">
-                <p class="text-base-content/70 font-normal">
-                  Sim! Recomendamos que você agende uma visita presencial ou solicite um vídeo chamada com o vendedor através do nosso chat integrado. Alguns vendedores também oferecem laudo de vistoria.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="accordion-item accordion-item-active:scale-[1.02] accordion-item-active:mt-3 transition-transform ease-in duration-300 delay-[1ms]" id="faq-entrega">
-            <button class="accordion-toggle inline-flex items-center gap-x-4 px-5 py-4 text-start w-full" aria-controls="faq-entrega-collapse" aria-expanded="false">
-              <span class="icon-[tabler--plus] accordion-item-active:hidden text-base-content size-5 block shrink-0"></span>
-              <span class="icon-[tabler--minus] accordion-item-active:block text-base-content size-5 hidden shrink-0"></span>
-              <span class="text-lg font-medium">Como funciona a entrega do veículo?</span>
-            </button>
-            <div id="faq-entrega-collapse" class="accordion-content hidden w-full overflow-hidden transition-[height] duration-300" aria-labelledby="faq-entrega" role="region">
-              <div class="px-5 pb-4">
-                <p class="text-base-content/70 font-normal">
-                  Após o pagamento confirmado, você e o vendedor combinam a transferência. Oferecemos parceria com transportadoras para fretes interestaduais com seguro incluso.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 11: Newsletter -->
-    <section class="py-16 bg-primary text-primary-content">
-      <div class="container mx-auto px-4">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div class="lg:w-1/2">
-            <h2 class="text-3xl font-bold mb-2">Fique por dentro das novidades</h2>
-            <p class="text-primary-content/80">
-              Receba alertas de novos leilões, promoções exclusivas e dicas para comprar e vender veículos.
-            </p>
-          </div>
-          <div class="lg:w-1/2 w-full">
-            <div class="join w-full">
-              <input type="email" placeholder="Seu melhor e-mail" class="input input-lg join-item w-full text-base-content" />
-              <button class="btn btn-secondary btn-lg join-item">
-                Inscrever-se
-              </button>
-            </div>
-            <p class="text-sm text-primary-content/60 mt-2">
-              Ao se inscrever, você concorda com nossa política de privacidade.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 12: Footer -->
-    <footer class="bg-neutral text-neutral-content py-16">
-      <div class="container mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          <div>
-            <a class="flex items-center gap-2 text-xl font-bold mb-4" href="#">
-              <span class="icon-[carbon--vehicle--filled] text-2xl text-primary"></span>
-              <span>App Auctions</span>
-            </a>
-            <p class="text-neutral-content/70 text-sm mb-4">
-             Auction Platform for buying and selling items.
-            </p>
-            <div class="flex gap-3">
-              <a href="#" class="btn btn-circle btn-sm bg-neutral-content/10 hover:bg-neutral-content/20">
-                <span class="icon-[carbon--logo--facebook]"></span>
-              </a>
-              <a href="#" class="btn btn-circle btn-sm bg-neutral-content/10 hover:bg-neutral-content/20">
-                <span class="icon-[carbon--logo--instagram]"></span>
-              </a>
-              <a href="#" class="btn btn-circle btn-sm bg-neutral-content/10 hover:bg-neutral-content/20">
-                <span class="icon-[carbon--logo--linkedin]"></span>
-              </a>
-              <a href="#" class="btn btn-circle btn-sm bg-neutral-content/10 hover:bg-neutral-content/20">
-                <span class="icon-[carbon--logo--youtube]"></span>
-              </a>
-            </div>
-          </div>
-          <div>
-            <h4 class="font-bold mb-4">Para Compradores</h4>
-            <ul class="space-y-2 text-sm text-neutral-content/70">
-              <li><a href="#" class="hover:text-neutral-content">Como comprar</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Buscar leilões</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Lances automáticos</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Favoritos</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Financiamento</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="font-bold mb-4">Para Vendedores</h4>
-            <ul class="space-y-2 text-sm text-neutral-content/70">
-              <li><a href="#" class="hover:text-neutral-content">Como vender</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Criar leilão</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Taxas e comissões</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Dicas de venda</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Suporte ao vendedor</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="font-bold mb-4">Suporte</h4>
-            <ul class="space-y-2 text-sm text-neutral-content/70">
-              <li><a href="#" class="hover:text-neutral-content">Central de ajuda</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Termos de uso</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Privacidade</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Segurança</a></li>
-              <li><a href="#" class="hover:text-neutral-content">Fale conosco</a></li>
-            </ul>
-          </div>
-        </div>
-        <div class="border-t border-neutral-content/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p class="text-sm text-neutral-content/60">
-            © {{ new Date().getFullYear() }} App Auctions. Todos os direitos reservados.
-          </p>
-          <div class="flex items-center gap-4">
-            <span class="text-sm text-neutral-content/60">Formas de pagamento:</span>
-            <div class="flex gap-2">
-              <span class="icon-[carbon--credit-card] text-neutral-content/40"></span>
-              <span class="icon-[carbon--wallet] text-neutral-content/40"></span>
-              <span class="icon-[carbon--money] text-neutral-content/40"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </footer>
+      </section>
+    </main>
   </div>
 </template>
 
 <script setup lang="ts">
-const config = useRuntimeConfig()
 
-// SSR-friendly data fetching com useApi
-interface FeaturedAuction {
-  id: string
-  title: string
-  description?: string
-  status: number
-  starting_price: string
-  min_increment: string
-  buy_now_price?: string
-  current_bid?: string
-  currency: string
-  start_at: string
-  end_at: string
-  location_text?: string
-  images?: { url: string; is_primary: boolean }[]
-  owner?: { nickname?: string; email?: string }
-}
+// Unique component name: NuxtPage collects keepalive page names globally, so
+// two pages sharing the inferred filename name break KeepAlive routing.
+defineOptions({ name: 'LandingHomePage' })
 
-// Carregar leilões em destaque com SSR
-const { 
-  data: auctionsData, 
-  pending: loading, 
-  error: fetchError,
-  refresh: refreshAuctions 
-} = useApi<{ data: FeaturedAuction[], total: number }>(
-  '/auctions/search?status=1&per_page=4&sort_by=end_at&sort_order=asc',
-  {
-    server: true,
-    default: () => ({ data: [], total: 0 }),
-  }
-)
-
-const auctions = computed(() => auctionsData.value?.data || [])
-const error = computed(() => {
-  if (fetchError.value) return 'Erro ao carregar leilões'
-  return ''
+definePageMeta({
+  layout: 'landing'
 })
-
-definePageMeta({ layout: 'landing' })
-
-useHead({
-  title: 'App Auctions - Auction Platform',
-  meta: [
-    { name: 'description', content: 'App Auctions - Auction Platform for buying and selling items' }
-  ]
-})
-
-function formatCurrency(value: string | null | undefined, currency = 'BRL'): string {
-  if (!value) return 'R$ 0,00'
-  const num = parseFloat(value)
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency,
-  }).format(num)
-}
-
-function formatTimeRemaining(endAt: string): string {
-  const end = new Date(endAt)
-  const now = new Date()
-  const diff = end.getTime() - now.getTime()
-  
-  if (diff <= 0) return 'Encerrado'
-  
-  const hours = Math.floor(diff / (1000 * 60 * 60))
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-  
-  if (hours > 24) {
-    const days = Math.floor(hours / 24)
-    return `${days}d ${hours % 24}h`
-  }
-  return `${hours}h ${minutes}m`
-}
-
-function getPrimaryImage(auction: FeaturedAuction): string {
-  if (auction.images && auction.images.length > 0) {
-    const primary = auction.images.find(img => img.is_primary)
-    return primary?.url || auction.images[0]?.url || 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&h=400&fit=crop'
-  }
-  return 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&h=400&fit=crop'
-}
-
-function getSellerName(auction: FeaturedAuction): string {
-  return auction.owner?.nickname || auction.owner?.email?.split('@')[0] || 'Vendedor'
-}
-
-async function loadAuctions() {
-  await refreshAuctions()
-}
-
-// SSR: useApi já executa automaticamente no servidor
-// Cliente: Recebe dados via payload extraction (sem novo fetch!)
-
-
 </script>
 
-<style lang="scss" scoped>
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+<style>
+
 </style>

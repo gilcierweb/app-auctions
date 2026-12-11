@@ -1,0 +1,19 @@
+{
+  "admin": {
+    "theme": {
+      "toggle": "Alternar modo oscuro"
+    },
+    "users": {
+      "notFound": "Usuario no encontrado.",
+      "messages": {
+        "createSuccess": "Usuario creado con éxito",
+        "createError": "Error al crear el usuario",
+        "updateSuccess": "Usuario actualizado con éxito",
+        "updateError": "Error al actualizar el usuario",
+        "deleteSuccess": "Usuario eliminado con éxito",
+        "deleteError": "Error al eliminar el usuario",
+        "confirmDelete": "¿Está seguro de que desea eliminar este usuario?"
+      }
+    }
+  }
+}

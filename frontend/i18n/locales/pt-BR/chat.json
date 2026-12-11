@@ -1,0 +1,85 @@
+{
+  "chat": {
+    "common": {
+      "directMessage": "Mensagem direta",
+      "group": "Grupo",
+      "unknown": "Desconhecido"
+    },
+    "index": {
+      "title": "Selecione uma conversa",
+      "subtitle": "Escolha um chat existente na barra lateral ou inicie um novo",
+      "startConversation": "Iniciar nova conversa",
+      "securityTip": "Todas as mensagens têm criptografia ponta a ponta"
+    },
+    "list": {
+      "empty": {
+        "search": "Nenhuma conversa encontrada",
+        "default": "Ainda não há conversas",
+        "hint": "Inicie um novo chat para começar a conversar"
+      },
+      "time": {
+        "now": "agora",
+        "minutes": "{count}m",
+        "hours": "{count}h"
+      }
+    },
+    "conversation": {
+      "members": "{count} membros",
+      "searchMessages": "Buscar mensagens",
+      "info": "Informações da conversa",
+      "searchPlaceholder": "Buscar nesta conversa...",
+      "typingOne": "digitando...",
+      "typingMany": "{count} pessoas digitando...",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "thisUser": "Este usuário",
+      "peerNoKeysNotification": "⚠️ {peerName} ainda não configurou as chaves de criptografia. As mensagens aparecerão criptografadas até ele entrar novamente."
+    },
+    "input": {
+      "attachFile": "Anexar arquivo",
+      "placeholder": "Digite uma mensagem...",
+      "emoji": "Emoji",
+      "e2eNotice": "Criptografia ponta a ponta",
+      "errors": {
+        "cannotFindPeer": "Não foi possível encontrar o usuário da conversa",
+        "peerNoKeys": "O outro usuário ainda não configurou as chaves de criptografia. Peça para ele entrar novamente e atualizar a página.",
+        "needPeerBundle": "É necessário o pacote de chaves do usuário para criar uma nova sessão"
+      }
+    },
+    "newModal": {
+      "title": "Nova conversa",
+      "addByEmail": "Adicionar por e-mail",
+      "emailPlaceholder": "contato{'@'}exemplo.com",
+      "startConversation": "Iniciar conversa",
+      "cancel": "Cancelar",
+      "errors": {
+        "invalidEmail": "Endereço de e-mail inválido",
+        "userNotFound": "Usuário não encontrado",
+        "selectUserFirst": "Selecione um usuário primeiro",
+        "noUserSelected": "Nenhum usuário selecionado",
+        "createFailed": "Falha ao criar conversa"
+      }
+    },
+    "status": {
+      "sending": "Enviando...",
+      "sent": "Enviado",
+      "delivered": "Entregue",
+      "read": "Lida",
+      "failed": "Falhou"
+    },
+    "message": {
+      "deleted": "Mensagem apagada",
+      "replyingTo": "Respondendo mensagem",
+      "encrypted": "Criptografada",
+      "encryptedWithIcon": "🔒 Mensagem criptografada",
+      "unableToDecrypt": "[Não foi possível descriptografar]",
+      "image": "Imagem",
+      "sharedImage": "Imagem compartilhada",
+      "photo": "📷 Foto",
+      "file": "📁 Arquivo",
+      "react": "Reagir",
+      "reply": "Responder",
+      "delete": "Excluir"
+    }
+  }
+}

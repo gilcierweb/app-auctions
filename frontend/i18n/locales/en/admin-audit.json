@@ -1,0 +1,81 @@
+{
+  "admin": {
+    "auditLogs": {
+      "messages": {
+        "loadError": "Failed to load audit logs."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Audit",
+          "title": "Audit logs"
+        },
+        "actions": {
+          "new": "New log",
+          "refresh": "@:common.actions.refresh"
+        },
+        "table": {
+          "action": "Action",
+          "resourceType": "Resource",
+          "actorUserId": "Actor",
+          "createdAt": "Date",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "No logs loaded."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Audit",
+          "title": "New audit log"
+        },
+        "actions": {
+          "submit": "Create log"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Audit",
+          "title": "Edit audit log"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Audit",
+          "title": "Audit log details"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Log not found."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identification",
+          "request": "Request",
+          "payload": "Payload"
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        },
+        "validation": {
+          "actor_user_id_uuid": "Must be a valid UUID.",
+          "actor_role_snapshot_max": "Maximum 255 characters.",
+          "action_required": "Action is required.",
+          "action_max": "Action must be at most 255 characters.",
+          "resource_type_required": "Resource type is required.",
+          "resource_type_max": "Resource type must be at most 255 characters.",
+          "resource_id_uuid": "Must be a valid UUID.",
+          "ip_address_invalid": "Must be a valid IP address or CIDR.",
+          "user_agent_max": "User agent must be at most 500 characters.",
+          "request_id_uuid": "Must be a valid UUID.",
+          "changes_json": "Changes must be valid JSON.",
+          "metadata_json": "Metadata must be valid JSON."
+        }
+      }
+    }
+  }
+}

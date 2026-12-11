@@ -1,0 +1,124 @@
+{
+  "admin": {
+    "auditLogs": {
+      "messages": {
+        "loadError": "Falha ao carregar logs de auditoria."
+      },
+      "index": {
+        "header": {
+          "section": "Admin / Auditoria",
+          "title": "Logs de auditoria"
+        },
+        "actions": {
+          "new": "Novo log",
+          "refresh": "@:common.actions.refresh"
+        },
+        "table": {
+          "action": "Ação",
+          "resourceType": "Recurso",
+          "actorUserId": "Ator",
+          "createdAt": "Data",
+          "actions": "@:common.table.actions",
+          "show": "@:common.actions.show",
+          "edit": "@:common.actions.edit",
+          "empty": "Nenhum log carregado."
+        }
+      },
+      "new": {
+        "header": {
+          "section": "Admin / Auditoria",
+          "title": "Novo log de auditoria"
+        },
+        "actions": {
+          "submit": "Criar log"
+        }
+      },
+      "edit": {
+        "header": {
+          "section": "Admin / Auditoria",
+          "title": "Editar log de auditoria"
+        },
+        "actions": {
+          "submit": "@:common.actions.saveChanges"
+        }
+      },
+      "show": {
+        "header": {
+          "section": "Admin / Auditoria",
+          "title": "Detalhes do log"
+        },
+        "actions": {
+          "edit": "@:common.actions.edit"
+        },
+        "empty": "Log não encontrado."
+      },
+      "form": {
+        "sections": {
+          "identification": "Identificação",
+          "request": "Requisição",
+          "payload": "Payload"
+        },
+        "fields": {
+          "companyId": {
+            "label": "ID da empresa"
+          },
+          "actorUserId": {
+            "label": "ID do usuário executor"
+          },
+          "actorRoleSnapshot": {
+            "label": "Snapshot do papel do ator"
+          },
+          "targetCustomerId": {
+            "label": "ID do cliente de destino"
+          },
+          "action": {
+            "label": "Ação"
+          },
+          "resourceType": {
+            "label": "Tipo do recurso"
+          },
+          "resourceId": {
+            "label": "ID do recurso"
+          },
+          "ipAddress": {
+            "label": "Endereço IP"
+          },
+          "userAgent": {
+            "label": "Agente de usuário"
+          },
+          "requestId": {
+            "label": "ID da requisição"
+          },
+          "createdAt": {
+            "label": "Criado em"
+          },
+          "changesJson": {
+            "label": "JSON de alterações",
+            "placeholder": "JSON com alterações aplicadas"
+          },
+          "metadataJson": {
+            "label": "JSON de metadados",
+            "placeholder": "JSON com metadados extras do evento"
+          }
+        },
+        "actions": {
+          "saving": "@:common.actions.saving"
+        },
+        "validation": {
+          "actor_user_id_uuid": "Deve ser um UUID válido.",
+          "actor_role_snapshot_max": "Máximo de 255 caracteres.",
+          "action_required": "A ação é obrigatória.",
+          "action_max": "A ação deve ter no máximo 255 caracteres.",
+          "resource_type_required": "O tipo de recurso é obrigatório.",
+          "resource_type_max": "O tipo de recurso deve ter no máximo 255 caracteres.",
+          "resource_id_uuid": "Deve ser um UUID válido.",
+          "ip_address_invalid": "Deve ser um endereço IP ou CIDR válido.",
+          "user_agent_max": "O user agent deve ter no máximo 500 caracteres.",
+          "request_id_uuid": "Deve ser um UUID válido.",
+          "changes_json": "As alterações devem ser JSON válido.",
+          "metadata_json": "Os metadados devem ser JSON válido."
+        }
+      }
+    }
+  }
+}

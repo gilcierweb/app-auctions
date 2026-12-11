@@ -1,85 +1,46 @@
-export type ToastVariant = 'primary' | 'secondary' | 'info' | 'success' | 'warning' | 'error'
+type ToastType = 'success' | 'error' | 'warning' | 'info'
 
-export interface ToastItem {
+interface Toast {
   id: string
   message: string
-  variant: ToastVariant
+  type: ToastType
   duration: number
-  closable: boolean
 }
 
-interface ToastOptions {
-  variant?: ToastVariant
-  duration?: number
-  closable?: boolean
-}
+/**
+ * The toast stack of the application.
+ *
+ * The state lives in `useState`, not in a module ref: a ref at module scope
+ * is a fresh instance on every server request, so a toast raised during a
+ * server render never hydrates, and worse, one raised while a request was
+ * being served bled into the renders of the next ones. `useState` is
+ * per request on the server and a singleton on the client, which is what a
+ * notification needs: it survives a client navigation and it serializes
+ * with the payload of the render that raised it.
+ *
+ * The dismissal timer is scheduled only on the client: a server has no
+ * business dismissing a toast for a browser that has not arrived yet.
+ */
+export function useToast() {
+  const toasts = useState<Toast[]>('app-toasts', () => [])
 
-const DEFAULT_DURATION = 5000
-
-export const useToast = () => {
-  const toasts = useState<ToastItem[]>('ui:toasts', () => [])
-
-  function remove(id: string) {
-    toasts.value = toasts.value.filter(t => t.id !== id)
-  }
-
-  function push(message: string, options: ToastOptions = {}): string {
-    const id = crypto.randomUUID()
-    const toast: ToastItem = {
-      id,
-      message,
-      variant: options.variant ?? 'info',
-      duration: options.duration ?? DEFAULT_DURATION,
-      closable: options.closable ?? true,
+  function show(message: string, type: ToastType = 'info', duration = 4000) {
+    const id = Math.random().toString(36).slice(2)
+    toasts.value.push({ id, type, message, duration })
+    if (import.meta.client) {
+      setTimeout(() => dismiss(id), duration)
     }
-
-    toasts.value = [...toasts.value, toast]
-
-    if (toast.duration > 0 && import.meta.client) {
-      setTimeout(() => remove(id), toast.duration)
-    }
-
-    return id
   }
 
-  function primary(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'primary' })
+  function dismiss(id: string) {
+    const idx = toasts.value.findIndex((t) => t.id === id)
+    if (idx > -1) toasts.value.splice(idx, 1)
   }
 
-  function secondary(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'secondary' })
-  }
+  const success = (msg: string) => show(msg, 'success')
+  const error = (msg: string) => show(msg, 'error', 6000)
+  const warning = (msg: string) => show(msg, 'warning')
+  const info = (msg: string) => show(msg, 'info')
 
-  function info(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'info' })
-  }
-
-  function success(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'success' })
-  }
-
-  function warning(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'warning' })
-  }
-
-  function error(message: string, options: Omit<ToastOptions, 'variant'> = {}) {
-    return push(message, { ...options, variant: 'error' })
-  }
-
-  function clear() {
-    toasts.value = []
-  }
-
-  return {
-    toasts,
-    push,
-    remove,
-    clear,
-    primary,
-    secondary,
-    info,
-    success,
-    warning,
-    error,
-  }
+  return { toasts, show, dismiss, success, error, warning, info }
 }

@@ -1,73 +1,61 @@
 <template>
-  <div class="text-center space-y-6">
-    <!-- Loading State -->
-    <div v-if="loading" class="py-8">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
-      <p class="mt-4 text-base text-base-content/70">{{ t('auth.confirm.loading') }}</p>
+  <div class="text-center py-8">
+    <div v-if="loading" class="space-y-4">
+      <span class="icon-[tabler--loader-2] h-10 w-10 text-primary mx-auto animate-spin"></span>
+      <p class="text-base-content/60">{{ $t('auth.confirm.loading') }}</p>
     </div>
 
-    <!-- Success State -->
-    <div v-else-if="success" class="py-4">
-      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-success/10 mb-4">
-        <span class="icon-[tabler--circle-check] text-5xl text-success"></span>
+    <div v-else-if="confirmed" class="space-y-5">
+      <div class="h-20 w-20 rounded-3xl bg-success/15 flex items-center justify-center mx-auto">
+        <span class="icon-[tabler--circle-check] h-10 w-10 text-success"></span>
       </div>
-      <h2 class="text-2xl font-bold mb-2">{{ t('auth.confirm.successTitle') }}</h2>
-      <p class="text-base text-base-content/70 mb-6">{{ t('auth.confirm.successHint') }}</p>
-      <NuxtLink to="/auth/login" class="btn btn-primary btn-lg gap-2">
-        <span class="icon-[tabler--login] size-5"></span>
-        {{ t('auth.confirm.signIn') }}
+      <h1 class="text-2xl font-bold text-base-content font-display">{{ $t('auth.confirm.success.title') }}</h1>
+      <p class="text-base-content/60 text-sm">{{ $t('auth.confirm.success.message') }}</p>
+      <NuxtLink :to="localePath('/auth/login')" class="btn btn-primary btn-lg inline-flex">
+        {{ $t('auth.confirm.success.login') }}
+        <span class="icon-[tabler--arrow-right] h-4 w-4"></span>
       </NuxtLink>
     </div>
 
-    <!-- Error State -->
-    <div v-else class="py-4">
-      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-error/10 mb-4">
-        <span class="icon-[tabler--circle-x] text-5xl text-error"></span>
+    <div v-else class="space-y-5">
+      <div class="h-20 w-20 rounded-3xl bg-error/15 flex items-center justify-center mx-auto">
+        <span class="icon-[tabler--circle-x] h-10 w-10 text-error"></span>
       </div>
-      <h2 class="text-2xl font-bold mb-2">{{ t('auth.confirm.errorTitle') }}</h2>
-      <p class="text-base text-base-content/70 mb-6">{{ error }}</p>
-      <NuxtLink to="/auth/login" class="btn btn-outline gap-2">
-        <span class="icon-[tabler--arrow-left] size-4"></span>
-        {{ t('auth.confirm.backToLogin') }}
+      <h1 class="text-2xl font-bold text-base-content font-display">{{ $t('auth.confirm.error.title') }}</h1>
+      <p class="text-base-content/60 text-sm">{{ $t('auth.confirm.error.message') }}</p>
+      <NuxtLink :to="localePath('/auth/login')" class="btn btn-outline btn-primary inline-flex">
+        {{ $t('auth.confirm.error.backToLogin') }}
       </NuxtLink>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ 
-  layout: 'auth',
-  guestOnly: true,
-})
-const { t } = useI18n()
-
+definePageMeta({ layout: 'auth' })
+const { $api } = useNuxtApp()
+const localePath = useLocalePath()
 const route = useRoute()
-const config = useRuntimeConfig()
-
+const router = useRouter()
+const { token, consume: consumeToken } = useAuthTokenFromQuery(
+  'token',
+  route,
+  router,
+)
 const loading = ref(true)
-const success = ref(false)
-const error = ref('')
+const confirmed = ref(false)
 
 onMounted(async () => {
-  const token = route.query.token as string
-  if (!token) {
-    error.value = t('auth.confirm.missingToken')
-    loading.value = false
-    return
-  }
+  if (!token) { loading.value = false; return }
+  // The confirmation token is only ever transported in the URL, so strip it
+  // from the address bar before calling the API.
+  consumeToken()
   try {
-    await $fetch(`${config.public.apiBase}/auth/confirm`, {
-      method: 'GET',
-      query: { token },
-      headers: {
-        'X-API-Key': config.public.apiKey,
-      },
-    })
-    success.value = true
-  } catch (e: any) {
-    error.value = e?.data?.message || t('auth.confirm.invalidLink')
-  } finally {
-    loading.value = false
+    await $api(`/auth/confirm?token=${token}`)
+    confirmed.value = true
+  } catch {
+    // The error state below already explains the failure generically, so the
+    // catch only needs to leave confirmed=false for the template to render it.
   }
+  loading.value = false
 })
 </script>
