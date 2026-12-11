@@ -168,6 +168,29 @@
         "paymentSuccess": "¡Pago procesado con éxito!",
         "paymentError": "No se pudo procesar el pago"
       }
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "markAllRead": "Marcar todas como leídas",
+      "emptyTitle": "Ninguna notificación",
+      "emptyHint": "Serás notificado sobre pujas, subastas terminadas y otras actividades importantes.",
+      "viewAuction": "Ver subasta",
+      "markRead": "Marcar como leída",
+      "newBid": "{name} pujó {amount}",
+      "someone": "Alguien",
+      "outbid": "Nueva puja: {amount}",
+      "won": "Valor final: {amount}",
+      "endedWithWinner": "Ganador: {name}",
+      "winnerUndetermined": "Por determinar",
+      "endedWithoutBids": "Subasta terminada sin pujas",
+      "time": {
+        "now": "Ahora",
+        "minutesAgo": "hace {count} min",
+        "hoursAgo": "hace {count} h",
+        "yesterday": "Ayer",
+        "daysAgo": "hace {count} días"
+      },
+      "readError": "No se pudo marcar la notificación como leída"
     }
   }
 }

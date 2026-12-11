@@ -168,6 +168,29 @@
         "paymentSuccess": "Pagamento processado com sucesso!",
         "paymentError": "Erro ao processar pagamento"
       }
+    },
+    "notifications": {
+      "title": "Notificações",
+      "markAllRead": "Marcar todas como lidas",
+      "emptyTitle": "Nenhuma notificação",
+      "emptyHint": "Você será notificado sobre lances, leilões encerrados e outras atividades importantes.",
+      "viewAuction": "Ver leilão",
+      "markRead": "Marcar como lida",
+      "newBid": "{name} deu um lance de {amount}",
+      "someone": "Alguém",
+      "outbid": "Novo lance: {amount}",
+      "won": "Valor final: {amount}",
+      "endedWithWinner": "Vencedor: {name}",
+      "winnerUndetermined": "A determinar",
+      "endedWithoutBids": "Leilão encerrado sem lances",
+      "time": {
+        "now": "Agora",
+        "minutesAgo": "{count} min atrás",
+        "hoursAgo": "{count} h atrás",
+        "yesterday": "Ontem",
+        "daysAgo": "{count} dias atrás"
+      },
+      "readError": "Erro ao marcar a notificação como lida"
     }
   }
 }
