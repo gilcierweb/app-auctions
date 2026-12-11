@@ -89,6 +89,7 @@ impl CsrfProtection {
             "/api/v1/auth/login".to_string(),
             "/api/v1/auth/login/".to_string(),
             "/api/v1/auth/register".to_string(),
+            "/api/v1/auth/resend-confirmation".to_string(),
             "/api/v1/auth/register/".to_string(),
             "/api/v1/auth/recover".to_string(),
             "/api/v1/auth/recover/".to_string(),

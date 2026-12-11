@@ -154,6 +154,9 @@ pub fn bearer_exempt_routes() -> Vec<PublicRoute> {
         PublicRoute::method(Method::POST, "/api/v1/auth/login/"),
         PublicRoute::method(Method::POST, "/api/v1/auth/register"),
         PublicRoute::method(Method::POST, "/api/v1/auth/register/"),
+        // Confirmation resend: pre-auth like register, answers uniformly.
+        PublicRoute::method(Method::POST, "/api/v1/auth/resend-confirmation"),
+        PublicRoute::method(Method::POST, "/api/v1/auth/resend-confirmation/"),
         PublicRoute::method(Method::GET, "/api/v1/auth/confirm"),
         PublicRoute::method(Method::GET, "/api/v1/auth/confirm/"),
         PublicRoute::method(Method::POST, "/api/v1/auth/logout"),
