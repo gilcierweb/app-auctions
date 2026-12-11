@@ -104,6 +104,7 @@ use utoipa::{Modify, OpenApi};
         crate::controllers::notifications_controller::mark_notification_as_read,
         crate::controllers::notifications_controller::list_notification_preferences,
         crate::controllers::notifications_controller::upsert_notification_preference,
+        crate::controllers::notifications_controller::delete_notification_preference,
         // -- reports
         crate::controllers::reports_controller::create_report,
         crate::controllers::reports_controller::list_reports,

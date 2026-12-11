@@ -1,6 +1,6 @@
 //! The notifications of a user and the preferences that drive them.
 
-use actix_web::{HttpResponse, get, patch, put, web};
+use actix_web::{HttpResponse, delete, get, patch, put, web};
 use serde::Deserialize;
 use time::OffsetDateTime;
 use utoipa::ToSchema;
@@ -16,6 +16,12 @@ pub struct UpsertNotificationPreferenceRequest {
     pub channel: i32,
     pub event_type: i32,
     pub is_enabled: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct DeleteNotificationPreferenceRequest {
+    pub channel: i32,
+    pub event_type: i32,
 }
 
 // GET /api/v1/notifications
@@ -158,10 +164,41 @@ pub async fn upsert_notification_preference(
     Ok(HttpResponse::Ok().json(preference))
 }
 
+// DELETE /api/v1/notification-preferences
+/// Removes one notification preference of the caller.
+#[utoipa::path(
+    delete,
+    path = "/api/v1/notification-preferences",
+    tag = "notifications",
+    request_body = DeleteNotificationPreferenceRequest,
+    responses(
+        (status = 204, description = "Preference removed"),
+        (status = 400, description = "Invalid payload"),
+        (status = 401, description = "Authentication required"),
+        (status = 500, description = "Database error")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[delete("/notification-preferences")]
+pub async fn delete_notification_preference(
+    user: AuthUser,
+    container: web::Data<AppContainer>,
+    body: web::Json<DeleteNotificationPreferenceRequest>,
+) -> AppResult<HttpResponse> {
+    container
+        .notification_preferences
+        .delete(user.claims().sub, body.channel, body.event_type)
+        .await
+        .map_err(AppError::Database)?;
+
+    Ok(HttpResponse::NoContent().finish())
+}
+
 /// The notifications and their preferences.
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(list_notifications)
         .service(mark_notification_as_read)
         .service(list_notification_preferences)
-        .service(upsert_notification_preference);
+        .service(upsert_notification_preference)
+        .service(delete_notification_preference);
 }

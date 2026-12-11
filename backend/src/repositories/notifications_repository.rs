@@ -25,6 +25,7 @@ pub trait INotificationPreferenceRepository: Send + Sync {
     async fn upsert(&self, item: &NewNotificationPreference)
     -> QueryResult<NotificationPreference>;
     async fn list_by_user(&self, user_id: Uuid) -> QueryResult<Vec<NotificationPreference>>;
+    async fn delete(&self, user_id: Uuid, channel: i32, event_type: i32) -> QueryResult<usize>;
 }
 
 #[async_trait::async_trait]
@@ -111,6 +112,28 @@ impl INotificationPreferenceRepository for DomainRepository {
                         .filter(notification_preferences::user_id.eq(user_id))
                         .load(conn)
                         .await
+                })
+            })
+            .await
+    }
+
+    async fn delete(
+        &self,
+        user_id: Uuid,
+        channel: i32,
+        event_type: i32,
+    ) -> diesel::QueryResult<usize> {
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    diesel::delete(
+                        notification_preferences::table
+                            .filter(notification_preferences::user_id.eq(user_id))
+                            .filter(notification_preferences::channel.eq(channel))
+                            .filter(notification_preferences::event_type.eq(event_type)),
+                    )
+                    .execute(conn)
+                    .await
                 })
             })
             .await
