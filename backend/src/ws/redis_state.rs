@@ -22,6 +22,20 @@ const WS_GLOBAL_COUNT: &str = "ws:global:count";
 const WS_PRESENCE_PREFIX: &str = "ws:presence:";
 const WS_PUBSUB_CHANNEL: &str = "ws:broadcast";
 
+/// HMAC-SHA256 of an envelope under its domain prefix, hex encoded.
+fn envelope_signature(secret: &str, inner_json: &str) -> String {
+    use hmac::{Hmac, Mac};
+    use sha2::Sha256;
+
+    type HmacSha256 = Hmac<Sha256>;
+
+    let mut mac =
+        HmacSha256::new_from_slice(secret.as_bytes()).expect("HMAC accepts any key length");
+    mac.update(b"ws-pubsub-v1:");
+    mac.update(inner_json.as_bytes());
+    hex::encode(mac.finalize().into_bytes())
+}
+
 /// A locally-tracked WebSocket connection (this instance only).
 struct LocalConn {
     addr: Recipient<WsMessage>,
@@ -40,6 +54,7 @@ pub struct WsRedisState {
     pool: Pool,
     pub limits: WsLimits,
     local_connections: Arc<TokioMutex<HashMap<String, LocalConn>>>,
+    envelope_secret: Option<String>,
 }
 
 impl WsRedisState {
@@ -48,7 +63,21 @@ impl WsRedisState {
             pool,
             limits,
             local_connections: Arc::new(TokioMutex::new(HashMap::new())),
+            envelope_secret: None,
         }
+    }
+
+    /// The shared secret every instance signs its Pub/Sub envelopes with.
+    /// With one configured, envelopes that do not carry a valid signature
+    /// are dropped on receipt, so a publisher without the secret (a
+    /// lesser Redis client, a compromised neighbour) cannot forge
+    /// presence, broadcast or direct messages into local sockets. An
+    /// empty secret never installs: an empty HMAC key is public knowledge.
+    pub fn with_envelope_secret(mut self, secret: String) -> Self {
+        if !secret.trim().is_empty() {
+            self.envelope_secret = Some(secret);
+        }
+        self
     }
 
     pub fn with_default_limits(pool: Pool) -> Self {
@@ -407,11 +436,42 @@ impl WsRedisState {
         self.publish_envelope(&envelope).await
     }
 
+    /// Wrap an envelope with its HMAC-SHA256 signature (hex), or return it
+    /// bare when no envelope secret is configured. The MAC covers the
+    /// exact inner JSON string under a domain prefix, so the signature
+    /// cannot be lifted into another protocol.
+    fn sign_envelope(&self, inner_json: &str) -> String {
+        let Some(secret) = &self.envelope_secret else {
+            return inner_json.to_string();
+        };
+        let signature = envelope_signature(secret, inner_json);
+        serde_json::json!({ "sig": signature, "envelope": inner_json }).to_string()
+    }
+
+    /// Unwrap a received payload: with a secret configured, only a
+    /// correctly signed wrapper passes; without one, the legacy bare
+    /// envelope is accepted as-is.
+    fn verify_and_unwrap(&self, payload: &str) -> Option<String> {
+        let Some(secret) = &self.envelope_secret else {
+            return Some(payload.to_string());
+        };
+        let outer: serde_json::Value = serde_json::from_str(payload).ok()?;
+        let signature = outer.get("sig")?.as_str()?;
+        let inner = outer.get("envelope")?.as_str()?;
+        let expected = envelope_signature(secret, inner);
+        if crate::utils::constant_time::constant_time_eq_hex(&expected, signature) {
+            Some(inner.to_string())
+        } else {
+            None
+        }
+    }
+
     async fn publish_envelope(&self, envelope: &serde_json::Value) -> AppResult<()> {
         let _span = tracing::debug_span!("ws.redis.publish", channel = WS_PUBSUB_CHANNEL).entered();
-        let payload = serde_json::to_string(envelope).map_err(|e| {
+        let inner_json = serde_json::to_string(envelope).map_err(|e| {
             AppError::Internal(format!("Failed to serialize Pub/Sub envelope: {}", e))
         })?;
+        let payload = self.sign_envelope(&inner_json);
 
         let mut conn = self.get_conn().await?;
         let _: usize = conn
@@ -429,7 +489,12 @@ impl WsRedisState {
     /// Handle incoming Pub/Sub message: parse envelope and deliver to local actors.
     pub async fn handle_pubsub_message(&self, payload: &str) -> AppResult<()> {
         let _span = tracing::debug_span!("ws.handle_pubsub").entered();
-        let envelope: serde_json::Value = serde_json::from_str(payload)
+        // A payload that fails the signature check is not an envelope at
+        // all: it is dropped here, before any socket sees it.
+        let Some(inner) = self.verify_and_unwrap(payload) else {
+            return Ok(());
+        };
+        let envelope: serde_json::Value = serde_json::from_str(&inner)
             .map_err(|e| AppError::Internal(format!("Failed to parse Pub/Sub envelope: {}", e)))?;
 
         let msg_type = envelope.get("type").and_then(|v| v.as_str()).unwrap_or("");
@@ -582,6 +647,7 @@ pub async fn run_pubsub_listener(state: Arc<WsRedisState>, redis_url: &str) -> A
 #[cfg(test)]
 mod tests {
     use actix::Actor;
+    use deadpool_redis::Pool;
     use uuid::Uuid;
 
     use super::*;
@@ -590,6 +656,48 @@ mod tests {
     fn test_redis_key_prefixes() {
         assert_eq!(WS_CONN_PREFIX, "ws:conn:");
         assert_eq!(WS_PUBSUB_CHANNEL, "ws:broadcast");
+    }
+
+    /// A pool is only needed to build the state; the signing helpers never
+    /// touch Redis, so the test builds one lazily against the default URL.
+    fn test_pool() -> Pool {
+        let manager = deadpool_redis::Manager::new("redis://127.0.0.1:6379".to_string())
+            .expect("manager builds from a URL");
+        Pool::builder(manager).build().expect("pool builds")
+    }
+
+    fn state_with_secret(secret: &str) -> WsRedisState {
+        WsRedisState::new(test_pool(), WsLimits::default())
+            .with_envelope_secret(secret.to_string())
+    }
+
+    #[test]
+    fn a_signed_envelope_round_trips_and_a_forged_one_is_dropped() {
+        let state = state_with_secret("shared-secret");
+        let inner = r#"{"type":"broadcast","payload":{"msg_type":"new_bid"}}"#;
+
+        let wrapped = state.sign_envelope(inner);
+        assert_eq!(state.verify_and_unwrap(&wrapped).as_deref(), Some(inner));
+
+        // A publisher without the secret cannot produce a valid wrapper.
+        let forged = format!(
+            r#"{{"sig":"{}","envelope":{}}}"#,
+            envelope_signature("wrong-secret", inner),
+            serde_json::to_string(inner).expect("json")
+        );
+        assert!(state.verify_and_unwrap(&forged).is_none());
+
+        // A bare envelope is not a wrapper either: with a secret configured
+        // it must not be accepted as one.
+        assert!(state.verify_and_unwrap(inner).is_none());
+    }
+
+    #[test]
+    fn without_a_secret_envelopes_pass_through_untouched() {
+        let state = WsRedisState::new(test_pool(), WsLimits::default());
+
+        let inner = r#"{"type":"broadcast"}"#;
+        assert_eq!(state.verify_and_unwrap(inner).as_deref(), Some(inner));
     }
 
     #[actix_web::test]
