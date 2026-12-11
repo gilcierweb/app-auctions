@@ -198,6 +198,7 @@ async fn notify_new_bid(
                 "auction_title": auction.title,
                 "bidder_name": bidder_name,
                 "amount": amount.to_string(),
+                "currency": auction.currency,
             }),
             read_at: None,
         })
@@ -245,6 +246,7 @@ async fn notify_outbid(
                 "auction_title": auction.title,
                 "new_bidder_name": bidder_name,
                 "new_amount": amount.to_string(),
+                "currency": auction.currency,
             }),
             read_at: None,
         })

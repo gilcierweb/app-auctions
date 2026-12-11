@@ -60,6 +60,18 @@ async fn notify_auction_closed(
         .as_ref()
         .map(|amount| amount.to_string());
 
+    // The winner's display name, when there is a winner and it has one.
+    let winner_name = match auction.winner_id {
+        Some(winner_id) => container
+            .profiles
+            .find_by_user_id(&winner_id)
+            .await
+            .ok()
+            .flatten()
+            .and_then(|profile| profile.nickname),
+        None => None,
+    };
+
     let ended = WsMessage::new(
         "auction_ended",
         serde_json::json!({
@@ -67,6 +79,7 @@ async fn notify_auction_closed(
             "auction_title": auction.title,
             "winner_id": auction.winner_id,
             "winning_amount": winning_amount,
+            "currency": auction.currency,
         }),
     );
     let _ = ws_state.broadcast_to_all(&ended).await;
@@ -82,6 +95,7 @@ async fn notify_auction_closed(
                     "auction_id": auction.auction_id,
                     "auction_title": auction.title,
                     "winning_amount": winning_amount,
+                    "currency": auction.currency,
                 }),
                 read_at: None,
             })
@@ -97,6 +111,7 @@ async fn notify_auction_closed(
                     "auction_id": auction.auction_id,
                     "auction_title": auction.title,
                     "winning_amount": winning_amount,
+                    "currency": auction.currency,
                 }),
             ),
         )
@@ -118,7 +133,9 @@ async fn notify_auction_closed(
                 "auction_id": auction.auction_id,
                 "auction_title": auction.title,
                 "has_winner": auction.winner_id.is_some(),
+                "winner_name": winner_name,
                 "winning_amount": winning_amount,
+                "currency": auction.currency,
             }),
             read_at: None,
         })
@@ -134,7 +151,9 @@ async fn notify_auction_closed(
                 "auction_id": auction.auction_id,
                 "auction_title": auction.title,
                 "has_winner": auction.winner_id.is_some(),
+                "winner_name": winner_name,
                 "winning_amount": winning_amount,
+                "currency": auction.currency,
             }),
         ),
     )

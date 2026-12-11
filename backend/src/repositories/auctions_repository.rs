@@ -86,6 +86,7 @@ pub struct ClosedAuction {
     pub auction_id: Uuid,
     pub owner_id: Uuid,
     pub title: String,
+    pub currency: String,
     pub winner_id: Option<Uuid>,
     pub winning_amount: Option<BigDecimal>,
 }
@@ -708,11 +709,16 @@ impl IAuctionRepository for DomainRepository {
                         let locked = auctions::table
                             .find(auction_id)
                             .for_update()
-                            .select((auctions::status, auctions::end_at, auctions::reserve_price))
-                            .first::<(i32, OffsetDateTime, Option<BigDecimal>)>(conn)
+                            .select((
+                                auctions::status,
+                                auctions::end_at,
+                                auctions::reserve_price,
+                                auctions::currency,
+                            ))
+                            .first::<(i32, OffsetDateTime, Option<BigDecimal>, String)>(conn)
                             .await
                             .optional()?;
-                        let Some((status, end_at, reserve_price)) = locked else {
+                        let Some((status, end_at, reserve_price, currency)) = locked else {
                             continue;
                         };
                         if status != AUCTION_STATUS_OPEN || end_at > now {
@@ -759,6 +765,7 @@ impl IAuctionRepository for DomainRepository {
                             auction_id,
                             owner_id,
                             title,
+                            currency,
                             winner_id: winner.map(|winner| winner.bidder_id),
                             winning_amount: winner.map(|winner| winner.amount.clone()),
                         });
