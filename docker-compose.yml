@@ -1,5 +1,5 @@
 
-# -- rust_nuxt_boilerplate Platform - Docker Compose
+# -- app_auctions Platform - Docker Compose
 # Development: docker compose up
 # Production:  docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d
 #
@@ -27,28 +27,28 @@ services:
 
   # -- PostgreSQL
   # Internal service. In production (no override file loaded), postgres is NOT
-  # exposed on the host — only reachable via the `rust_nuxt_boilerplate_net`
+  # exposed on the host — only reachable via the `app_auctions_net`
   # Docker network on port 5432. For local development, use
   # `docker-compose.override.yml` which adds host port mappings.
   # See SECURITY_AUDIT.md I1.
   postgres:
     image: postgres:16-alpine
-    container_name: rust_nuxt_boilerplate_postgres
+    container_name: app_auctions_postgres
     restart: unless-stopped
     # Bounded: an unbounded container takes the host down with every other
     # service on it, the database first of all.
     mem_limit: 2g
     cpus: 2.0
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-rust_nuxt_boilerplate}
+      POSTGRES_USER: ${POSTGRES_USER:-app_auctions}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
-      POSTGRES_DB: ${POSTGRES_DB:-rust_nuxt_boilerplate_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-app_auctions_dev}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/migrations:/docker-entrypoint-initdb.d:ro
     # NO host port mapping by default. Override file (dev only) adds it.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rust_nuxt_boilerplate}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_auctions}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -61,7 +61,7 @@ services:
     image: redis:7-alpine
     mem_limit: 1g
     cpus: 1.0
-    container_name: rust_nuxt_boilerplate_redis
+    container_name: app_auctions_redis
     restart: unless-stopped
     # - maxmemory 2gb: Redis is used for rate limiting + caching + sessions +
     #   token blacklisting + WS pub/sub. 512MB was insufficient under load.
@@ -108,14 +108,14 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: development
-    container_name: rust_nuxt_boilerplate_migrate
+    container_name: app_auctions_migrate
     # One-shot job: restart on non-zero exit until database is reachable,
     # then stop. Subsequent `docker compose up` runs are no-ops (Diesel
     # applies only pending migrations).
     restart: on-failure
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-rust_nuxt_boilerplate}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rust_nuxt_boilerplate_dev}
+      DATABASE_URL: postgres://${POSTGRES_USER:-app_auctions}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_auctions_dev}
     command: ["migrate"]
     depends_on:
       postgres:
@@ -139,11 +139,11 @@ services:
     # service on it.
     mem_limit: 2g
     cpus: 2.0
-    container_name: rust_nuxt_boilerplate_backend
+    container_name: app_auctions_backend
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-rust_nuxt_boilerplate}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rust_nuxt_boilerplate_dev}
+      DATABASE_URL: postgres://${POSTGRES_USER:-app_auctions}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_auctions_dev}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       # nginx terminates TLS and is the only ingress, so its requests are the
       # peer the API sees. Declaring the private ranges as trusted proxies lets
@@ -198,7 +198,7 @@ services:
       target: development
     mem_limit: 2g
     cpus: 2.0
-    container_name: rust_nuxt_boilerplate_frontend
+    container_name: app_auctions_frontend
     restart: unless-stopped
     env_file: .env
     environment:
@@ -215,7 +215,7 @@ services:
   # -- Nginx (Reverse Proxy)
   nginx:
     image: nginx:alpine
-    container_name: rust_nuxt_boilerplate_nginx
+    container_name: app_auctions_nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -246,7 +246,7 @@ services:
   # -- MeiliSearch
   meilisearch:
     image: getmeili/meilisearch:v1.7
-    container_name: rust_nuxt_boilerplate_search
+    container_name: app_auctions_search
     restart: unless-stopped
     mem_limit: 1g
     cpus: 1.0
@@ -279,7 +279,7 @@ services:
   mailcatcher:
     profiles: ["dev-tools"]
     image: sj26/mailcatcher@sha256:fd7457aa617aac5bfb4855af7f65c9c4fd83fe559d6a543b9fa7aa4eb8f92556
-    container_name: rust_nuxt_boilerplate_mailcatcher
+    container_name: app_auctions_mailcatcher
     restart: unless-stopped
     ports:
       - "1080:1080"  # Web UI
@@ -305,7 +305,7 @@ services:
   portainer:
     profiles: ["dev-tools"]
     image: portainer/portainer-ce@sha256:0896b627101b651102f4890968a39f6c245f05bf64f028f4723258cc831e2b3e
-    container_name: rust_nuxt_boilerplate_portainer
+    container_name: app_auctions_portainer
     restart: unless-stopped
     ports:
       - "9000:9000"
@@ -321,7 +321,7 @@ services:
   # -- Prometheus 
   prometheus:
     image: prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3
-    container_name: rust_nuxt_boilerplate_prometheus
+    container_name: app_auctions_prometheus
     restart: unless-stopped
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -349,7 +349,7 @@ services:
   # BACKEND_API_KEYS.
   metrics-proxy:
     image: caddy@sha256:fc9cbc100585871d18d4e451cca7021785c90a7006087427ae5ceb3e4efe6424
-    container_name: rust_nuxt_boilerplate_metrics_proxy
+    container_name: app_auctions_metrics_proxy
     restart: unless-stopped
     # The scrape key is delivered as a secret file, the way the backend reads
     # its credentials: an environment value is visible in `docker inspect`
@@ -373,7 +373,7 @@ services:
 # -- Grafana
   grafana:
     image: grafana/grafana@sha256:1c88285f1dd391a62232c010e6c224846e6a73bdc583b3365be2eba614b7919e
-    container_name: rust_nuxt_boilerplate_grafana
+    container_name: app_auctions_grafana
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?GRAFANA_PASSWORD is required}

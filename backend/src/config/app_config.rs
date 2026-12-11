@@ -1316,7 +1316,7 @@ mod placeholder_tests {
         let vars = [("JWT_SECRET", secret.as_str())];
         let config = config_with(&vars).expect("config builds");
 
-        assert_eq!(config.jwt_audience, "rust-nuxt-boilerplate");
+        assert_eq!(config.jwt_audience, "app-auctions");
     }
 
     #[test]
@@ -1333,7 +1333,7 @@ mod placeholder_tests {
         let blank = [("JWT_SECRET", secret.as_str()), ("JWT_AUDIENCE", "   ")];
         let config = config_with(&blank).expect("config builds");
         assert_eq!(
-            config.jwt_audience, "rust-nuxt-boilerplate",
+            config.jwt_audience, "app-auctions",
             "a blank value falls back to the default instead of disabling the check"
         );
     }

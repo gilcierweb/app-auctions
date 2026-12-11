@@ -108,7 +108,7 @@ security: {
       // @ts-ignore
       wsBase: process.env.NUXT_PUBLIC_WS_BASE || "ws://localhost:8080/api/v1",
       // @ts-ignore
-      cdnUrl: process.env.NUXT_PUBLIC_CDN_URL || "https://cdn.rust-nuxt-boilerplate.com",
+      cdnUrl: process.env.NUXT_PUBLIC_CDN_URL || "https://cdn.app-auctions.com",
       // @ts-ignore
       stripeKey: process.env.NUXT_PUBLIC_STRIPE_KEY || "",
       // @ts-ignore

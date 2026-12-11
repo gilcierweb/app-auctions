@@ -8,5 +8,5 @@
 
 <script setup lang="ts">
 const runtimeConfig = useRuntimeConfig()
-const appName = computed(() => runtimeConfig.public.appName || 'Rust Nuxt Boilerplate')
+const appName = computed(() => runtimeConfig.public.appName || 'App Auctions')
 </script>

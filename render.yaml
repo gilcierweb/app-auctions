@@ -10,7 +10,7 @@
 
 services:
   - type: web
-    name: rust-nuxt-boilerplate-api
+    name: app-auctions-api
     runtime: rust
     plan: free
     region: oregon

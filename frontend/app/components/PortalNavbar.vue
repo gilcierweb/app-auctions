@@ -108,7 +108,7 @@ const localePath = useLocalePath()
 const { t, te } = useI18n()
 const sidebarState = useState('portal-sidebar-open', () => false)
 
-const appName = computed(() => runtimeConfig.public.appName || 'Rust Nuxt Boilerplate')
+const appName = computed(() => runtimeConfig.public.appName || 'App Auctions')
 const userEmail = computed(() => authStore.user?.email || t('portal.navbar.fallbackName'))
 const initials = computed(() => userEmail.value.slice(0, 2).toUpperCase())
 

@@ -272,7 +272,7 @@ test.describe('Homepage', () => {
     try {
       await freshPage.goto('/', { waitUntil: 'load', timeout: 60000 })
       // Check page title loads - robust against SSR/hydration timing
-      await expect(freshPage).toHaveTitle(/App Rust Nuxt Boilerplate/i)
+      await expect(freshPage).toHaveTitle(/App Auctions/i)
     } finally {
       await freshContext.close()
     }

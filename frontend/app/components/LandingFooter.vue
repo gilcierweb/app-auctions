@@ -8,7 +8,7 @@
         </div>
         <p class="text-sm leading-relaxed text-on-surface-variant mb-6 max-w-xs">{{ $t('landing.auto.LandingFooter.2') }}</p>
         <div class="flex gap-4">
-          <a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" href="https://github.com/gilcierweb/rust-nuxt-boilerplate" target="_blank"><span class="icon-[tabler--code] text-sm" /></a>
+          <a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" href="https://github.com/gilcierweb/app-auctions" target="_blank"><span class="icon-[tabler--code] text-sm" /></a>
           <a class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" href="mailto:contact@example.com"><span class="icon-[tabler--mail] text-sm" /></a>
         </div>
       </div>
@@ -32,7 +32,7 @@
       <div>
         <h4 class="font-bold text-on-surface mb-4 text-sm uppercase tracking-wider">{{ $t('landing.auto.LandingFooter.12') }}</h4>
         <ul class="space-y-3">
-          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="https://github.com/gilcierweb/rust-nuxt-boilerplate" target="_blank">{{ $t('landing.auto.LandingFooter.13') }}</a></li>
+          <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="https://github.com/gilcierweb/app-auctions" target="_blank">{{ $t('landing.auto.LandingFooter.13') }}</a></li>
           <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/swagger-ui/">{{ $t('landing.auto.LandingFooter.14') }}</a></li>
           <li><a class="text-sm leading-relaxed text-on-surface-variant hover:text-primary hover:underline transition-all focus:ring-2 focus:ring-primary outline-none" href="/#getting-started">{{ $t('landing.auto.LandingFooter.15') }}</a></li>
         </ul>

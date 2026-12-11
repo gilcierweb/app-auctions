@@ -18,7 +18,7 @@ use crate::models::role::ROLE_ADMIN;
 /// that ever shared a secret could replay its tokens against the admin routes.
 /// A deployment may name a different audience through `JWT_AUDIENCE`; an empty
 /// value falls back here and never disables the check.
-pub const DEFAULT_TOKEN_AUDIENCE: &str = "rust-nuxt-boilerplate";
+pub const DEFAULT_TOKEN_AUDIENCE: &str = "app-auctions";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Claims {
@@ -887,10 +887,10 @@ mod tests {
 
         assert_eq!(
             payload_of(&token).get("aud").and_then(|v| v.as_str()),
-            Some("rust-nuxt-boilerplate"),
+            Some("app-auctions"),
             "the minted token must name this application as its audience"
         );
-        assert_eq!(DEFAULT_TOKEN_AUDIENCE, "rust-nuxt-boilerplate");
+        assert_eq!(DEFAULT_TOKEN_AUDIENCE, "app-auctions");
     }
 
     #[test]

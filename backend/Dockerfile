@@ -70,7 +70,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user
-RUN groupadd -r rust_nuxt_boilerplate && useradd -r -g rust_nuxt_boilerplate rust_nuxt_boilerplate
+RUN groupadd -r app_auctions && useradd -r -g app_auctions app_auctions
 
 WORKDIR /app
 
@@ -87,8 +87,8 @@ COPY --from=builder /app/migrations ./migrations
 # production image only needs ./backend, ./diesel, and ./migrations.
 
 # Ownership
-RUN chown -R rust_nuxt_boilerplate:rust_nuxt_boilerplate /app
-USER rust_nuxt_boilerplate
+RUN chown -R app_auctions:app_auctions /app
+USER app_auctions
 
 EXPOSE 8080
 
@@ -108,7 +108,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
 #   runs `backend`.
 # - In Kubernetes, this image is suitable for use as an initContainer that
 #   runs `migrate`, plus a regular Deployment that runs `backend`.
-COPY --chown=rust_nuxt_boilerplate:rust_nuxt_boilerplate docker-entrypoint.sh /app/docker-entrypoint.sh
+COPY --chown=app_auctions:app_auctions docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN chmod 755 /app/docker-entrypoint.sh
 
 # Default: start the HTTP server.
