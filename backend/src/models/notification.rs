@@ -6,6 +6,15 @@ use uuid::Uuid;
 
 use crate::db::schema::notifications;
 
+/// A bid landed on the auction of the reader.
+pub const TYPE_NEW_BID: i32 = 1;
+/// The reader was outbid on an auction.
+pub const TYPE_OUTBID: i32 = 2;
+/// The reader won an auction.
+pub const TYPE_AUCTION_WON: i32 = 3;
+/// An auction of the reader ended.
+pub const TYPE_AUCTION_ENDED: i32 = 4;
+
 #[derive(Serialize, Deserialize, Debug, Clone, Queryable, Selectable)]
 #[diesel(table_name = notifications)]
 #[diesel(check_for_backend(diesel::pg::Pg))]

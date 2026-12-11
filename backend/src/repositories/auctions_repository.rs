@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use bigdecimal::BigDecimal;
 use diesel::QueryResult;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::models::auction::{Auction, NewAuction};
@@ -10,7 +11,35 @@ use crate::models::auction_favorite::{AuctionFavorite, NewAuctionFavorite};
 use crate::models::auction_image::{AuctionImage, NewAuctionImage};
 use crate::models::auction_like::{AuctionLike, NewAuctionLike};
 use crate::models::auction_view::{AuctionView, NewAuctionView};
+use crate::models::order::{NewOrder, Order};
+use crate::models::order_item::{NewOrderItem, OrderItem};
 use crate::utils::pagination::{PaginatedResponse, PaginationParams};
+
+/// The status of an auction that accepts bids.
+pub const AUCTION_STATUS_OPEN: i32 = 1;
+
+/// The status of an auction that is closed (by the scheduler or a buy-now).
+pub const AUCTION_STATUS_CLOSED: i32 = 2;
+
+/// Whether the auction accepts bids at `now`.
+///
+/// An auction is open when it is in the open status and the moment falls
+/// inside its window: before the start nothing may be bid, after the end
+/// nothing may be bid either.
+pub fn is_auction_open(auction: &Auction, now: OffsetDateTime) -> bool {
+    auction.status == AUCTION_STATUS_OPEN && now >= auction.start_at && now <= auction.end_at
+}
+
+/// The smallest amount a new bid may carry.
+///
+/// The first bid opens at the starting price; every later bid must add the
+/// minimum increment to the highest bid standing.
+pub fn minimum_bid_amount(auction: &Auction, highest: Option<&AuctionBid>) -> BigDecimal {
+    match highest {
+        Some(highest) => highest.amount.clone() + auction.min_increment.clone(),
+        None => auction.starting_price.clone(),
+    }
+}
 
 /// Search filters for auctions
 #[derive(Debug, Clone, Default)]
@@ -22,6 +51,39 @@ pub struct AuctionSearchFilters {
     pub search_term: Option<String>,
     pub sort_by: Option<String>,
     pub sort_order: Option<String>,
+}
+
+/// The outcome of a bid attempt, decided inside the bid transaction.
+#[derive(Debug, Clone)]
+pub enum PlaceBidOutcome {
+    /// The bid was accepted.
+    Created {
+        bid: AuctionBid,
+        auction: Auction,
+        /// The bidder that held the highest bid before this one.
+        previous_winner: Option<Uuid>,
+    },
+    /// The amount is below the minimum the auction accepts.
+    TooLow,
+    /// The auction does not accept bids at this moment.
+    NotOpen,
+}
+
+/// The outcome of a buy-now attempt.
+#[derive(Debug, Clone)]
+pub enum BuyNowOutcome {
+    Created { order: Order, order_item: OrderItem },
+    NotAvailable,
+}
+
+/// An auction the scheduler closed, with its winner.
+#[derive(Debug, Clone)]
+pub struct ClosedAuction {
+    pub auction_id: Uuid,
+    pub owner_id: Uuid,
+    pub title: String,
+    pub winner_id: Option<Uuid>,
+    pub winning_amount: Option<BigDecimal>,
 }
 
 #[cfg_attr(test, mockall::automock)]
@@ -56,6 +118,25 @@ pub trait IAuctionRepository: Send + Sync {
         radius_km: f64,
         pagination: PaginationParams,
     ) -> QueryResult<PaginatedResponse<Auction>>;
+
+    /// Registers a bid on an auction.
+    ///
+    /// The decision and the write share one transaction: the auction row is
+    /// locked, so two bidders can never read the same highest bid and both
+    /// believe they won.
+    async fn place_bid(
+        &self,
+        auction_id: Uuid,
+        bidder_id: Uuid,
+        amount: BigDecimal,
+    ) -> QueryResult<PlaceBidOutcome>;
+
+    /// Buys an auction at its buy-now price, closing it and opening the order.
+    async fn buy_now(&self, auction_id: Uuid, buyer_id: Uuid) -> QueryResult<BuyNowOutcome>;
+
+    /// Closes every auction whose end time has passed, marking the highest
+    /// bid of each as the winning one.
+    async fn close_due_auctions(&self, now: OffsetDateTime) -> QueryResult<Vec<ClosedAuction>>;
 }
 
 #[cfg_attr(test, mockall::automock)]
@@ -114,7 +195,7 @@ use diesel_async::RunQueryDsl;
 use crate::DbPoolExt;
 use crate::db::schema::{
     auction_bids, auction_categories, auction_favorites, auction_images, auction_likes,
-    auction_views, auctions,
+    auction_views, auctions, order_items, orders,
 };
 use crate::repositories::domain_repository::DomainRepository;
 
@@ -448,6 +529,215 @@ impl IAuctionRepository for DomainRepository {
             })
             .await
     }
+
+    async fn place_bid(
+        &self,
+        auction_id: Uuid,
+        bidder_id: Uuid,
+        amount: BigDecimal,
+    ) -> diesel::QueryResult<PlaceBidOutcome> {
+        self.db
+            .run_transaction(move |conn| {
+                Box::pin(async move {
+                    // The row lock keeps two bidders from reading the same
+                    // highest bid and both winning the auction.
+                    let auction = auctions::table
+                        .find(auction_id)
+                        .for_update()
+                        .first::<Auction>(conn)
+                        .await?;
+
+                    let now = OffsetDateTime::now_utc();
+                    if !is_auction_open(&auction, now) {
+                        return Ok(PlaceBidOutcome::NotOpen);
+                    }
+
+                    let highest = auction_bids::table
+                        .filter(auction_bids::auction_id.eq(auction_id))
+                        .order((auction_bids::amount.desc(), auction_bids::created_at.desc()))
+                        .first::<AuctionBid>(conn)
+                        .await
+                        .optional()?;
+
+                    if amount < minimum_bid_amount(&auction, highest.as_ref()) {
+                        return Ok(PlaceBidOutcome::TooLow);
+                    }
+
+                    let previous_winner = highest.as_ref().map(|highest| highest.bidder_id);
+
+                    diesel::update(
+                        auction_bids::table
+                            .filter(auction_bids::auction_id.eq(auction_id))
+                            .filter(auction_bids::is_winning.eq(true)),
+                    )
+                    .set(auction_bids::is_winning.eq(false))
+                    .execute(conn)
+                    .await?;
+
+                    let bid = diesel::insert_into(auction_bids::table)
+                        .values(&NewAuctionBid {
+                            auction_id,
+                            bidder_id,
+                            amount: amount.clone(),
+                            is_winning: true,
+                        })
+                        .get_result::<AuctionBid>(conn)
+                        .await?;
+
+                    Ok(PlaceBidOutcome::Created {
+                        bid,
+                        auction,
+                        previous_winner,
+                    })
+                })
+            })
+            .await
+    }
+
+    async fn buy_now(
+        &self,
+        auction_id: Uuid,
+        buyer_id: Uuid,
+    ) -> diesel::QueryResult<BuyNowOutcome> {
+        self.db
+            .run_transaction(move |conn| {
+                Box::pin(async move {
+                    let auction = auctions::table
+                        .find(auction_id)
+                        .for_update()
+                        .first::<Auction>(conn)
+                        .await?;
+
+                    let now = OffsetDateTime::now_utc();
+                    if !is_auction_open(&auction, now) {
+                        return Ok(BuyNowOutcome::NotAvailable);
+                    }
+
+                    let Some(price) = auction.buy_now_price.clone() else {
+                        return Ok(BuyNowOutcome::NotAvailable);
+                    };
+
+                    diesel::update(auctions::table.find(auction_id))
+                        .set((
+                            auctions::status.eq(AUCTION_STATUS_CLOSED),
+                            auctions::end_at.eq(now),
+                        ))
+                        .execute(conn)
+                        .await?;
+
+                    let order = diesel::insert_into(orders::table)
+                        .values(&NewOrder {
+                            buyer_id,
+                            seller_id: auction.owner_id,
+                            subtotal_amount: price.clone(),
+                            discount_amount: BigDecimal::from(0),
+                            fee_amount: BigDecimal::from(0),
+                            total_amount: price.clone(),
+                            currency: auction.currency.clone(),
+                            status: 1,
+                        })
+                        .get_result::<Order>(conn)
+                        .await?;
+
+                    let order_item = diesel::insert_into(order_items::table)
+                        .values(&NewOrderItem {
+                            order_id: order.id,
+                            auction_id: auction.id,
+                            seller_id: auction.owner_id,
+                            title_snapshot: auction.title.clone(),
+                            unit_amount: price.clone(),
+                            quantity: 1,
+                            line_total: price.clone(),
+                            metadata: serde_json::json!({
+                                "auction_id": auction.id,
+                                "buy_now": true,
+                                "closed_at": now
+                                    .format(&time::format_description::well_known::Rfc3339)
+                                    .unwrap_or_default(),
+                            }),
+                        })
+                        .get_result::<OrderItem>(conn)
+                        .await?;
+
+                    diesel::insert_into(auction_bids::table)
+                        .values(&NewAuctionBid {
+                            auction_id,
+                            bidder_id: buyer_id,
+                            amount: price.clone(),
+                            is_winning: true,
+                        })
+                        .execute(conn)
+                        .await?;
+
+                    Ok(BuyNowOutcome::Created { order, order_item })
+                })
+            })
+            .await
+    }
+
+    async fn close_due_auctions(
+        &self,
+        now: OffsetDateTime,
+    ) -> diesel::QueryResult<Vec<ClosedAuction>> {
+        self.db
+            .run_transaction(move |conn| {
+                Box::pin(async move {
+                    let due: Vec<(Uuid, Uuid, String)> = auctions::table
+                        .filter(auctions::status.eq(AUCTION_STATUS_OPEN))
+                        .filter(auctions::end_at.le(now))
+                        .select((auctions::id, auctions::owner_id, auctions::title))
+                        .load(conn)
+                        .await?;
+
+                    let mut closed = Vec::with_capacity(due.len());
+                    for (auction_id, owner_id, title) in due {
+                        let highest = auction_bids::table
+                            .filter(auction_bids::auction_id.eq(auction_id))
+                            .order((auction_bids::amount.desc(), auction_bids::created_at.desc()))
+                            .first::<AuctionBid>(conn)
+                            .await
+                            .optional()?;
+
+                        diesel::update(
+                            auction_bids::table.filter(auction_bids::auction_id.eq(auction_id)),
+                        )
+                        .set(auction_bids::is_winning.eq(false))
+                        .execute(conn)
+                        .await?;
+
+                        if let Some(highest) = &highest {
+                            diesel::update(auction_bids::table.find(highest.id))
+                                .set(auction_bids::is_winning.eq(true))
+                                .execute(conn)
+                                .await?;
+                        }
+
+                        closed.push(ClosedAuction {
+                            auction_id,
+                            owner_id,
+                            title,
+                            winner_id: highest.as_ref().map(|highest| highest.bidder_id),
+                            winning_amount: highest.map(|highest| highest.amount),
+                        });
+                    }
+
+                    diesel::update(
+                        auctions::table
+                            .filter(auctions::status.eq(AUCTION_STATUS_OPEN))
+                            .filter(auctions::end_at.le(now)),
+                    )
+                    .set((
+                        auctions::status.eq(AUCTION_STATUS_CLOSED),
+                        auctions::updated_at.eq(now),
+                    ))
+                    .execute(conn)
+                    .await?;
+
+                    Ok(closed)
+                })
+            })
+            .await
+    }
 }
 
 #[async_trait::async_trait]
@@ -662,5 +952,120 @@ impl IAuctionLikeRepository for DomainRepository {
                 })
             })
             .await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use time::Duration;
+
+    fn auction(status: i32, start_at: OffsetDateTime, end_at: OffsetDateTime) -> Auction {
+        Auction {
+            id: Uuid::new_v4(),
+            owner_id: Uuid::new_v4(),
+            category_id: None,
+            title: "Lote".to_string(),
+            slug: "lote".to_string(),
+            description: None,
+            status,
+            start_at,
+            end_at,
+            starting_price: "100.00".parse().unwrap(),
+            min_increment: "10.00".parse().unwrap(),
+            reserve_price: None,
+            buy_now_price: None,
+            currency: "BRL".to_string(),
+            location_text: None,
+            lat: None,
+            lng: None,
+            is_featured: false,
+            view_count: 0,
+            created_at: start_at,
+            updated_at: start_at,
+        }
+    }
+
+    fn bid(amount: &str) -> AuctionBid {
+        let now = OffsetDateTime::now_utc();
+        AuctionBid {
+            id: Uuid::new_v4(),
+            auction_id: Uuid::new_v4(),
+            bidder_id: Uuid::new_v4(),
+            amount: amount.parse().unwrap(),
+            is_winning: true,
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    #[test]
+    fn an_auction_inside_its_window_is_open() {
+        let now = OffsetDateTime::now_utc();
+        let auction = auction(
+            AUCTION_STATUS_OPEN,
+            now - Duration::hours(1),
+            now + Duration::hours(1),
+        );
+
+        assert!(is_auction_open(&auction, now));
+    }
+
+    #[test]
+    fn an_auction_outside_its_window_is_closed() {
+        let now = OffsetDateTime::now_utc();
+        let not_started = auction(
+            AUCTION_STATUS_OPEN,
+            now + Duration::hours(1),
+            now + Duration::hours(2),
+        );
+        let ended = auction(
+            AUCTION_STATUS_OPEN,
+            now - Duration::hours(2),
+            now - Duration::hours(1),
+        );
+
+        assert!(!is_auction_open(&not_started, now));
+        assert!(!is_auction_open(&ended, now));
+    }
+
+    #[test]
+    fn a_closed_auction_is_never_open() {
+        let now = OffsetDateTime::now_utc();
+        let auction = auction(
+            AUCTION_STATUS_CLOSED,
+            now - Duration::hours(1),
+            now + Duration::hours(1),
+        );
+
+        assert!(!is_auction_open(&auction, now));
+    }
+
+    #[test]
+    fn the_first_bid_opens_at_the_starting_price() {
+        let now = OffsetDateTime::now_utc();
+        let auction = auction(
+            AUCTION_STATUS_OPEN,
+            now - Duration::hours(1),
+            now + Duration::hours(1),
+        );
+
+        assert_eq!(minimum_bid_amount(&auction, None), auction.starting_price);
+    }
+
+    #[test]
+    fn a_later_bid_must_add_the_minimum_increment() {
+        let now = OffsetDateTime::now_utc();
+        let auction = auction(
+            AUCTION_STATUS_OPEN,
+            now - Duration::hours(1),
+            now + Duration::hours(1),
+        );
+        let highest = bid("150.00");
+
+        assert_eq!(
+            minimum_bid_amount(&auction, Some(&highest)),
+            "160.00".parse::<BigDecimal>().unwrap()
+        );
     }
 }
