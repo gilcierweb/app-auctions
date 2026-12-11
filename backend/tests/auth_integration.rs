@@ -15,6 +15,7 @@ use actix_web::{App, test, web};
 use deadpool::managed::Pool;
 use deadpool_redis::{Config as RedisConfig, Runtime};
 use diesel::Connection;
+use diesel::{ExpressionMethods, QueryDsl};
 use diesel_async::pooled_connection::AsyncDieselConnectionManager;
 use diesel_async::{AsyncPgConnection, RunQueryDsl};
 use serde_json::Value;
@@ -23,6 +24,7 @@ use uuid::Uuid as UuidType;
 
 mod common;
 
+use backend::db::schema::users;
 use backend::services::rbac_catalog_service;
 use common::dispatch;
 
@@ -354,8 +356,8 @@ async fn test_full_auth_cycle() {
     if status.is_success() {
         let user_id = body["user_id"].as_str().unwrap();
         let mut conn = db.pool().get().await.expect("Failed to get connection");
-        diesel::sql_query("UPDATE users SET confirmed_at = NOW() WHERE id = $1")
-            .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(user_id).unwrap())
+        diesel::update(users::table.find(UuidType::parse_str(user_id).unwrap()))
+            .set(users::confirmed_at.eq(Some(OffsetDateTime::now_utc())))
             .execute(&mut *conn)
             .await
             .expect("Failed to confirm user email");
@@ -649,8 +651,8 @@ async fn locked_account_cannot_use_session_refresh_or_login() {
 
     {
         let mut conn = db.pool().get().await.expect("Failed to get connection");
-        diesel::sql_query("UPDATE users SET confirmed_at = NOW() WHERE id = $1")
-            .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(&user_id).unwrap())
+        diesel::update(users::table.find(UuidType::parse_str(&user_id).unwrap()))
+            .set(users::confirmed_at.eq(Some(OffsetDateTime::now_utc())))
             .execute(&mut *conn)
             .await
             .expect("Failed to confirm user email");
@@ -674,8 +676,8 @@ async fn locked_account_cannot_use_session_refresh_or_login() {
     // --- Lock the account (brute-force protection engaged) ---
     {
         let mut conn = db.pool().get().await.expect("Failed to get connection");
-        diesel::sql_query("UPDATE users SET locked_at = NOW() WHERE id = $1")
-            .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(&user_id).unwrap())
+        diesel::update(users::table.find(UuidType::parse_str(&user_id).unwrap()))
+            .set(users::locked_at.eq(Some(OffsetDateTime::now_utc())))
             .execute(&mut *conn)
             .await
             .expect("Failed to lock user");
@@ -803,8 +805,8 @@ async fn repeated_wrong_passwords_lock_the_account() {
 
     {
         let mut conn = db.pool().get().await.expect("Failed to get connection");
-        diesel::sql_query("UPDATE users SET confirmed_at = NOW() WHERE id = $1")
-            .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(&user_id).unwrap())
+        diesel::update(users::table.find(UuidType::parse_str(&user_id).unwrap()))
+            .set(users::confirmed_at.eq(Some(OffsetDateTime::now_utc())))
             .execute(&mut *conn)
             .await
             .expect("Failed to confirm user email");
@@ -827,19 +829,16 @@ async fn repeated_wrong_passwords_lock_the_account() {
     {
         let mut conn = db.pool().get().await.expect("Failed to get connection");
 
-        #[derive(diesel::QueryableByName)]
-        struct LockRow {
-            #[diesel(sql_type = diesel::sql_types::Bool)]
-            locked: bool,
-        }
-
-        let row =
-            diesel::sql_query("SELECT locked_at IS NOT NULL AS locked FROM users WHERE id = $1")
-                .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(&user_id).unwrap())
-                .get_result::<LockRow>(&mut *conn)
-                .await
-                .expect("the lock read failed");
-        assert!(row.locked, "the tenth failed attempt locks the account");
+        let locked_at: Option<OffsetDateTime> = users::table
+            .find(UuidType::parse_str(&user_id).unwrap())
+            .select(users::locked_at)
+            .first(&mut *conn)
+            .await
+            .expect("the lock read failed");
+        assert!(
+            locked_at.is_some(),
+            "the tenth failed attempt locks the account"
+        );
     }
 
     // And the correct password no longer opens the session.
@@ -927,8 +926,8 @@ async fn password_change_revokes_existing_access_tokens() {
 
     {
         let mut conn = db.pool().get().await.expect("Failed to get connection");
-        diesel::sql_query("UPDATE users SET confirmed_at = NOW() WHERE id = $1")
-            .bind::<diesel::sql_types::Uuid, _>(UuidType::parse_str(&user_id).unwrap())
+        diesel::update(users::table.find(UuidType::parse_str(&user_id).unwrap()))
+            .set(users::confirmed_at.eq(Some(OffsetDateTime::now_utc())))
             .execute(&mut *conn)
             .await
             .expect("Failed to confirm user email");
