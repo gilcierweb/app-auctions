@@ -16,8 +16,15 @@
         </nav>
         <div class="flex items-center gap-4">
           <LanguageSwitcher />
-          <NuxtLink :to="localePath('/auth/login')" class="hidden sm:block text-primary font-semibold font-body-md hover:opacity-80 transition-opacity">{{ $t('landing.auto.LandingNavbar.6') }}</NuxtLink>
-          <NuxtLink :to="localePath('/auth/register')" class="bg-primary text-on-primary px-5 py-2.5 rounded-lg font-body-md font-medium hover:bg-primary-container hover:text-on-primary-container active:scale-[0.98] transition-all shadow-sm shadow-primary/20">{{ $t('landing.auto.LandingNavbar.7') }}</NuxtLink>
+          <template v-if="authStore.isAuthenticated">
+            <NuxtLink :to="localePath('/portal/dashboard')" class="bg-primary text-on-primary px-5 py-2.5 rounded-lg font-body-md font-medium hover:bg-primary-container hover:text-on-primary-container active:scale-[0.98] transition-all shadow-sm shadow-primary/20">
+              {{ t('common.nav.portal') }}
+            </NuxtLink>
+          </template>
+          <template v-else>
+            <NuxtLink :to="localePath('/auth/login')" class="hidden sm:block text-primary font-semibold font-body-md hover:opacity-80 transition-opacity">{{ t('common.nav.login') }}</NuxtLink>
+            <NuxtLink :to="localePath('/auth/register')" class="bg-primary text-on-primary px-5 py-2.5 rounded-lg font-body-md font-medium hover:bg-primary-container hover:text-on-primary-container active:scale-[0.98] transition-all shadow-sm shadow-primary/20">{{ t('common.nav.register') }}</NuxtLink>
+          </template>
         </div>
       </div>
     </header>
@@ -26,4 +33,6 @@
 
 <script setup lang="ts">
 const localePath = useLocalePath()
+const authStore = useAuthStore()
+const { t } = useI18n()
 </script>
