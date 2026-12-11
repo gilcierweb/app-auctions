@@ -258,6 +258,57 @@
         "unfollowedSuccess": "¡Dejaste de seguir al usuario!",
         "blockedSuccess": "¡Usuario bloqueado con éxito!",
         "unblockedSuccess": "¡Usuario desbloqueado con éxito!"
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "subtitle": "Gestiona tus notificaciones y preferencias",
+        "markAllRead": "Marcar todas como leídas",
+        "refresh": "Actualizar",
+        "stats": {
+          "total": "Total",
+          "unread": "No leídas",
+          "preferences": "Preferencias"
+        },
+        "inbox": "Bandeja",
+        "empty": "Ninguna notificación",
+        "markRead": "Marcar como leída",
+        "read": "Leída",
+        "preferences": "Preferencias",
+        "addPreference": "Añadir preferencia",
+        "channel": "Canal",
+        "eventType": "Tipo de evento",
+        "enable": "Habilitar notificación",
+        "add": "Añadir",
+        "activePreferences": "Preferencias activas",
+        "noPreferences": "Ninguna preferencia configurada",
+        "active": "Activa",
+        "inactive": "Inactiva",
+        "remove": "Eliminar",
+        "removeConfirm": "¿Seguro que deseas eliminar esta preferencia?",
+        "channels": {
+          "email": "Email",
+          "push": "Push",
+          "sms": "SMS",
+          "inApp": "In-app"
+        },
+        "events": {
+          "newBid": "Nueva puja",
+          "auctionWon": "Subasta ganada",
+          "auctionLost": "Subasta perdida",
+          "message": "Mensaje",
+          "system": "Sistema"
+        },
+        "types": {
+          "bid": "Puja",
+          "won": "Ganada",
+          "lost": "Perdida",
+          "message": "Mensaje",
+          "system": "Sistema"
+        },
+        "loadError": "No se pudieron cargar las notificaciones",
+        "readError": "No se pudo marcar la notificación como leída",
+        "saveError": "No se pudo guardar la preferencia",
+        "deleteError": "No se pudo eliminar la preferencia"
       }
     },
     "detail": {

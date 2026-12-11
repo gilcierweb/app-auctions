@@ -258,6 +258,57 @@
         "unfollowedSuccess": "Deixou de seguir o usuário!",
         "blockedSuccess": "Usuário bloqueado com sucesso!",
         "unblockedSuccess": "Usuário desbloqueado com sucesso!"
+      },
+      "notifications": {
+        "title": "Notificações",
+        "subtitle": "Gerencie suas notificações e preferências",
+        "markAllRead": "Marcar todas como lidas",
+        "refresh": "Atualizar",
+        "stats": {
+          "total": "Total",
+          "unread": "Não lidas",
+          "preferences": "Preferências"
+        },
+        "inbox": "Inbox",
+        "empty": "Nenhuma notificação",
+        "markRead": "Marcar como lida",
+        "read": "Lida",
+        "preferences": "Preferências",
+        "addPreference": "Adicionar preferência",
+        "channel": "Canal",
+        "eventType": "Tipo de evento",
+        "enable": "Habilitar notificação",
+        "add": "Adicionar",
+        "activePreferences": "Preferências ativas",
+        "noPreferences": "Nenhuma preferência configurada",
+        "active": "Ativo",
+        "inactive": "Inativo",
+        "remove": "Remover",
+        "removeConfirm": "Tem certeza que deseja remover esta preferência?",
+        "channels": {
+          "email": "Email",
+          "push": "Push",
+          "sms": "SMS",
+          "inApp": "In-app"
+        },
+        "events": {
+          "newBid": "Novo lance",
+          "auctionWon": "Leilão ganho",
+          "auctionLost": "Leilão perdido",
+          "message": "Mensagem",
+          "system": "Sistema"
+        },
+        "types": {
+          "bid": "Lance",
+          "won": "Ganho",
+          "lost": "Perdido",
+          "message": "Mensagem",
+          "system": "Sistema"
+        },
+        "loadError": "Erro ao carregar notificações",
+        "readError": "Erro ao marcar notificação como lida",
+        "saveError": "Erro ao salvar preferência",
+        "deleteError": "Erro ao remover preferência"
       }
     },
     "detail": {

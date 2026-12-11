@@ -258,6 +258,57 @@
         "unfollowedSuccess": "Stopped following the user!",
         "blockedSuccess": "User blocked successfully!",
         "unblockedSuccess": "User unblocked successfully!"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "subtitle": "Manage your notifications and preferences",
+        "markAllRead": "Mark all as read",
+        "refresh": "Refresh",
+        "stats": {
+          "total": "Total",
+          "unread": "Unread",
+          "preferences": "Preferences"
+        },
+        "inbox": "Inbox",
+        "empty": "No notification",
+        "markRead": "Mark as read",
+        "read": "Read",
+        "preferences": "Preferences",
+        "addPreference": "Add preference",
+        "channel": "Channel",
+        "eventType": "Event type",
+        "enable": "Enable notification",
+        "add": "Add",
+        "activePreferences": "Active preferences",
+        "noPreferences": "No preference configured",
+        "active": "Active",
+        "inactive": "Inactive",
+        "remove": "Remove",
+        "removeConfirm": "Are you sure you want to remove this preference?",
+        "channels": {
+          "email": "Email",
+          "push": "Push",
+          "sms": "SMS",
+          "inApp": "In-app"
+        },
+        "events": {
+          "newBid": "New bid",
+          "auctionWon": "Auction won",
+          "auctionLost": "Auction lost",
+          "message": "Message",
+          "system": "System"
+        },
+        "types": {
+          "bid": "Bid",
+          "won": "Won",
+          "lost": "Lost",
+          "message": "Message",
+          "system": "System"
+        },
+        "loadError": "Could not load the notifications",
+        "readError": "Could not mark the notification as read",
+        "saveError": "Could not save the preference",
+        "deleteError": "Could not remove the preference"
       }
     },
     "detail": {
