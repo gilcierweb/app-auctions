@@ -17,8 +17,35 @@ import {
   requireBackendProxyConfig,
 } from '~~/server/utils/proxy'
 
-/** First path segments the SPA legitimately proxies to the backend. */
-const PROXIED_FIRST_SEGMENTS = new Set(['auth', 'admin', 'profile', 'health'])
+/**
+ * First path segments the SPA legitimately proxies to the backend.
+ *
+ * The proxy injects the backend API key into every forwarded request, so it
+ * may only reach the endpoints the SPA calls. The excluded first segments
+ * are the API-key-only surfaces the boilerplate keeps unreachable through
+ * the frontend: `metrics` (internal counters) and the docs mounts
+ * (`swagger-ui`, `api-docs`, `scalar`).
+ */
+const PROXIED_FIRST_SEGMENTS = new Set([
+  'auth',
+  'admin',
+  'profile',
+  'health',
+  // Auction domain: the public catalogue and the trading surface.
+  'auctions',
+  'auction-categories',
+  'orders',
+  'payments',
+  'invoices',
+  'withdrawals',
+  'wallet',
+  'notifications',
+  'notification-preferences',
+  'conversations',
+  'messages',
+  'keys',
+  'reports',
+])
 
 export default defineEventHandler(async (event) => {
   const { backendApiBases, backendApiKey } = requireBackendProxyConfig(event)
