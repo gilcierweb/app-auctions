@@ -78,6 +78,8 @@ use utoipa::{Modify, OpenApi};
         // -- finance
         crate::controllers::finance_controller::create_order,
         crate::controllers::finance_controller::list_my_orders,
+        crate::controllers::finance_controller::get_order,
+        crate::controllers::finance_controller::list_order_items,
         crate::controllers::finance_controller::add_order_item,
         crate::controllers::finance_controller::create_payment,
         crate::controllers::finance_controller::update_payment_status,

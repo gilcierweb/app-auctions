@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::errors::{AppError, AppResult};
 use crate::middleware::auth::AuthUser;
 use crate::models::invoice::NewInvoice;
-use crate::models::order::NewOrder;
+use crate::models::order::{NewOrder, Order};
 use crate::models::order_item::NewOrderItem;
 use crate::models::payment::NewPayment;
 use crate::models::wallet::NewWallet;
@@ -44,6 +44,26 @@ fn require_buyer(user: &AuthUser, buyer_id: Uuid) -> AppResult<()> {
     } else {
         Err(AppError::Forbidden(t!("users.not_authorized").into_owned()))
     }
+}
+
+/// Loads an order and refuses the request when the subject is neither its
+/// buyer nor an administrator.
+async fn load_order_authorized(
+    user: &AuthUser,
+    container: &AppContainer,
+    order_id: Uuid,
+) -> AppResult<Order> {
+    let order = container
+        .orders
+        .find(&order_id)
+        .await
+        .map_err(AppError::Database)?;
+
+    if user.claims().sub != order.buyer_id && !user.is_admin() {
+        return Err(AppError::Forbidden(t!("users.not_authorized").into_owned()));
+    }
+
+    Ok(order)
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -165,6 +185,67 @@ pub async fn list_my_orders(
         .await
         .map_err(AppError::Database)?;
     Ok(HttpResponse::Ok().json(orders))
+}
+
+// GET /api/v1/orders/{id}
+/// Reads one order of the caller.
+///
+/// The buyer of the order or an administrator may read it.
+#[utoipa::path(
+    get,
+    path = "/api/v1/orders/{id}",
+    tag = "orders",
+    params(("id" = Uuid, Path, description = "The order id")),
+    responses(
+        (status = 200, description = "The order"),
+        (status = 401, description = "Authentication required"),
+        (status = 403, description = "The caller is not the buyer"),
+        (status = 404, description = "Order not found"),
+        (status = 500, description = "Database error")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[get("/orders/{id}")]
+pub async fn get_order(
+    user: AuthUser,
+    container: web::Data<AppContainer>,
+    path: web::Path<Uuid>,
+) -> AppResult<HttpResponse> {
+    let order = load_order_authorized(&user, container.get_ref(), path.into_inner()).await?;
+    Ok(HttpResponse::Ok().json(order))
+}
+
+// GET /api/v1/orders/{id}/items
+/// Lists the items of one order of the caller.
+#[utoipa::path(
+    get,
+    path = "/api/v1/orders/{id}/items",
+    tag = "orders",
+    params(("id" = Uuid, Path, description = "The order id")),
+    responses(
+        (status = 200, description = "The items of the order"),
+        (status = 401, description = "Authentication required"),
+        (status = 403, description = "The caller is not the buyer"),
+        (status = 404, description = "Order not found"),
+        (status = 500, description = "Database error")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[get("/orders/{id}/items")]
+pub async fn list_order_items(
+    user: AuthUser,
+    container: web::Data<AppContainer>,
+    path: web::Path<Uuid>,
+) -> AppResult<HttpResponse> {
+    let order_id = path.into_inner();
+    load_order_authorized(&user, container.get_ref(), order_id).await?;
+
+    let items = container
+        .order_items
+        .list_by_order(order_id)
+        .await
+        .map_err(AppError::Database)?;
+    Ok(HttpResponse::Ok().json(items))
 }
 
 // POST /api/v1/orders/{id}/items
@@ -563,6 +644,8 @@ pub async fn list_my_withdrawals(
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(create_order)
         .service(list_my_orders)
+        .service(get_order)
+        .service(list_order_items)
         .service(add_order_item)
         .service(create_payment)
         .service(update_payment_status)
