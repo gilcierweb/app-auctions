@@ -27,6 +27,7 @@ function isBackendUnavailable(err: unknown): boolean {
 }
 
 import { csrfTokenFromCookieHeader } from '~~/shared/utils/csrf'
+import { withRefreshLock } from '~/utils/refresh-lock'
 import type {
   User,
   AuthResponse,
@@ -274,21 +275,23 @@ export const useAuthStore = defineStore('auth', {
             forwardSetCookies(event, refreshResponse.headers)
             data = refreshResponse._data as RefreshResponse
           } else {
-            try {
-              data = await $api<RefreshResponse>('/auth/refresh', {
-                method: 'POST',
-              })
-            } catch (refreshError: any) {
-              // A stale CSRF cookie fails the double-submit check even when
-              // the refresh cookie is still valid. A GET primes a fresh CSRF
-              // cookie, so the refresh is retried once before giving up.
-              const status = refreshError?.statusCode || refreshError?.response?.status
-              if (status !== 403) throw refreshError
-              await $api('/auth/session').catch(() => {})
-              data = await $api<RefreshResponse>('/auth/refresh', {
-                method: 'POST',
-              })
-            }
+            data = await withRefreshLock(async () => {
+              try {
+                return await $api<RefreshResponse>('/auth/refresh', {
+                  method: 'POST',
+                })
+              } catch (refreshError: any) {
+                // A stale CSRF cookie fails the double-submit check even when
+                // the refresh cookie is still valid. A GET primes a fresh CSRF
+                // cookie, so the refresh is retried once before giving up.
+                const status = refreshError?.statusCode || refreshError?.response?.status
+                if (status !== 403) throw refreshError
+                await $api('/auth/session').catch(() => {})
+                return await $api<RefreshResponse>('/auth/refresh', {
+                  method: 'POST',
+                })
+              }
+            })
           }
 
           if (import.meta.server) {
