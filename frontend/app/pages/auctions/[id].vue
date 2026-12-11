@@ -20,8 +20,10 @@
           <div class="breadcrumbs text-sm">
             <ul>
               <li><NuxtLink to="/" class="link">{{ t('auctions.detail.home') }}</NuxtLink></li>
+              <li class="breadcrumbs-separator rtl:rotate-180"><span class="icon-[tabler--chevron-right]"></span></li>
               <li><NuxtLink to="/auctions" class="link">{{ t('auctions.detail.auctions') }}</NuxtLink></li>
-              <li class="text-base-content/60 truncate max-w-xs">{{ auction.title }}</li>
+              <li class="breadcrumbs-separator rtl:rotate-180"><span class="icon-[tabler--chevron-right]"></span></li>
+              <li class="text-base-content/60 truncate max-w-xs" aria-current="page">{{ auction.title }}</li>
             </ul>
           </div>
 
