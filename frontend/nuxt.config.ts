@@ -257,6 +257,14 @@ security: {
       },
     ],
     defaultLocale: "pt-BR",
+    // The pt alias shares the pt-BR message files. When a pt session has no
+    // loaded messages yet (lazy loading, stale bundle, stale cookie), resolve
+    // through pt-BR instead of printing the raw key; everything else falls
+    // back to English.
+    fallbackLocale: {
+      pt: ["pt-BR"],
+      default: ["en"],
+    },
     strategy: "prefix_except_default",
     lazy: true,
     detectBrowserLanguage: {
