@@ -69,6 +69,61 @@
         "createError": "Erro ao criar o pedido",
         "invoiceError": "Erro ao emitir a fatura"
       }
+    },
+    "detail": {
+      "home": "Início",
+      "auctions": "Leilões",
+      "startingBid": "Lance inicial",
+      "increment": "Incremento",
+      "views": "Visualizações",
+      "endsIn": "Termina em",
+      "description": "Descrição",
+      "noDescription": "Sem descrição disponível.",
+      "bidHistory": "Histórico de lances",
+      "noBids": "Nenhum lance registrado ainda",
+      "beFirst": "Seja o primeiro a dar um lance!",
+      "you": "Você",
+      "user": "Usuário",
+      "currentBid": "Lance atual",
+      "moreBids": "+ {count} lances anteriores",
+      "or": "ou",
+      "buyNow": "Comprar agora",
+      "placeBid": "Dar lance",
+      "processing": "Processando...",
+      "auctionEnded": "Leilão encerrado",
+      "closes": "Encerra:",
+      "seller": "Vendedor",
+      "verified": "Verificado",
+      "notFoundTitle": "Leilão não encontrado",
+      "notFoundHint": "O leilão que você procura não existe ou foi removido.",
+      "backHome": "Voltar para o início",
+      "loadError": "Erro ao carregar o leilão. Tente novamente.",
+      "status": {
+        "live": "AO VIVO",
+        "ended": "Encerrado"
+      },
+      "time": {
+        "ended": "Encerrado",
+        "daysHoursMinutes": "{days}d {hours}h {minutes}m",
+        "hoursMinutes": "{hours}h {minutes}m"
+      },
+      "bidModal": {
+        "title": "Fazer lance",
+        "amount": "Valor do lance",
+        "minimum": "Mínimo: {amount}",
+        "placeholder": "Digite o valor",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar lance"
+      },
+      "errors": {
+        "loginToBid": "Você precisa estar logado para fazer um lance",
+        "loginToBuy": "Você precisa estar logado para comprar",
+        "bidFailed": "Erro ao realizar lance",
+        "buyFailed": "Erro ao processar compra",
+        "bidPlaced": "Lance realizado com sucesso!",
+        "buyDone": "Compra realizada! Redirecionando...",
+        "buyConfirm": "Confirma a compra imediata deste item?"
+      }
     }
   }
 }

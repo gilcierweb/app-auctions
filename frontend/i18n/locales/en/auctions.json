@@ -69,6 +69,61 @@
         "createError": "Could not create the order",
         "invoiceError": "Could not issue the invoice"
       }
+    },
+    "detail": {
+      "home": "Home",
+      "auctions": "Auctions",
+      "startingBid": "Starting bid",
+      "increment": "Increment",
+      "views": "Views",
+      "endsIn": "Ends in",
+      "description": "Description",
+      "noDescription": "No description available.",
+      "bidHistory": "Bid history",
+      "noBids": "No bid registered yet",
+      "beFirst": "Be the first to bid!",
+      "you": "You",
+      "user": "User",
+      "currentBid": "Current bid",
+      "moreBids": "+ {count} earlier bids",
+      "or": "or",
+      "buyNow": "Buy now",
+      "placeBid": "Place bid",
+      "processing": "Processing...",
+      "auctionEnded": "Auction ended",
+      "closes": "Closes:",
+      "seller": "Seller",
+      "verified": "Verified",
+      "notFoundTitle": "Auction not found",
+      "notFoundHint": "The auction you are looking for does not exist or was removed.",
+      "backHome": "Back to home",
+      "loadError": "Could not load the auction. Try again.",
+      "status": {
+        "live": "LIVE",
+        "ended": "Ended"
+      },
+      "time": {
+        "ended": "Ended",
+        "daysHoursMinutes": "{days}d {hours}h {minutes}m",
+        "hoursMinutes": "{hours}h {minutes}m"
+      },
+      "bidModal": {
+        "title": "Place a bid",
+        "amount": "Bid amount",
+        "minimum": "Minimum: {amount}",
+        "placeholder": "Type the amount",
+        "cancel": "Cancel",
+        "confirm": "Confirm bid"
+      },
+      "errors": {
+        "loginToBid": "You need to be logged in to bid",
+        "loginToBuy": "You need to be logged in to buy",
+        "bidFailed": "Could not place the bid",
+        "buyFailed": "Could not process the purchase",
+        "bidPlaced": "Bid placed successfully!",
+        "buyDone": "Purchase completed! Redirecting...",
+        "buyConfirm": "Confirm the immediate purchase of this item?"
+      }
     }
   }
 }

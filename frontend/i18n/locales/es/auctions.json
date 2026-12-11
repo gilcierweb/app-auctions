@@ -69,6 +69,61 @@
         "createError": "No se pudo crear el pedido",
         "invoiceError": "No se pudo emitir la factura"
       }
+    },
+    "detail": {
+      "home": "Inicio",
+      "auctions": "Subastas",
+      "startingBid": "Puja inicial",
+      "increment": "Incremento",
+      "views": "Vistas",
+      "endsIn": "Termina en",
+      "description": "Descripción",
+      "noDescription": "Sin descripción disponible.",
+      "bidHistory": "Historial de pujas",
+      "noBids": "Ninguna puja registrada aún",
+      "beFirst": "¡Sé el primero en pujar!",
+      "you": "Tú",
+      "user": "Usuario",
+      "currentBid": "Puja actual",
+      "moreBids": "+ {count} pujas anteriores",
+      "or": "o",
+      "buyNow": "Comprar ahora",
+      "placeBid": "Pujar",
+      "processing": "Procesando...",
+      "auctionEnded": "Subasta terminada",
+      "closes": "Termina:",
+      "seller": "Vendedor",
+      "verified": "Verificado",
+      "notFoundTitle": "Subasta no encontrada",
+      "notFoundHint": "La subasta que buscas no existe o fue eliminada.",
+      "backHome": "Volver al inicio",
+      "loadError": "No se pudo cargar la subasta. Inténtalo de nuevo.",
+      "status": {
+        "live": "EN VIVO",
+        "ended": "Terminada"
+      },
+      "time": {
+        "ended": "Terminada",
+        "daysHoursMinutes": "{days}d {hours}h {minutes}m",
+        "hoursMinutes": "{hours}h {minutes}m"
+      },
+      "bidModal": {
+        "title": "Hacer una puja",
+        "amount": "Valor de la puja",
+        "minimum": "Mínimo: {amount}",
+        "placeholder": "Escribe el valor",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar puja"
+      },
+      "errors": {
+        "loginToBid": "Debes iniciar sesión para pujar",
+        "loginToBuy": "Debes iniciar sesión para comprar",
+        "bidFailed": "No se pudo realizar la puja",
+        "buyFailed": "No se pudo procesar la compra",
+        "bidPlaced": "¡Puja realizada con éxito!",
+        "buyDone": "¡Compra realizada! Redirigiendo...",
+        "buyConfirm": "¿Confirmas la compra inmediata de este artículo?"
+      }
     }
   }
 }
