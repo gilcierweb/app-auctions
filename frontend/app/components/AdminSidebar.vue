@@ -27,7 +27,7 @@
             <p class="text-base-content/80">{{ userEmail }}</p>
           </div>
           <div class="flex gap-3">
-            <a href="/swagger-ui/" target="_blank" class="link size-4.5" :aria-label="$t('admin.sidebar.apiDocs')">
+            <a href="/swagger-ui/" target="_blank" rel="noopener noreferrer" class="link size-4.5" :aria-label="$t('admin.sidebar.apiDocs')">
               <span class="icon-[tabler--api] size-4.5"></span>
             </a>
           </div>
@@ -141,7 +141,7 @@
               {{ $t('admin.sidebar.quickLinks') }}
             </li>
             <li>
-              <a href="/swagger-ui/" class="inline-flex w-full items-center px-2" target="_blank">
+              <a href="/swagger-ui/" class="inline-flex w-full items-center px-2" target="_blank" rel="noopener noreferrer">
                 <span class="icon-[tabler--api] size-4.5"></span>
                 <span class="grow">{{ $t('admin.sidebar.apiDocs') }}</span>
               </a>

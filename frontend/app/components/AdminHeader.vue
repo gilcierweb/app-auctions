@@ -93,7 +93,7 @@
                 </NuxtLink>
               </li>
               <li>
-                <a class="dropdown-item px-3" href="/swagger-ui/" target="_blank">
+                <a class="dropdown-item px-3" href="/swagger-ui/" target="_blank" rel="noopener noreferrer">
                   <span class="icon-[tabler--api] size-5"></span>
                   {{ $t('admin.sidebar.apiDocs') }}
                 </a>
