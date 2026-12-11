@@ -334,6 +334,18 @@ fn start_background_tasks(
     actix::spawn(async move {
         crate::services::audit_log_verifier::run_audit_log_verifier(audit_repo_for_verifier).await;
     });
+
+    // Start the auction scheduler: closes the auctions whose end time passed
+    // and notifies the winner and the owner.
+    let scheduler_container = container.clone();
+    let scheduler_ws = state.ws.clone();
+    actix::spawn(async move {
+        crate::services::auction_scheduler::run_auction_close_scheduler(
+            scheduler_container,
+            scheduler_ws,
+        )
+        .await;
+    });
 }
 
 pub async fn run() -> std::io::Result<()> {

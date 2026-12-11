@@ -99,7 +99,7 @@ derive_more = { version = "2.0", features = ["display", "error"] }
 
 # The floor is the patched release of RUSTSEC-2026-0386 (AsyncFd::new and its
 # relatives violate I/O safety).
-tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time"] }
 futures = "0.3"
 
 uuid = { version = "1.16", features = ["v4", "serde"] }

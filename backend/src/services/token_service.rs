@@ -87,6 +87,39 @@ pub fn generate_random_token(length: usize) -> String {
         .collect()
 }
 
+/// Signs a Bunny.net CDN URL so the file can be fetched without an account.
+///
+/// The signature is the HMAC-SHA256 of `token_key + file_path + expires`,
+/// base64url encoded without padding, exactly as Bunny.net expects.
+pub fn sign_bunny_url(
+    cdn_base: &str,
+    file_path: &str,
+    token_key: &str,
+    expiry_seconds: i64,
+) -> String {
+    use hmac::{Hmac, Mac};
+    use sha2::Sha256;
+    use time::OffsetDateTime;
+
+    let expires = (OffsetDateTime::now_utc().unix_timestamp() + expiry_seconds).to_string();
+    let hash_base = format!("{}{}{}", token_key, file_path, expires);
+
+    type HmacSha256 = Hmac<Sha256>;
+    let mut mac =
+        HmacSha256::new_from_slice(token_key.as_bytes()).expect("HMAC accepts any key length");
+    mac.update(hash_base.as_bytes());
+    let result = mac.finalize();
+    let token = {
+        use base64::Engine;
+        base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(result.into_bytes())
+    };
+
+    format!(
+        "{}/{}?token={}&expires={}",
+        cdn_base, file_path, token, expires
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,5 +190,34 @@ mod tests {
     fn test_generate_random_token_charset() {
         let token = generate_random_token(100);
         assert!(token.chars().all(|c| c.is_ascii_alphanumeric()));
+    }
+
+    #[test]
+    fn a_signed_bunny_url_carries_the_token_and_the_expiry() {
+        let url = sign_bunny_url(
+            "https://cdn.example.com",
+            "lotes/photo.jpg",
+            "token-key",
+            300,
+        );
+
+        assert!(url.starts_with("https://cdn.example.com/lotes/photo.jpg?token="));
+        assert!(url.contains("&expires="));
+    }
+
+    #[test]
+    fn the_same_input_signs_the_same_way() {
+        let first = sign_bunny_url("https://cdn.example.com", "a.jpg", "k", 60);
+        let second = sign_bunny_url("https://cdn.example.com", "a.jpg", "k", 60);
+
+        assert_eq!(first, second);
+    }
+
+    #[test]
+    fn another_path_signs_differently() {
+        let first = sign_bunny_url("https://cdn.example.com", "a.jpg", "k", 60);
+        let second = sign_bunny_url("https://cdn.example.com", "b.jpg", "k", 60);
+
+        assert_ne!(first, second);
     }
 }
