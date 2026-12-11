@@ -41,6 +41,19 @@ pub struct RoleGrantRow {
 /// is a client mistake and the handler answers 422.
 pub const USER_SORT_FIELDS: [&str; 2] = ["display_name", "created_at"];
 
+/// Outcome of a guarded role assignment replacement: every policy refusal
+/// of the handler reads as a variant, so the recheck under the
+/// administrator guard lock and the write stay one transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UserRolesSetOutcome {
+    Replaced(usize),
+    UserNotFound,
+    UnknownRole,
+    Escalation,
+    LastAdministratorHolder,
+    LastAdminRoleAssignment,
+}
+
 #[cfg_attr(test, mockall::automock)]
 #[async_trait]
 pub trait IUserRepository: Send + Sync {
@@ -67,6 +80,17 @@ pub trait IUserRepository: Send + Sync {
         last_sign_in_ip: Option<IpNet>,
     ) -> QueryResult<User>;
     async fn update_password(&self, id: &Uuid, encrypted_password: &str) -> QueryResult<usize>;
+    /// Atomically consume a password-reset token: set the new password and
+    /// clear the digest only where the digest still matches and the token
+    /// was sent after `sent_after`. One row affected means this caller won
+    /// the token; zero means it was already consumed or has expired.
+    async fn consume_reset_token(
+        &self,
+        id: &Uuid,
+        token_digest: &str,
+        encrypted_password: &str,
+        sent_after: time::OffsetDateTime,
+    ) -> QueryResult<usize>;
     async fn update_reset_token(
         &self,
         id: &Uuid,
@@ -82,6 +106,13 @@ pub trait IUserRepository: Send + Sync {
         sent_at: OffsetDateTime,
     ) -> QueryResult<usize>;
 
+    /// Replace the registration confirmation token (resend flow).
+    async fn set_confirmation_token(
+        &self,
+        user_id: &Uuid,
+        token_digest: &str,
+        sent_at: OffsetDateTime,
+    ) -> QueryResult<usize>;
     async fn confirm_email(&self, token_digest: &str) -> QueryResult<Option<(Uuid, bool)>>;
     async fn record_failed_login(
         &self,
@@ -101,19 +132,31 @@ pub trait IUserRepository: Send + Sync {
     /// A role bound to a specific subject (`resource_id` set) is never
     /// assignable: it belongs to another account.
     async fn find_assignable_roles_by_name(&self, name: &str) -> QueryResult<Vec<Role>>;
+    /// The grants of an active account: a locked (within the lockout
+    /// window) or unconfirmed subject reads back no grants at all, so the
+    /// ability built from them denies every protected operation.
     async fn get_user_grants(
         &self,
         user_id: &Uuid,
+        lockout_duration_secs: i64,
     ) -> QueryResult<Vec<crate::repositories::traits::users_trait::RoleGrantRow>>;
     async fn user_ids_holding_all_codes(&self, codes: &[String]) -> QueryResult<Vec<Uuid>>;
 
     /// The roles assigned to a user, as the admin interface reads them back.
     async fn find_user_role_assignments(&self, user_id: &Uuid) -> QueryResult<Vec<(Uuid, String)>>;
 
-    /// Replaces every role assignment of a user in one transaction: the old
-    /// links are deleted and the new ones inserted, so a refused insert leaves
-    /// the user with the previous roles instead of none.
-    async fn set_user_roles(&self, user_id: &Uuid, role_ids: &[Uuid]) -> QueryResult<usize>;
+    /// Replaces every role assignment of a user in one guarded
+    /// transaction: existence, escalation and both administrator lockout
+    /// guards are rechecked under the administrator guard lock, and the
+    /// old links are deleted only after every check passed, so a refused
+    /// replacement leaves the user with the previous roles.
+    async fn set_user_roles_guarded(
+        &self,
+        user_id: &Uuid,
+        role_ids: &[Uuid],
+        administrator_codes: &[String],
+        actor_allow: &HashSet<String>,
+    ) -> QueryResult<UserRolesSetOutcome>;
 
     /// The effective allow codes of a role, expanded over the wildcards
     /// (`Manage` and `All` expand to the catalog).
@@ -141,6 +184,16 @@ pub trait IUserRepository: Send + Sync {
         &self,
         user_id: &Uuid,
         backup_codes: &[Option<String>],
+    ) -> QueryResult<usize>;
+    /// Atomically consume one backup code: replace the stored list only
+    /// where it still equals the snapshot the caller verified against.
+    /// One row affected means this caller won the code; zero means a
+    /// concurrent consume already took it.
+    async fn consume_backup_code(
+        &self,
+        user_id: &Uuid,
+        expected_codes: &[Option<String>],
+        updated_codes: &[Option<String>],
     ) -> QueryResult<usize>;
     /// The sort fields the user list accepts. The email is encrypted, so the order
     /// by blind index is not the alphabetical order of the address: the caller

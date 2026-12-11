@@ -124,7 +124,7 @@ async fn manager_user_gets_five_allow_grants() {
 
     let repo = UsersRepository::new(db.pool().clone());
     let grants = repo
-        .get_user_grants(&user_id)
+        .get_user_grants(&user_id, 900)
         .await
         .expect("get_user_grants failed");
 
@@ -152,7 +152,7 @@ async fn user_without_roles_gets_no_grants() {
 
     let repo = UsersRepository::new(db.pool().clone());
     let grants = repo
-        .get_user_grants(&user_id)
+        .get_user_grants(&user_id, 900)
         .await
         .expect("get_user_grants failed");
 

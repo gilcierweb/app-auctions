@@ -87,6 +87,14 @@ pub fn generate_random_token(length: usize) -> String {
         .collect()
 }
 
+/// Fresh backup codes: eight codes of eight mixed-case alphanumeric
+/// characters each (~48 bits apiece). Case is preserved on purpose:
+/// folding to uppercase would collapse the 62-symbol alphabet to 36 and
+/// silently drop to ~41 bits per code.
+pub fn generate_backup_codes() -> Vec<String> {
+    (0..8).map(|_| generate_random_token(8)).collect()
+}
+
 /// Signs a Bunny.net CDN URL so the file can be fetched without an account.
 ///
 /// The signature is the HMAC-SHA256 of `token_key + file_path + expires`,

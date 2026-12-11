@@ -31,6 +31,41 @@ impl CacheManager {
     }
 
     /// Get a value from cache
+    /// Claim a key atomically: store only when absent.
+    ///
+    /// `SET NX EX` is one Redis operation, so two concurrent callers
+    /// cannot both win the claim (the webhook idempotency gates rely on
+    /// exactly that). Returns `true` when this call stored the value.
+    pub async fn set_with_ttl_if_absent<T: Serialize>(
+        &self,
+        key: &str,
+        value: &T,
+        ttl: Duration,
+    ) -> Result<bool, CacheError> {
+        let _span =
+            tracing::debug_span!("redis.set_nx", key = %key, ttl_secs = ttl.as_secs()).entered();
+        let data =
+            serde_json::to_vec(value).map_err(|e| CacheError::Serialization(e.to_string()))?;
+
+        let mut conn = self
+            .pool
+            .get()
+            .await
+            .map_err(|e| CacheError::Pool(e.to_string()))?;
+
+        let stored: Option<String> = redis::cmd("SET")
+            .arg(key)
+            .arg(data)
+            .arg("NX")
+            .arg("EX")
+            .arg(ttl.as_secs())
+            .query_async(&mut conn)
+            .await
+            .map_err(|e| CacheError::Redis(e.to_string()))?;
+
+        Ok(stored.is_some())
+    }
+
     pub async fn get<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
         let _span = tracing::debug_span!("redis.get", key = %key).entered();
         let mut conn = self.pool.get().await.ok()?;

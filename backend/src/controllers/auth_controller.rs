@@ -186,8 +186,9 @@ pub struct MeResponse {
 /// Register a new user account.
 ///
 /// Creates the user, the linked profile, and dispatches a confirmation email.
-/// The endpoint is intentionally uniform: it always returns `201` for valid
-/// input even if the email already exists (the duplicate path returns `409`).
+/// The endpoint is intentionally uniform: it always returns `201` with the
+/// same shape for valid input, including when the email already exists, so
+/// the response cannot enumerate registered addresses.
 #[utoipa::path(
     post,
     path = "/api/v1/auth/register",
@@ -196,7 +197,6 @@ pub struct MeResponse {
     responses(
         (status = 201, description = "User registered successfully"),
         (status = 400, description = "Validation error"),
-        (status = 409, description = "Email already exists"),
         (status = 422, description = "Captcha missing or invalid"),
         (status = 429, description = "Too many requests"),
         (status = 503, description = "Captcha verification service unreachable (fail closed)")
@@ -330,6 +330,7 @@ pub async fn register(
         email_encrypted: protected_email.encrypted,
         encrypted_password,
         confirmation_token_digest: Some(confirmation_token_digest),
+        confirmation_sent_at: Some(now),
         unconfirmed_email_blind_index: None,
         unconfirmed_email_encrypted: None,
         encryption_key_version: protected_email.key_version,
@@ -375,9 +376,14 @@ pub async fn register(
                 email_fingerprint = %email_fingerprint,
                 "register blocked by duplicate email"
             );
-            return Err(AppError::Conflict(
-                t!("auth.register.email_exists").into_owned(),
-            ));
+            // Anti-enumeration: answer exactly like a successful
+            // registration (same status, same shape) so the response
+            // cannot probe which addresses are registered. The fresh
+            // user_id is decoration; no row owns it.
+            return Ok(HttpResponse::Created().json(serde_json::json!({
+                "message": t!("auth.register.success"),
+                "user_id": Uuid::new_v4(),
+            })));
         },
         Err(error) => return Err(AppError::Database(error)),
     };
@@ -530,7 +536,7 @@ async fn get_cached_user_roles(container: &AppContainer, user_id: &Uuid) -> AppR
 async fn user_ability(container: &AppContainer, user_id: Uuid) -> AppResult<CurrentAbility> {
     let rows = container
         .users
-        .get_user_grants(&user_id)
+        .get_user_grants(&user_id, container.config.account_lockout_duration_secs)
         .await
         .map_err(AppError::Database)?;
     let grants: Vec<RoleGrant> = rows.into_iter().map(RoleGrant::from).collect();
@@ -563,6 +569,73 @@ enum SecondFactorCheck {
     NotRequired,
     Required,
     Verified,
+}
+
+/// Record one failed authentication proof (password, TOTP or backup code)
+/// against the account lockout budget. When the failure engages the lock,
+/// every existing session is revoked at once: access tokens through the
+/// credential bump, refresh tokens in the database.
+/// Failed password attempts from one IP against one account before that IP
+/// is turned away locally with 429, without counting toward the account
+/// lockout: a single attacking IP must not be able to lock the victim out
+/// (distributed guessing is still bounded by the global lockout counter
+/// and the AuthStrict subnet limiter).
+const IP_LOGIN_FAILURE_LIMIT: i64 = 5;
+
+/// Window a per-IP login-failure counter lives in.
+const IP_LOGIN_FAILURE_WINDOW_SECS: u64 = 15 * 60;
+
+fn ip_login_failure_key(ip: std::net::IpAddr, user_id: &Uuid) -> String {
+    format!("login_fail_ip:{ip}:{user_id}")
+}
+
+async fn ip_login_failure_count(container: &AppContainer, key: &str) -> i64 {
+    container.cache.get::<i64>(key).await.unwrap_or(0)
+}
+
+async fn record_ip_login_failure(container: &AppContainer, key: &str) -> i64 {
+    match container.cache.increment(key, 1).await {
+        Ok(count) => {
+            if count == 1 {
+                let _ = container
+                    .cache
+                    .set_with_ttl(
+                        key,
+                        &count,
+                        std::time::Duration::from_secs(IP_LOGIN_FAILURE_WINDOW_SECS),
+                    )
+                    .await;
+            }
+            count
+        },
+        Err(err) => {
+            tracing::warn!(
+                event = "auth.login.ip_failure_counter_unavailable",
+                error = %err,
+                "per-IP login failure counter unavailable; counting only toward the account lockout"
+            );
+            0
+        },
+    }
+}
+
+async fn record_failed_auth_attempt(container: &AppContainer, user_id: &Uuid) -> AppResult<()> {
+    container
+        .users
+        .record_failed_login(user_id, 10, &container.config.refresh_token_hash_salt)
+        .await
+        .map_err(AppError::Database)?;
+
+    let user = container
+        .users
+        .find(user_id)
+        .await
+        .map_err(AppError::Database)?;
+    if user.is_locked(container.config.account_lockout_duration_secs) {
+        revoke_all_user_sessions(container, user_id).await?;
+    }
+
+    Ok(())
 }
 
 async fn verify_second_factor(
@@ -600,11 +673,7 @@ async fn verify_second_factor(
         }
 
         if !backup_code_valid {
-            container
-                .users
-                .record_failed_login(&user.id, 10, &container.config.refresh_token_hash_salt)
-                .await
-                .map_err(AppError::Database)?;
+            record_failed_auth_attempt(container, &user.id).await?;
             tracing::warn!(
                 event = "auth.login.invalid_backup_code",
                 user_id = %user.id,
@@ -618,11 +687,25 @@ async fn verify_second_factor(
         if let Some(index) = used_index {
             let mut updated_codes = backup_codes.clone();
             updated_codes[index] = None;
-            container
+            // Atomic consume: if a concurrent verification already took
+            // this code, the snapshot no longer matches and this attempt
+            // loses — count it as a failed proof instead of a second use.
+            let consumed = container
                 .users
-                .update_backup_codes(&user.id, &updated_codes)
+                .consume_backup_code(&user.id, backup_codes, &updated_codes)
                 .await
                 .map_err(AppError::Database)?;
+            if consumed == 0 {
+                record_failed_auth_attempt(container, &user.id).await?;
+                tracing::warn!(
+                    event = "auth.login.backup_code_already_consumed",
+                    user_id = %user.id,
+                    ip = ip,
+                    user_agent = agent,
+                    "login failed: backup code consumed concurrently"
+                );
+                return Err(AppError::Unauthorized(t!("auth.login.failed").into_owned()));
+            }
         }
     } else {
         match otp_code {
@@ -631,17 +714,15 @@ async fn verify_second_factor(
                 let stored_secret = user.otp_secret.as_ref().ok_or(AppError::Internal(
                     t!("auth.2fa.invalid_secret").into_owned(),
                 ))?;
-                let secret = decrypt_otp_secret(stored_secret, user.otp_key_version)?;
-                if let Err(error) = verify_totp(&secret, code) {
-                    container
-                        .users
-                        .record_failed_login(
-                            &user.id,
-                            10,
-                            &container.config.refresh_token_hash_salt,
-                        )
-                        .await
-                        .map_err(AppError::Database)?;
+                let secret = decrypt_otp_secret(
+                    container.config.as_ref(),
+                    &user.id,
+                    stored_secret,
+                    user.otp_key_version,
+                )?;
+                if let Err(error) = verify_totp_and_claim(container, &user.id, &secret, code).await
+                {
+                    record_failed_auth_attempt(container, &user.id).await?;
                     tracing::warn!(
                         event = "auth.login.invalid_otp",
                         user_id = %user.id,
@@ -735,6 +816,13 @@ pub async fn login(
     // for unknown users and wrong passwords — so probing cannot reveal
     // account state. The granular event is only visible in server logs.
     if let Some(reason) = session_block_reason(&user, container.config.as_ref()) {
+        // Burn the same Argon2id work the unknown-user and wrong-password
+        // paths perform: answering faster here would let timing alone
+        // distinguish locked/unconfirmed accounts from the others.
+        let _ = verify_password(
+            &body.password,
+            &dummy_password_hash(container.config.as_ref()),
+        );
         let event_name = match reason {
             SessionBlockReason::Locked => "auth.login.blocked_locked",
             SessionBlockReason::Unconfirmed => "auth.login.blocked_unconfirmed",
@@ -749,14 +837,42 @@ pub async fn login(
         return Err(AppError::Unauthorized(t!("auth.login.failed").into_owned()));
     }
 
+    // Per-IP failure budget: once this IP has spent it against this
+    // account, attempts are turned away before any password work and
+    // never reach the account lockout counter, so one IP cannot lock
+    // the victim out by itself.
+    let ip_failure_key = request_ip.map(|ip| ip_login_failure_key(ip, &user.id));
+    let ip_budget_spent = match &ip_failure_key {
+        Some(key) => {
+            ip_login_failure_count(container.as_ref(), key).await >= IP_LOGIN_FAILURE_LIMIT
+        },
+        None => false,
+    };
+    if ip_budget_spent {
+        tracing::warn!(
+            event = "auth.login.ip_failure_budget_spent",
+            user_id = %user.id,
+            ip = request_ip.map(|ip| ip.to_string()).as_deref().unwrap_or("unknown"),
+            user_agent = user_agent.as_deref().unwrap_or("unknown"),
+            "login turned away: per-IP failure budget spent"
+        );
+        return Err(AppError::TooManyRequests(
+            t!("errors.too_many_requests").into_owned(),
+        ));
+    }
+
     // Verify password
     let password_valid = verify_password(&body.password, &user.encrypted_password)?;
     if !password_valid {
-        container
-            .users
-            .record_failed_login(&user.id, 10, &container.config.refresh_token_hash_salt)
-            .await
-            .map_err(AppError::Database)?;
+        // Count the failure against this IP first; only failures inside
+        // the per-IP budget reach the account lockout counter.
+        let ip_count = match &ip_failure_key {
+            Some(key) => record_ip_login_failure(container.as_ref(), key).await,
+            None => 0,
+        };
+        if ip_count < IP_LOGIN_FAILURE_LIMIT {
+            record_failed_auth_attempt(container.as_ref(), &user.id).await?;
+        }
         tracing::warn!(
             event = "auth.login.invalid_password",
             user_id = %user.id,
@@ -766,6 +882,12 @@ pub async fn login(
         );
         return Err(AppError::Unauthorized(t!("auth.login.failed").into_owned()));
     }
+
+    // The password proved out: this IP's failure budget resets.
+    if let Some(key) = &ip_failure_key {
+        let _ = container.cache.delete(key).await;
+    }
+
     let second_factor = verify_second_factor(
         container.as_ref(),
         &user,
@@ -1212,6 +1334,27 @@ pub async fn session_trailing(
     session_impl(container, req).await
 }
 
+// POST /api/v1/auth/logout
+/// Log the user out by blacklisting the bearer access token (if present)
+/// and revoking every refresh token cookie the request carried.
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/logout",
+    tag = "auth",
+    responses(
+        (status = 200, description = "Logged out; refresh cookie cleared"),
+        (status = 401, description = "Authentication required")
+    ),
+    security(("bearer_auth" = []))
+)]
+#[post("/logout")]
+pub async fn logout(
+    req: HttpRequest,
+    container: web::Data<AppContainer>,
+) -> AppResult<HttpResponse> {
+    logout_handler(req, container.as_ref()).await
+}
+
 /// The subject of a Bearer token that verified signature, use, audience
 /// and the revocation rule. Anything less proves nothing about identity
 /// and must not aim a credential bump at a guessed subject.
@@ -1251,25 +1394,7 @@ async fn verified_logout_subject(container: &AppContainer, token: &str) -> Optio
     }
 }
 
-// POST /api/v1/auth/logout
-/// Log the user out. With a verified Bearer token every session of the
-/// subject is revoked; otherwise only the refresh cookies the request
-/// carried can be, because no trustworthy identity is available.
-#[utoipa::path(
-    post,
-    path = "/api/v1/auth/logout",
-    tag = "auth",
-    responses(
-        (status = 200, description = "Logged out; refresh cookie cleared"),
-        (status = 401, description = "Authentication required")
-    ),
-    security(("bearer_auth" = []))
-)]
-#[post("/logout")]
-pub async fn logout(
-    req: HttpRequest,
-    container: web::Data<AppContainer>,
-) -> AppResult<HttpResponse> {
+async fn logout_handler(req: HttpRequest, container: &AppContainer) -> AppResult<HttpResponse> {
     // Extract access token from Authorization header for blacklisting
     let access_token = req
         .headers()
@@ -1283,10 +1408,10 @@ pub async fn logout(
     // only the sessions this request presented a refresh cookie for can
     // be revoked, because no trustworthy identity is available.
     let revoked_count = match match &access_token {
-        Some(token) => verified_logout_subject(container.as_ref(), token).await,
+        Some(token) => verified_logout_subject(container, token).await,
         None => None,
     } {
-        Some(user_id) => revoke_all_user_sessions(container.as_ref(), &user_id).await?,
+        Some(user_id) => revoke_all_user_sessions(container, &user_id).await?,
         None => {
             let mut revoked = 0usize;
             for refresh_token in extract_refresh_cookies(&req) {
@@ -1308,14 +1433,24 @@ pub async fn logout(
     };
 
     // Blacklist the access token last, fail-closed: a blacklist outage
-    // surfaces as an error instead of a fake logout success.
+    // surfaces as an error instead of a fake logout success. A retry
+    // re-runs the (now empty) refresh loop and blacklists again.
     if let Some(token) = &access_token {
         let token_hash =
             crate::repositories::access_token_blacklist::hash_token_for_blacklist(token);
         let ttl = container.config.jwt_access_expiry_secs as u64;
-        if let Err(e) = container.access_token_blacklist.add(&token_hash, ttl).await {
-            tracing::warn!("Failed to blacklist access token: {}", e);
-        }
+        container
+            .access_token_blacklist
+            .add(&token_hash, ttl)
+            .await
+            .map_err(|error| {
+                tracing::error!(
+                    event = "auth.logout.blacklist_failed",
+                    error = %error,
+                    "failed to blacklist access token on logout"
+                );
+                AppError::Internal(t!("errors.internal").into_owned())
+            })?;
     }
 
     let mut response = HttpResponse::Ok();
@@ -1527,9 +1662,19 @@ pub async fn reset_password(
 
     validate_password_strength(&body.password, &locale)?;
     let hashed_password = hash_password(&body.password, container.config.as_ref())?;
+    bump_credential_epoch(container.as_ref(), &user_id, "auth.epoch_set_failed").await?;
+    // Consume atomically: the digest match and expiry cutoff ride inside
+    // the UPDATE, so of two concurrent resets with the same token exactly
+    // one wins (the loser affects zero rows and falls into the refusal
+    // below) instead of both overwriting the password.
     let affected_rows = container
         .users
-        .update_password(&user_id, &hashed_password)
+        .consume_reset_token(
+            &user_id,
+            &token_digest,
+            &hashed_password,
+            now - TimeDuration::hours(2),
+        )
         .await
         .map_err(AppError::Database)?;
 
@@ -1544,7 +1689,7 @@ pub async fn reset_password(
         ));
     }
 
-    let revoked_tokens = revoke_all_user_sessions(container.as_ref(), &user_id).await?;
+    let revoked_tokens = revoke_refresh_tokens(container.as_ref(), &user_id).await?;
 
     // Send password reset confirmation email
     let security = SecurityService::from_config(container.config.as_ref())?;
@@ -1619,9 +1764,17 @@ pub async fn setup_2fa(
             .otp_secret
             .as_ref()
             .ok_or_else(|| AppError::Internal(t!("auth.2fa.invalid_secret").into_owned()))?;
-        let secret = decrypt_otp_secret(stored_secret, user_data.otp_key_version)?;
+        let secret = decrypt_otp_secret(
+            container.config.as_ref(),
+            &user_data.id,
+            stored_secret,
+            user_data.otp_key_version,
+        )?;
 
-        verify_totp(&secret, otp_code)?;
+        if let Err(error) = verify_totp(&secret, otp_code) {
+            record_failed_auth_attempt(container.as_ref(), &user.claims().sub).await?;
+            return Err(error);
+        }
     }
 
     let secret = Secret::generate_secret();
@@ -1649,7 +1802,11 @@ pub async fn setup_2fa(
     let qr_code_url = totp.get_url();
 
     // Store an encrypted secret temporarily (not enabled until verified).
-    let (encrypted_secret, key_version) = encrypt_otp_secret(&secret_base32)?;
+    let (encrypted_secret, key_version) = encrypt_otp_secret(
+        container.config.as_ref(),
+        &user.claims().sub,
+        &secret_base32,
+    )?;
     container
         .users
         .set_otp_secret(&user.claims().sub, &encrypted_secret, key_version)
@@ -1711,14 +1868,22 @@ pub async fn enable_2fa(
         .otp_secret
         .as_ref()
         .ok_or_else(|| AppError::BadRequest(t!("auth.2fa.setup_not_initiated").into_owned()))?;
-    let secret = decrypt_otp_secret(stored_secret, user_data.otp_key_version)?;
+    let secret = decrypt_otp_secret(
+        container.config.as_ref(),
+        &user_data.id,
+        stored_secret,
+        user_data.otp_key_version,
+    )?;
 
-    verify_totp(&secret, &body.otp_code)?;
+    if let Err(error) = verify_totp(&secret, &body.otp_code) {
+        record_failed_auth_attempt(container.as_ref(), &user_id).await?;
+        return Err(error);
+    }
 
-    // Generate backup codes with higher entropy (8 chars = ~48 bits)
-    let backup_codes_plain: Vec<String> = (0..8)
-        .map(|_| generate_random_token(8).to_uppercase())
-        .collect();
+    // Generate backup codes with higher entropy (8 mixed-case chars from
+    // the 62-symbol alphabet = ~48 bits; never fold case, see
+    // generate_backup_codes).
+    let backup_codes_plain = crate::services::token_service::generate_backup_codes();
 
     // Hash backup codes before storing (using same Argon2id as passwords)
     let backup_codes_hashed: Vec<String> = backup_codes_plain
@@ -1730,13 +1895,15 @@ pub async fn enable_2fa(
     let backup_codes_for_storage: Vec<Option<String>> =
         backup_codes_hashed.into_iter().map(Some).collect();
 
+    bump_credential_epoch(container.as_ref(), &user_id, "auth.epoch_set_failed").await?;
+
     container
         .users
         .enable_2fa(&user_id, &backup_codes_for_storage)
         .await
         .map_err(AppError::Database)?;
 
-    let revoked_tokens = revoke_all_user_sessions(container.as_ref(), &user_id).await?;
+    let revoked_tokens = revoke_refresh_tokens(container.as_ref(), &user_id).await?;
 
     // Send an activation notice; reusable secrets are returned only in this
     // authenticated response and are never sent by email.
@@ -1797,9 +1964,19 @@ pub async fn disable_2fa(
         .otp_secret
         .as_ref()
         .ok_or_else(|| AppError::BadRequest(t!("auth.2fa.not_enabled").into_owned()))?;
-    let secret = decrypt_otp_secret(stored_secret, user_data.otp_key_version)?;
+    let secret = decrypt_otp_secret(
+        container.config.as_ref(),
+        &user_data.id,
+        stored_secret,
+        user_data.otp_key_version,
+    )?;
 
-    verify_totp(&secret, &body.otp_code)?;
+    if let Err(error) = verify_totp(&secret, &body.otp_code) {
+        record_failed_auth_attempt(container.as_ref(), &user_id).await?;
+        return Err(error);
+    }
+
+    bump_credential_epoch(container.as_ref(), &user_id, "auth.epoch_set_failed").await?;
 
     container
         .users
@@ -1807,7 +1984,7 @@ pub async fn disable_2fa(
         .await
         .map_err(AppError::Database)?;
 
-    let revoked_tokens = revoke_all_user_sessions(container.as_ref(), &user_id).await?;
+    let revoked_tokens = revoke_refresh_tokens(container.as_ref(), &user_id).await?;
 
     tracing::info!(
         event = "auth.2fa.disabled",
@@ -1867,6 +2044,7 @@ pub async fn change_password(
         .map_err(AppError::Database)?;
 
     if !verify_password(&body.current_password, &user_data.encrypted_password)? {
+        record_failed_auth_attempt(container.as_ref(), &user_id).await?;
         tracing::warn!(
             event = "auth.password.change_invalid_current",
             user_id = %user_id,
@@ -1880,13 +2058,15 @@ pub async fn change_password(
     validate_password_strength(&body.new_password, &locale)?;
     let hashed = hash_password(&body.new_password, container.config.as_ref())?;
 
+    bump_credential_epoch(container.as_ref(), &user_id, "auth.epoch_set_failed").await?;
+
     container
         .users
         .update_password(&user_id, &hashed)
         .await
         .map_err(AppError::Database)?;
 
-    let revoked_tokens = revoke_all_user_sessions(container.as_ref(), &user_id).await?;
+    let revoked_tokens = revoke_refresh_tokens(container.as_ref(), &user_id).await?;
 
     // Send password changed notification email
     let security = SecurityService::from_config(container.config.as_ref())?;
@@ -1934,6 +2114,7 @@ pub async fn me(
         .find(&user.claims().sub)
         .await
         .map_err(AppError::Database)?;
+    ensure_account_active(&user_data, container.config.as_ref())?;
     let security = SecurityService::from_config(container.config.as_ref())?;
     let current_email = security.decrypt_user_email(&user_data)?;
 
@@ -2065,46 +2246,113 @@ fn build_refresh_token(
     (token, plaintext)
 }
 
-fn encrypt_otp_secret(secret_base32: &str) -> AppResult<(String, i32)> {
-    let encryption = OtpEncryption::from_env()?;
+fn encrypt_otp_secret(
+    config: &AppConfig,
+    user_id: &Uuid,
+    secret_base32: &str,
+) -> AppResult<(String, i32)> {
+    let encryption = OtpEncryption::from_config(config)?;
     let key_version = i32::try_from(encryption.current_version())
         .map_err(|_| AppError::Internal("OTP key version exceeds database range".to_string()))?;
-    Ok((encryption.encrypt(secret_base32)?, key_version))
+    Ok((encryption.encrypt(user_id, secret_base32)?, key_version))
 }
 
-fn decrypt_otp_secret(stored: &str, key_version: i32) -> AppResult<String> {
+fn decrypt_otp_secret(
+    config: &AppConfig,
+    user_id: &Uuid,
+    stored: &str,
+    key_version: i32,
+) -> AppResult<String> {
     if !OtpEncryption::is_encrypted(stored) {
         // Safe migration window. `rekey_otp_secrets` converts legacy values.
         return Ok(stored.to_string());
     }
 
-    OtpEncryption::from_env()?.decrypt_stored(stored, key_version)
+    OtpEncryption::from_config(config)?.decrypt_stored(user_id, stored, key_version)
 }
 
-fn verify_totp(secret_base32: &str, code: &str) -> AppResult<()> {
+fn build_totp(secret_base32: &str) -> Option<totp_rs::TOTP> {
     use totp_rs::{Algorithm as TotpAlgorithm, Secret, TOTP};
 
     let secret = Secret::Encoded(secret_base32.to_string());
-    let totp = TOTP::new(
+    TOTP::new(
         TotpAlgorithm::SHA256,
         6,
         1,
         30,
-        secret
-            .to_bytes()
-            .map_err(|_| AppError::Unauthorized("Invalid TOTP secret".to_string()))?,
+        secret.to_bytes().ok()?,
         None,
         "".to_string(),
     )
-    .map_err(|_| AppError::Unauthorized("Invalid TOTP".to_string()))?;
+    .ok()
+}
 
-    if totp
-        .check_current(code)
-        .map_err(|_| AppError::Unauthorized("Invalid TOTP code".to_string()))?
+/// The 30-second step whose code equals `code` (accepting the same
+/// ±1-step skew `check_current` allows), or `None` when no step in the
+/// window matches.
+fn verify_totp_step(secret_base32: &str, code: &str, now_unix: i64) -> Option<i64> {
+    let totp = build_totp(secret_base32)?;
+    let step = now_unix.div_euclid(30);
+    for delta in -1..=1 {
+        let matched_step = step + delta;
+        let timestamp = matched_step * 30;
+        if timestamp < 0 {
+            continue;
+        }
+        let generated = totp.generate(timestamp as u64);
+        if crate::utils::constant_time::constant_time_eq(&generated, code) {
+            return Some(matched_step);
+        }
+    }
+    None
+}
+
+fn verify_totp(secret_base32: &str, code: &str) -> AppResult<()> {
+    match verify_totp_step(
+        secret_base32,
+        code,
+        OffsetDateTime::now_utc().unix_timestamp(),
+    ) {
+        Some(_) => Ok(()),
+        None => Err(AppError::Unauthorized("Invalid TOTP code".to_string())),
+    }
+}
+
+/// Verify a second-factor TOTP code and claim its step: the same code
+/// cannot be replayed for a second login inside its validity window.
+/// The claim lives in Redis (SET NX with a TTL covering the window);
+/// a cache outage fails open — the code still had to verify — rather
+/// than locking 2FA users out with the cache down.
+async fn verify_totp_and_claim(
+    container: &AppContainer,
+    user_id: &Uuid,
+    secret_base32: &str,
+    code: &str,
+) -> AppResult<()> {
+    let step = verify_totp_step(
+        secret_base32,
+        code,
+        OffsetDateTime::now_utc().unix_timestamp(),
+    )
+    .ok_or_else(|| AppError::Unauthorized("Invalid TOTP code".to_string()))?;
+
+    let key = format!("totp_used:{user_id}:{step}");
+    match container
+        .cache
+        .set_with_ttl_if_absent(&key, &true, std::time::Duration::from_secs(120))
+        .await
     {
-        Ok(())
-    } else {
-        Err(AppError::Unauthorized("Invalid TOTP code".to_string()))
+        Ok(true) => Ok(()),
+        Ok(false) => Err(AppError::Unauthorized("Invalid TOTP code".to_string())),
+        Err(err) => {
+            tracing::warn!(
+                event = "auth.totp_claim_unavailable",
+                user_id = %user_id,
+                error = %err,
+                "TOTP replay claim unavailable; accepting the verified code"
+            );
+            Ok(())
+        },
     }
 }
 
@@ -2181,8 +2429,14 @@ fn clear_refresh_cookie_for_path(config: &AppConfig, path: &str) -> Cookie<'stat
     cookie.finish()
 }
 
+/// Cap on refresh-cookie candidates examined per request: a legitimate
+/// client carries at most a leftover legacy cookie beside the current
+/// one, while an unbounded Cookie header is pure processing cost.
+const MAX_REFRESH_COOKIES: usize = 8;
+
 fn extract_refresh_cookies(req: &HttpRequest) -> Vec<String> {
-    req.headers()
+    let mut tokens: Vec<String> = req
+        .headers()
         .get_all(actix_web::http::header::COOKIE)
         .filter_map(|value| value.to_str().ok())
         .flat_map(|header| header.split(';'))
@@ -2192,7 +2446,18 @@ fn extract_refresh_cookies(req: &HttpRequest) -> Vec<String> {
                 .map(str::to_owned)
         })
         .filter(|value| !value.is_empty())
-        .collect()
+        .collect();
+
+    if tokens.len() > MAX_REFRESH_COOKIES {
+        tracing::warn!(
+            event = "auth.refresh_cookies_capped",
+            candidate_count = tokens.len(),
+            "too many refresh cookies presented; examining the first {MAX_REFRESH_COOKIES}"
+        );
+        tokens.truncate(MAX_REFRESH_COOKIES);
+    }
+
+    tokens
 }
 
 fn auth_cookie_same_site(config: &AppConfig) -> SameSite {
@@ -2278,6 +2543,43 @@ fn session_block_error(reason: SessionBlockReason) -> AppError {
     }
 }
 
+/// Refuse a locked or unconfirmed account wherever a valid token is
+/// presented outside the session endpoints (capabilities, profile), the
+/// same rule login/session/refresh already enforce at issuance time.
+pub(crate) fn ensure_account_active(user: &User, config: &AppConfig) -> AppResult<()> {
+    match session_block_reason(user, config) {
+        Some(reason) => Err(session_block_error(reason)),
+        None => Ok(()),
+    }
+}
+
+/// Bump the user's credential epoch and version in Redis, fail-closed.
+///
+/// Callers invoke this BEFORE applying the credential change in the
+/// database: from the bump on, pre-change access tokens are rejected, so
+/// there is no window in which the database has moved on but the marker
+/// has not landed yet. If the bump itself fails, the caller must not apply
+/// the change and report success.
+pub(crate) async fn bump_credential_epoch(
+    container: &AppContainer,
+    user_id: &Uuid,
+    event: &'static str,
+) -> AppResult<()> {
+    container
+        .access_token_blacklist
+        .set_credential_epoch(user_id, container.config.jwt_access_expiry_secs as u64)
+        .await
+        .map_err(|error| {
+            tracing::error!(
+                event,
+                user_id = %user_id,
+                error = %error,
+                "Failed to invalidate access tokens after reuse detection"
+            );
+            AppError::Internal("Failed to invalidate the session".to_string())
+        })
+}
+
 async fn ensure_access_token_issuance_allowed(
     container: &AppContainer,
     user_id: Uuid,
@@ -2342,44 +2644,102 @@ fn request_bearer_token(req: &HttpRequest) -> Option<String> {
         .map(str::to_string)
 }
 
+/// Revoke every refresh token of a user in the database.
+async fn revoke_refresh_tokens(container: &AppContainer, user_id: &Uuid) -> AppResult<usize> {
+    container
+        .refresh_tokens
+        .revoke_all_for_user(user_id)
+        .await
+        .map_err(AppError::Database)
+}
+
 /// Revoke every active session for a user:
-/// - refresh tokens are revoked in the database;
-/// - a credential-epoch marker is set in Redis so every access token issued
-///   before this moment is rejected by the JWT middleware until it expires.
+/// - the credential-epoch marker is bumped in Redis first, so every access
+///   token issued before this moment is rejected by the JWT middleware from
+///   that instant on;
+/// - refresh tokens are revoked in the database second.
 ///
-/// The epoch write is fail-closed: an error is returned instead of reporting
-/// session revocation success. Database revocation and Redis are not one atomic
-/// distributed transaction; callers receive an error rather than false success.
+/// The bump is fail-closed and its error message names this operation. The
+/// Redis bump and the database revocation are still not one distributed
+/// transaction, but ordering the bump first removes the window in which a
+/// pre-change token keeps working after the change has been applied:
+/// handlers that change a credential bump first, then write, then call
+/// `revoke_refresh_tokens`. A token minted by a login racing the change can
+/// still carry the new version; that residual is bounded by the in-flight
+/// authentication itself.
 pub(crate) async fn revoke_all_user_sessions(
     container: &AppContainer,
     user_id: &Uuid,
 ) -> AppResult<usize> {
-    let revoked = container
-        .refresh_tokens
-        .revoke_all_for_user(user_id)
-        .await
-        .map_err(AppError::Database)?;
-
-    container
-        .access_token_blacklist
-        .set_credential_epoch(user_id, container.config.jwt_access_expiry_secs as u64)
-        .await
-        .map_err(|error| {
-            tracing::error!(
-                event = "auth.epoch_set_failed",
-                error = %error,
-                user_id = %user_id,
-                "failed to set credential epoch; refusing to report session revocation success"
-            );
-            AppError::Internal("Failed to invalidate all sessions".to_string())
-        })?;
-
-    Ok(revoked)
+    bump_credential_epoch(container, user_id, "auth.epoch_set_failed").await?;
+    revoke_refresh_tokens(container, user_id).await
 }
 
 // =========================================================================
 // MAGIC LINK (passwordless authentication)
 // =========================================================================
+
+/// POST /api/v1/auth/resend-confirmation
+///
+/// Re-issue the registration confirmation email for an unconfirmed
+/// account. Always answers the same 200 body whether the address is
+/// unknown, already confirmed, or actually resent, so the response
+/// cannot enumerate registered addresses; only the account's own
+/// mailbox ever sees the fresh link.
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/resend-confirmation",
+    tag = "auth",
+    request_body = MagicLinkRequest,
+    responses(
+        (status = 200, description = "Confirmation email resent if applicable"),
+        (status = 400, description = "Validation error"),
+        (status = 429, description = "Too many requests")
+    )
+)]
+#[post("/resend-confirmation")]
+pub async fn resend_confirmation(
+    req: HttpRequest,
+    container: web::Data<AppContainer>,
+    body: web::Json<MagicLinkRequest>,
+) -> AppResult<HttpResponse> {
+    body.validate()
+        .map_err(|e| AppError::Validation(first_validation_error_message(&e)))?;
+
+    let security = SecurityService::from_config(container.config.as_ref())?;
+    let normalized_email = security.normalize_email(&body.email);
+    let email_lookup = security.protect_email(&normalized_email)?;
+
+    if let Ok(Some(user)) = container
+        .users
+        .find_by_email(&email_lookup.blind_index)
+        .await
+        && !user.is_confirmed()
+    {
+        let token = generate_random_token(48);
+        let token_digest = hash_token(&token, &container.config.refresh_token_hash_salt);
+        let _ = container
+            .users
+            .set_confirmation_token(&user.id, &token_digest, OffsetDateTime::now_utc())
+            .await;
+
+        let email_service = container.email_service.clone();
+        let recipient = body.email.clone();
+        let locale = crate::middleware::locale::RequestLocale::from_request(&req);
+        crate::utils::background::spawn_background(async move {
+            if let Err(error) = email_service
+                .send_confirmation_email(&recipient, &token, &locale)
+                .await
+            {
+                tracing::warn!("confirmation email resend skipped or failed: {}", error);
+            }
+        });
+    }
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "message": t!("auth.register.success")
+    })))
+}
 
 // Request DTO for sending a magic link.
 #[derive(Debug, Deserialize, Validate, ToSchema)]
@@ -2458,6 +2818,12 @@ pub async fn request_magic_link(
             user_agent.clone(),
             expires_at,
         );
+        // A fresh link supersedes every earlier unconsumed one: only the
+        // newest email can sign in, so a leaked older link dies here.
+        let _ = container
+            .magic_link_tokens
+            .delete_unconsumed_for_user(&user.id)
+            .await;
         let _ = container.magic_link_tokens.create(&new_token).await;
     }
 
@@ -2685,6 +3051,7 @@ pub async fn verify_magic_link(
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(login)
         .service(register)
+        .service(resend_confirmation)
         .service(recover_password)
         .service(forgot_password)
         .service(reset_password)
@@ -2881,6 +3248,10 @@ mod tests {
             .expect_record_failed_login()
             .times(1)
             .returning(|_, _, _| Ok(1));
+        mock_users
+            .expect_find()
+            .times(1)
+            .returning(|_| Ok(test_user("user@example.com")));
 
         let mut container = mock_container();
         container.users = Arc::new(mock_users);
@@ -2916,6 +3287,7 @@ mod tests {
         user.otp_enabled_at = Some(OffsetDateTime::now_utc());
 
         let mut mock_users = MockIUserRepository::new();
+        let found_user = user.clone();
         mock_users
             .expect_find_by_email()
             .times(1)
@@ -2924,6 +3296,10 @@ mod tests {
             .expect_record_failed_login()
             .times(1)
             .returning(|_, _, _| Ok(1));
+        mock_users
+            .expect_find()
+            .times(1)
+            .returning(move |_| Ok(found_user.clone()));
 
         let mut container = mock_container();
         container.users = Arc::new(mock_users);
@@ -2962,6 +3338,7 @@ mod tests {
         )]);
 
         let mut mock_users = MockIUserRepository::new();
+        let found_user = user.clone();
         mock_users
             .expect_find_by_email()
             .times(1)
@@ -2970,6 +3347,10 @@ mod tests {
             .expect_record_failed_login()
             .times(1)
             .returning(|_, _, _| Ok(1));
+        mock_users
+            .expect_find()
+            .times(1)
+            .returning(move |_| Ok(found_user.clone()));
 
         let mut container = mock_container();
         container.users = Arc::new(mock_users);
@@ -3083,10 +3464,10 @@ mod tests {
             .times(1)
             .returning(move |_| Ok(user.clone()));
         mock_users
-            .expect_update_backup_codes()
+            .expect_consume_backup_code()
             .times(1)
-            .withf(|_, codes| codes.first().is_some_and(Option::is_none))
-            .returning(|_, _| Ok(1));
+            .withf(|_, _expected, updated| updated.first().is_some_and(Option::is_none))
+            .returning(|_, _, _| Ok(1));
         mock_users
             .expect_record_successful_login()
             .times(1)
@@ -3098,7 +3479,7 @@ mod tests {
         mock_users
             .expect_get_user_grants()
             .times(1)
-            .returning(|_| Ok(Vec::new()));
+            .returning(|_, _| Ok(Vec::new()));
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3261,7 +3642,7 @@ mod tests {
         mock_users
             .expect_get_user_grants()
             .times(1)
-            .returning(|_| Ok(Vec::new()));
+            .returning(|_, _| Ok(Vec::new()));
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3346,15 +3727,18 @@ mod tests {
             .expect_get_user_roles()
             .times(1)
             .returning(|_| Ok(vec!["admin".to_string()]));
-        mock_users.expect_get_user_grants().times(1).returning(|_| {
-            Ok(vec![RoleGrantRow {
-                role_name: "admin".to_string(),
-                resource_type: None,
-                resource_id: None,
-                permission_code: Some("users:read".to_string()),
-                effect: Some(0),
-            }])
-        });
+        mock_users
+            .expect_get_user_grants()
+            .times(1)
+            .returning(|_, _| {
+                Ok(vec![RoleGrantRow {
+                    role_name: "admin".to_string(),
+                    resource_type: None,
+                    resource_id: None,
+                    permission_code: Some("users:read".to_string()),
+                    effect: Some(0),
+                }])
+            });
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3480,7 +3864,7 @@ mod tests {
     }
 
     #[actix_web::test]
-    async fn register_maps_a_duplicate_email_to_conflict() {
+    async fn register_answers_a_duplicate_email_like_success() {
         let mut mock_users = MockIUserRepository::new();
         mock_users
             .expect_find_assignable_roles_by_name()
@@ -3520,7 +3904,13 @@ mod tests {
             }))
             .to_request();
         let resp = test::call_service(&app, req).await;
-        assert_eq!(resp.status(), actix_web::http::StatusCode::CONFLICT);
+        // Anti-enumeration: a duplicate answers exactly like a success.
+        assert_eq!(resp.status(), actix_web::http::StatusCode::CREATED);
+        let body: serde_json::Value = test::read_body_json(resp).await;
+        assert!(
+            body["user_id"].is_string(),
+            "same shape as a success: {body}"
+        );
     }
 
     #[actix_web::test]
@@ -3553,7 +3943,7 @@ mod tests {
         mock_users
             .expect_get_user_grants()
             .times(1)
-            .returning(|_| Ok(Vec::new()));
+            .returning(|_, _| Ok(Vec::new()));
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3658,7 +4048,7 @@ mod tests {
         mock_users
             .expect_get_user_grants()
             .times(1)
-            .returning(|_| Ok(Vec::new()));
+            .returning(|_, _| Ok(Vec::new()));
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3750,7 +4140,7 @@ mod tests {
         mock_users
             .expect_get_user_grants()
             .times(1)
-            .returning(|_| Ok(Vec::new()));
+            .returning(|_, _| Ok(Vec::new()));
 
         let mut mock_profiles = MockIProfileRepository::new();
         mock_profiles
@@ -3989,7 +4379,7 @@ mod tests {
             .times(1)
             .returning(move |_| Ok(Some(user.clone())));
 
-        mock_users.expect_update_password().times(0);
+        mock_users.expect_consume_reset_token().times(0);
 
         let mut container = mock_container();
         container.users = Arc::new(mock_users);
@@ -4034,14 +4424,16 @@ mod tests {
             .returning(move |_| Ok(Some(user_for_token.clone())));
 
         mock_users
-            .expect_update_password()
-            .withf(move |user_id, hashed_password| {
-                *user_id == expected_user_id
-                    && hashed_password != "S3cur3P@ssw0rd!"
-                    && verify_password("S3cur3P@ssw0rd!", hashed_password).unwrap_or(false)
-            })
+            .expect_consume_reset_token()
+            .withf(
+                move |user_id, _token_digest, hashed_password, _sent_after| {
+                    *user_id == expected_user_id
+                        && hashed_password != "S3cur3P@ssw0rd!"
+                        && verify_password("S3cur3P@ssw0rd!", hashed_password).unwrap_or(false)
+                },
+            )
             .times(1)
-            .returning(|_, _| Ok(1));
+            .returning(|_, _, _, _| Ok(1));
 
         // Mock find for email decryption
         mock_users
@@ -4160,6 +4552,7 @@ mod login_timing_tests {
         let mut container = mock_container();
         let user = test_user("known@example.com");
         let mut mock_users = crate::repositories::users_repository::MockIUserRepository::new();
+        let found_user = user.clone();
         mock_users
             .expect_find_by_email()
             .times(1)
@@ -4168,6 +4561,10 @@ mod login_timing_tests {
             .expect_record_failed_login()
             .times(1)
             .returning(|_, _, _| Ok(1));
+        mock_users
+            .expect_find()
+            .times(1)
+            .returning(move |_| Ok(found_user.clone()));
         container.users = Arc::new(mock_users);
 
         let wrong_password = login_elapsed(container, "known@example.com", "NotThePassword1").await;
@@ -4189,6 +4586,71 @@ mod login_timing_tests {
         assert!(
             unknown_account >= wrong_password / 2,
             "unknown-account login took {unknown_account}ms vs {wrong_password}ms for a wrong password"
+        );
+    }
+
+    #[actix_web::test]
+    async fn extract_refresh_cookies_caps_the_candidate_list() {
+        let header = (0..12)
+            .map(|index| format!("refresh_token=token-{index}"))
+            .collect::<Vec<_>>()
+            .join("; ");
+        let req = test::TestRequest::get()
+            .insert_header(("Cookie", header))
+            .to_http_request();
+
+        assert_eq!(extract_refresh_cookies(&req).len(), 8);
+    }
+
+    #[actix_web::test]
+    async fn logout_revokes_refresh_first_and_fails_closed_on_blacklist_error() {
+        use crate::models::refresh_token::RefreshToken;
+
+        let mut container = mock_container();
+
+        let stored = RefreshToken {
+            id: Uuid::new_v4(),
+            user_id: Uuid::new_v4(),
+            token_hash: "hash".to_string(),
+            device_info: None,
+            ip_address: None,
+            expires_at: OffsetDateTime::now_utc() + time::Duration::days(1),
+            revoked_at: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let mut refresh_repo =
+            crate::repositories::refresh_tokens_repository::MockIRefreshTokenRepository::new();
+        // The Bearer token is not a verifiable JWT, so no identity is
+        // trusted: only the presented refresh cookie is revoked.
+        refresh_repo
+            .expect_find_valid_by_token()
+            .times(1)
+            .returning(move |_, _| Ok(Some(stored.clone())));
+        refresh_repo.expect_revoke().times(1).returning(|_| Ok(1));
+        container.refresh_tokens = Arc::new(refresh_repo);
+
+        // Nothing listens on 6399: blacklisting the access token fails.
+        let dead_pool = deadpool_redis::Config::from_url("redis://127.0.0.1:6399")
+            .create_pool(Some(deadpool_redis::Runtime::Tokio1))
+            .expect("dead redis pool builds");
+        container.access_token_blacklist = Arc::new(
+            crate::repositories::access_token_blacklist::AccessTokenBlacklist::new(dead_pool),
+        );
+
+        let req = test::TestRequest::post()
+            .uri("/logout")
+            .insert_header((
+                actix_web::http::header::AUTHORIZATION,
+                "Bearer some-access-token",
+            ))
+            .insert_header(("Cookie", "refresh_token=plain-refresh-token"))
+            .to_http_request();
+
+        let result = logout_handler(req, &container).await;
+        assert!(
+            result.is_err(),
+            "a failed blacklist must surface instead of a fake logout success"
         );
     }
 }
@@ -4227,6 +4689,7 @@ fn build_registration_audit_entry(
         metadata: serde_json::json!({ "email_fingerprint": email_fingerprint }),
         prev_hash: None,
         hash: String::new(),
+        anchor_hmac: None,
     }
 }
 

@@ -22,7 +22,7 @@ use crate::models::role::Role;
 use crate::models::user::{NewUser, User};
 use crate::models::user_role::NewUserRole;
 pub use crate::repositories::traits::users_trait::{
-    AdminUserItem, AdminUserLookupItem, IUserRepository,
+    AdminUserItem, AdminUserLookupItem, IUserRepository, UserRolesSetOutcome,
 };
 use crate::security::SecurityService;
 use crate::utils::pagination::{PaginatedResponse, PaginationParams};
@@ -64,6 +64,40 @@ fn profile_fragment_predicate(term: &str) -> ProfileFragmentPredicate {
         .or(matches_fragment(profiles::first_name, &pattern))
         .or(matches_fragment(profiles::last_name, &pattern))
         .or(matches_fragment(profiles::nickname, &pattern))
+}
+
+/// The users holding every one of `codes` through a class level role,
+/// read on the given connection so guarded transactions compute it under
+/// their lock.
+async fn users_holding_all_codes(
+    conn: &mut diesel_async::AsyncPgConnection,
+    codes: &[String],
+) -> diesel::QueryResult<Vec<Uuid>> {
+    use crate::db::schema::{permissions, roles, roles_permissions, users_roles};
+    use diesel::AggregateExpressionMethods;
+
+    users_roles::table
+        .inner_join(
+            roles_permissions::table.on(roles_permissions::role_id.eq(users_roles::role_id)),
+        )
+        .inner_join(permissions::table.on(permissions::id.eq(roles_permissions::permission_id)))
+        .inner_join(roles::table.on(roles::id.eq(users_roles::role_id)))
+        .filter(
+            roles_permissions::effect
+                .eq(0)
+                .and(permissions::code.eq_any(codes))
+                .and(roles::resource_type.is_null())
+                .and(roles::resource_id.is_null()),
+        )
+        .group_by(users_roles::user_id)
+        .select(users_roles::user_id)
+        .having(
+            diesel::dsl::count(permissions::code)
+                .aggregate_distinct()
+                .eq(codes.len() as i64),
+        )
+        .load(conn)
+        .await
 }
 
 pub struct UsersRepository {
@@ -317,6 +351,46 @@ impl IUserRepository for UsersRepository {
             .await
     }
 
+    async fn consume_reset_token(
+        &self,
+        user_id: &Uuid,
+        token_digest: &str,
+        new_encrypted_password: &str,
+        sent_after: OffsetDateTime,
+    ) -> diesel::QueryResult<usize> {
+        let pwd = new_encrypted_password.to_string();
+        let td = token_digest.to_string();
+        let user_id = *user_id;
+        use crate::db::schema::users::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    // Single conditional UPDATE: the digest match and the
+                    // expiry cutoff are part of the statement, so two
+                    // concurrent resets with the same token cannot both
+                    // win — the loser affects zero rows.
+                    diesel::update(
+                        users_table::table
+                            .find(user_id)
+                            .filter(reset_password_token_digest.eq(Some(td)))
+                            .filter(reset_password_sent_at.gt(sent_after)),
+                    )
+                    .set((
+                        encrypted_password.eq(pwd),
+                        reset_password_token_digest.eq::<Option<String>>(None),
+                        reset_password_sent_at.eq::<Option<OffsetDateTime>>(None),
+                        failed_attempts.eq(0),
+                        locked_at.eq::<Option<OffsetDateTime>>(None),
+                        unlock_token_digest.eq::<Option<String>>(None),
+                        updated_at.eq(OffsetDateTime::now_utc()),
+                    ))
+                    .execute(conn)
+                    .await
+                })
+            })
+            .await
+    }
+
     async fn update_reset_token(
         &self,
         user_id: &Uuid,
@@ -372,6 +446,31 @@ impl IUserRepository for UsersRepository {
             .await
     }
 
+    async fn set_confirmation_token(
+        &self,
+        user_id: &Uuid,
+        token_digest: &str,
+        sent_at: OffsetDateTime,
+    ) -> diesel::QueryResult<usize> {
+        let user_id = *user_id;
+        let td = token_digest.to_string();
+        use crate::db::schema::users::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    diesel::update(users_table::table.find(user_id))
+                        .set((
+                            confirmation_token_digest.eq(Some(td)),
+                            confirmation_sent_at.eq(Some(sent_at)),
+                            updated_at.eq(OffsetDateTime::now_utc()),
+                        ))
+                        .execute(conn)
+                        .await
+                })
+            })
+            .await
+    }
+
     async fn confirm_email(&self, token_digest: &str) -> diesel::QueryResult<Option<(Uuid, bool)>> {
         let td = token_digest.to_string();
         use crate::db::schema::users::dsl::*;
@@ -381,8 +480,13 @@ impl IUserRepository for UsersRepository {
                     use diesel::dsl::case_when;
                     use diesel::expression_methods::NullableExpressionMethods;
 
+                    // The documented lifetime is 24 hours: a digest sent
+                    // before the cutoff (or never timestamped) is expired.
+                    let confirmation_cutoff = OffsetDateTime::now_utc() - time::Duration::hours(24);
+
                     let pending = users_table::table
                         .filter(confirmation_token_digest.eq(Some(td)))
+                        .filter(confirmation_sent_at.gt(confirmation_cutoff))
                         .select((
                             id,
                             unconfirmed_email_blind_index
@@ -524,18 +628,26 @@ impl IUserRepository for UsersRepository {
     async fn get_user_grants(
         &self,
         user_id: &Uuid,
+        lockout_duration_secs: i64,
     ) -> diesel::QueryResult<Vec<crate::repositories::traits::users_trait::RoleGrantRow>> {
-        use crate::db::schema::{permissions, roles, roles_permissions, users_roles};
+        use crate::db::schema::{permissions, roles, roles_permissions, users, users_roles};
         use diesel::expression_methods::NullableExpressionMethods;
 
         let user_id = *user_id;
         self.db
             .run(move |conn| {
                 Box::pin(async move {
+                    // Locked (inside the lockout window) or unconfirmed
+                    // accounts read back no grants: their ability is empty
+                    // everywhere until the account is active again.
+                    let lockout_cutoff = time::OffsetDateTime::now_utc()
+                        - time::Duration::seconds(lockout_duration_secs);
+
                     // A role without links still answers with NULL fields, so
                     // the two outer joins name their ON clause and the order
                     // keeps the linked codes first.
                     users_roles::table
+                        .inner_join(users::table.on(users::id.eq(users_roles::user_id)))
                         .inner_join(roles::table)
                         .left_join(
                             roles_permissions::table.on(roles_permissions::role_id.eq(roles::id)),
@@ -545,6 +657,12 @@ impl IUserRepository for UsersRepository {
                                 .on(permissions::id.eq(roles_permissions::permission_id)),
                         )
                         .filter(users_roles::user_id.eq(user_id))
+                        .filter(users::confirmed_at.is_not_null())
+                        .filter(
+                            users::locked_at
+                                .is_null()
+                                .or(users::locked_at.le(lockout_cutoff)),
+                        )
                         .select((
                             roles::name,
                             roles::resource_type,
@@ -624,26 +742,141 @@ impl IUserRepository for UsersRepository {
             .await
     }
 
-    /// Replaces every role assignment of a user in one transaction: the old
-    /// links are deleted and the new ones inserted, so a refused insert leaves
-    /// the user with the previous roles instead of none.
-    async fn set_user_roles(&self, user_id: &Uuid, role_ids: &[Uuid]) -> QueryResult<usize> {
-        use crate::db::schema::users_roles;
+    /// Replaces every role assignment of a user in one guarded transaction.
+    ///
+    /// The handler already ran the same checks before bumping the
+    /// credential epoch, so a policy refusal there answers before any
+    /// session is revoked; this recheck under the administrator guard
+    /// lock is the authoritative one across instances, where two
+    /// concurrent assignments could otherwise each see the other's
+    /// survivor and both pass.
+    async fn set_user_roles_guarded(
+        &self,
+        user_id: &Uuid,
+        role_ids: &[Uuid],
+        administrator_codes: &[String],
+        actor_allow: &HashSet<String>,
+    ) -> QueryResult<UserRolesSetOutcome> {
+        use crate::db::schema::{roles, users_roles};
 
         let user_id = *user_id;
         let role_ids = role_ids.to_vec();
+        let codes = administrator_codes.to_vec();
+        let actor_allow = actor_allow.clone();
 
         self.db
             .run_transaction(move |conn| {
                 let role_ids = role_ids.clone();
                 Box::pin(async move {
+                    // Serialize guarded assignments across instances. One
+                    // raw statement: Diesel has no typed advisory lock.
+                    diesel::sql_query(
+                        "SELECT pg_advisory_xact_lock(hashtext('administrator_guard'))",
+                    )
+                    .execute(conn)
+                    .await?;
+
+                    let existing_user: Option<Uuid> = users_table::table
+                        .select(users_table::id)
+                        .for_update()
+                        .find(user_id)
+                        .first(conn)
+                        .await
+                        .optional()?;
+                    if existing_user.is_none() {
+                        return Ok(UserRolesSetOutcome::UserNotFound);
+                    }
+
+                    let wanted: HashSet<Uuid> = role_ids.iter().copied().collect();
+                    if !wanted.is_empty() {
+                        let existing: Vec<Uuid> = roles::table
+                            .select(roles::id)
+                            .filter(roles::id.eq_any(&wanted))
+                            .load(conn)
+                            .await?;
+                        if existing.len() != wanted.len() {
+                            return Ok(UserRolesSetOutcome::UnknownRole);
+                        }
+                    }
+
+                    // Escalation: each assigned role must stay inside the
+                    // actor's own authority, read on the locked state.
+                    for role_id in &wanted {
+                        let link_codes: Vec<String> = {
+                            use crate::db::schema::{permissions, roles_permissions};
+                            roles_permissions::table
+                                .inner_join(permissions::table)
+                                .inner_join(roles::table)
+                                .filter(
+                                    roles_permissions::role_id
+                                        .eq(*role_id)
+                                        .and(roles_permissions::effect.eq(0))
+                                        .and(roles::resource_type.is_null())
+                                        .and(roles::resource_id.is_null()),
+                                )
+                                .select(permissions::code)
+                                .load(conn)
+                                .await?
+                        };
+                        let role_allow = crate::authz::ability::expand_allow_codes(&link_codes);
+                        if !role_allow.is_subset(&actor_allow) {
+                            return Ok(UserRolesSetOutcome::Escalation);
+                        }
+                    }
+
+                    let admin_role_id: Option<Uuid> = roles::table
+                        .select(roles::id)
+                        .filter(
+                            roles::name
+                                .eq(crate::authz::guards::ADMINISTRATOR_ROLE_NAME)
+                                .and(roles::resource_id.is_null()),
+                        )
+                        .order_by(roles::created_at.asc())
+                        .first(conn)
+                        .await
+                        .optional()?;
+
+                    let holders_before = users_holding_all_codes(conn, &codes).await?;
+                    let keeps_administrator_codes =
+                        admin_role_id.is_some_and(|admin| wanted.contains(&admin));
+                    let holders_after_count = if keeps_administrator_codes {
+                        holders_before
+                            .iter()
+                            .filter(|holder| **holder != user_id)
+                            .count()
+                            + 1
+                    } else {
+                        holders_before
+                            .iter()
+                            .filter(|holder| **holder != user_id)
+                            .count()
+                    };
+                    if holders_before.len() == 1 && holders_after_count == 0 {
+                        return Ok(UserRolesSetOutcome::LastAdministratorHolder);
+                    }
+
+                    // The literal admin role cannot lose its last
+                    // assignment either.
+                    if let Some(admin) = admin_role_id {
+                        let assignments: Vec<Uuid> = users_roles::table
+                            .select(users_roles::role_id)
+                            .filter(users_roles::user_id.eq(user_id))
+                            .load(conn)
+                            .await?;
+                        let held_admin_before = assignments.contains(&admin);
+                        let holds_admin_after = wanted.contains(&admin);
+                        if held_admin_before && !holds_admin_after && assignments.len() <= 1 {
+                            return Ok(UserRolesSetOutcome::LastAdminRoleAssignment);
+                        }
+                    }
+
                     diesel::delete(users_roles::table)
                         .filter(users_roles::user_id.eq(user_id))
                         .execute(conn)
                         .await?;
 
                     if role_ids.is_empty() {
-                        return Ok(0);
+                        return Ok(UserRolesSetOutcome::Replaced(0));
                     }
 
                     let links: Vec<NewUserRole> = role_ids
@@ -655,49 +888,16 @@ impl IUserRepository for UsersRepository {
                         .execute(conn)
                         .await?;
 
-                    Ok(links.len())
+                    Ok(UserRolesSetOutcome::Replaced(links.len()))
                 })
             })
             .await
     }
 
     async fn user_ids_holding_all_codes(&self, codes: &[String]) -> diesel::QueryResult<Vec<Uuid>> {
-        use crate::db::schema::{permissions, roles, roles_permissions, users_roles};
-        use diesel::AggregateExpressionMethods;
-
         let codes = codes.to_vec();
         self.db
-            .run(move |conn| {
-                Box::pin(async move {
-                    users_roles::table
-                        // The link between a user and a grant runs through the
-                        // role id, so the join names its own ON clause.
-                        .inner_join(
-                            roles_permissions::table.on(roles_permissions::role_id
-                                .eq(users_roles::role_id)),
-                        )
-                        .inner_join(
-                            permissions::table.on(permissions::id
-                                .eq(roles_permissions::permission_id)),
-                        )
-                        .inner_join(roles::table.on(roles::id.eq(users_roles::role_id)))
-                        .filter(
-                            roles_permissions::effect
-                                .eq(0)
-                                .and(permissions::code.eq_any(&codes))
-                                .and(roles::resource_type.is_null())
-                                .and(roles::resource_id.is_null()),
-                        )
-                        .group_by(users_roles::user_id)
-                        .select(users_roles::user_id)
-                        .having(
-                            diesel::dsl::count(permissions::code).aggregate_distinct()
-                                .eq(codes.len() as i64),
-                        )
-                        .load(conn)
-                        .await
-                })
-            })
+            .run(move |conn| Box::pin(async move { users_holding_all_codes(conn, &codes).await }))
             .await
     }
 
@@ -854,6 +1054,11 @@ impl IUserRepository for UsersRepository {
                         .set((
                             otp_secret.eq(Some(sec)),
                             otp_key_version.eq(key_version),
+                            // A fresh secret is not enabled until the
+                            // enable step confirms it: keeping the old
+                            // enabled flag would lock the account out of
+                            // the previous secret the moment setup ran.
+                            otp_enabled_at.eq(None::<OffsetDateTime>),
                             updated_at.eq(OffsetDateTime::now_utc()),
                         ))
                         .execute(conn)
@@ -903,6 +1108,39 @@ impl IUserRepository for UsersRepository {
                         ))
                         .execute(conn)
                         .await
+                })
+            })
+            .await
+    }
+
+    async fn consume_backup_code(
+        &self,
+        user_id: &Uuid,
+        expected_codes: &[Option<String>],
+        updated_codes: &[Option<String>],
+    ) -> diesel::QueryResult<usize> {
+        let user_id = *user_id;
+        let expected = expected_codes.to_vec();
+        let updated = updated_codes.to_vec();
+        use crate::db::schema::users::dsl::*;
+        self.db
+            .run(move |conn| {
+                Box::pin(async move {
+                    // Conditional update on the whole snapshot: two
+                    // concurrent verifications of the same code both pass
+                    // the Argon2id check, but only the first UPDATE still
+                    // sees the snapshot it verified and wins.
+                    diesel::update(
+                        users_table::table
+                            .find(user_id)
+                            .filter(otp_backup_codes.eq(Some(expected))),
+                    )
+                    .set((
+                        otp_backup_codes.eq(Some(updated)),
+                        updated_at.eq(OffsetDateTime::now_utc()),
+                    ))
+                    .execute(conn)
+                    .await
                 })
             })
             .await
@@ -1174,20 +1412,8 @@ async fn insert_user(
     conn: &mut diesel_async::AsyncPgConnection,
     item: NewUser,
 ) -> QueryResult<User> {
-    use crate::db::schema::users::dsl::*;
     diesel::insert_into(users_table::table)
-        .values((
-            id.eq(item.id),
-            email_blind_index.eq(item.email_blind_index),
-            email_encrypted.eq(item.email_encrypted),
-            encrypted_password.eq(&item.encrypted_password),
-            confirmation_token_digest.eq(item.confirmation_token_digest),
-            unconfirmed_email_blind_index.eq(item.unconfirmed_email_blind_index),
-            unconfirmed_email_encrypted.eq(item.unconfirmed_email_encrypted),
-            encryption_key_version.eq(item.encryption_key_version),
-            created_at.eq(item.created_at),
-            updated_at.eq(item.updated_at),
-        ))
+        .values(&item)
         .returning(User::as_returning())
         .get_result(conn)
         .await

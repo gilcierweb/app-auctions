@@ -52,6 +52,7 @@ fn new_user(email: &str, confirmation_token_digest: Option<String>) -> NewUser {
         email_encrypted: protected.encrypted,
         encrypted_password: "unusable-test-hash".to_string(),
         confirmation_token_digest,
+        confirmation_sent_at: None,
         unconfirmed_email_blind_index: None,
         unconfirmed_email_encrypted: None,
         encryption_key_version: protected.key_version,
