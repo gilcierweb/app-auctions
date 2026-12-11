@@ -121,7 +121,7 @@ impl PublicRoute {
         }
     }
 
-    fn matches(&self, method: &actix_web::http::Method, path: &str) -> bool {
+    pub(crate) fn matches(&self, method: &actix_web::http::Method, path: &str) -> bool {
         if let Some(expected_method) = &self.method
             && expected_method != method
         {
@@ -180,6 +180,22 @@ pub fn bearer_exempt_routes() -> Vec<PublicRoute> {
         PublicRoute::method(Method::POST, "/api/v1/webhooks/stripe"),
         PublicRoute::method(Method::POST, "/api/v1/webhooks/pix"),
         PublicRoute::method(Method::GET, "/api/v1/ws"),
+    ]
+}
+
+/// Routes of the auction domain that are readable without a Bearer token.
+///
+/// Browsing is public; every write on the same paths still needs a token,
+/// because the method is part of the match.
+pub fn domain_public_routes() -> Vec<PublicRoute> {
+    use actix_web::http::Method;
+
+    vec![
+        PublicRoute::method(Method::GET, "/api/v1/auction-categories"),
+        PublicRoute::method(Method::GET, "/api/v1/auction-categories/"),
+        PublicRoute::method(Method::GET, "/api/v1/auctions"),
+        // The catalogue reads under it: search, nearby, one auction, its bids.
+        PublicRoute::method(Method::GET, "/api/v1/auctions/*"),
     ]
 }
 
@@ -678,6 +694,30 @@ mod tests {
                 .iter()
                 .any(|r| r.pattern == "/api/v1/auth/magic-link/verify")
         );
+    }
+
+    #[test]
+    fn domain_browsing_is_public_but_its_writes_are_not() {
+        use actix_web::http::Method;
+
+        let routes = domain_public_routes();
+        let is_public =
+            |method: Method, path: &str| routes.iter().any(|route| route.matches(&method, path));
+
+        assert!(is_public(Method::GET, "/api/v1/auctions"));
+        assert!(is_public(Method::GET, "/api/v1/auctions/search"));
+        assert!(is_public(
+            Method::GET,
+            "/api/v1/auctions/5b0e2c3a-0000-0000-0000-000000000000/bids"
+        ));
+        assert!(is_public(Method::GET, "/api/v1/auction-categories"));
+
+        assert!(!is_public(Method::POST, "/api/v1/auctions"));
+        assert!(!is_public(
+            Method::POST,
+            "/api/v1/auctions/5b0e2c3a-0000-0000-0000-000000000000/bids"
+        ));
+        assert!(!is_public(Method::GET, "/api/v1/notifications"));
     }
 
     #[test]

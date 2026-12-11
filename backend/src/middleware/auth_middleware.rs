@@ -17,7 +17,9 @@ use crate::repositories::container::AppContainer;
 
 #[derive(Clone)]
 pub struct JwtAuthConfig {
-    pub public_paths: Vec<String>,
+    /// Routes reachable without a Bearer token. The method is part of the
+    /// match: a public read never opens the write of the same path.
+    pub public_routes: Vec<crate::middleware::auth::PublicRoute>,
     /// Skip all Redis-backed revocation checks (per-token blacklist and
     /// per-user credential epoch). Intended for test setups without Redis;
     /// production wiring must always attach a token blacklist.
@@ -26,9 +28,9 @@ pub struct JwtAuthConfig {
 }
 
 impl JwtAuthConfig {
-    pub fn new(public_paths: Vec<String>) -> Self {
+    pub fn new(public_routes: Vec<crate::middleware::auth::PublicRoute>) -> Self {
         Self {
-            public_paths,
+            public_routes,
             skip_blacklist_check: false,
             token_blacklist: None,
         }
@@ -37,12 +39,7 @@ impl JwtAuthConfig {
     /// Config whose public paths mirror `bearer_exempt_routes()` — the
     /// single source of truth for routes reachable without a Bearer token.
     pub fn bearer_exempt() -> Self {
-        Self::new(
-            crate::middleware::auth::bearer_exempt_routes()
-                .into_iter()
-                .map(|r| r.pattern)
-                .collect(),
-        )
+        Self::new(crate::middleware::auth::bearer_exempt_routes())
     }
 
     pub fn with_token_blacklist(mut self, blacklist: Arc<AccessTokenBlacklist>) -> Self {
@@ -55,15 +52,10 @@ impl JwtAuthConfig {
         self
     }
 
-    fn is_public_path(&self, path: &str) -> bool {
-        self.public_paths.iter().any(|pattern| {
-            if pattern.ends_with('*') {
-                let prefix = &pattern[..pattern.len() - 1];
-                path.starts_with(prefix)
-            } else {
-                path == pattern || path.starts_with(&format!("{}/", pattern))
-            }
-        })
+    fn is_public(&self, method: &actix_web::http::Method, path: &str) -> bool {
+        self.public_routes
+            .iter()
+            .any(|route| route.matches(method, path))
     }
 }
 
@@ -140,7 +132,7 @@ where
             // preflights before this one runs, so a bare OPTIONS reaching
             // here is just another method on a protected route and faces the
             // same identity check as any other.
-            if config.is_public_path(&path) {
+            if config.is_public(req.method(), &path) {
                 return svc.call(req).await.map(ServiceResponse::map_into_left_body);
             }
 
