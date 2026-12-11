@@ -98,7 +98,7 @@ pub async fn create_report(
     ),
     security(("bearer_auth" = []))
 )]
-#[get("/admin/reports")]
+#[get("/reports")]
 pub async fn list_reports(
     user: AuthUser,
     container: web::Data<AppContainer>,
@@ -138,7 +138,7 @@ pub async fn list_reports(
     ),
     security(("bearer_auth" = []))
 )]
-#[patch("/admin/reports/{id}")]
+#[patch("/reports/{id}")]
 pub async fn update_report_status(
     user: AuthUser,
     container: web::Data<AppContainer>,
@@ -175,9 +175,12 @@ pub async fn update_report_status(
     Ok(HttpResponse::Ok().json(updated))
 }
 
-/// The reports a user opens and a moderator resolves.
+/// The reports a user opens.
 pub fn config(cfg: &mut web::ServiceConfig) {
-    cfg.service(create_report)
-        .service(list_reports)
-        .service(update_report_status);
+    cfg.service(create_report);
+}
+
+/// The moderation endpoints, mounted under `/admin`.
+pub fn admin_config(cfg: &mut web::ServiceConfig) {
+    cfg.service(list_reports).service(update_report_status);
 }

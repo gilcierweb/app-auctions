@@ -5,9 +5,11 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use crate::api_docs::ApiDoc;
 pub use crate::controllers::{
-    audit_logs_controller, auth_controller, health_controller, metrics_controller,
-    permissions_controller, profile_controller, roles_controller, upload_controller,
-    users_controller, webhooks_controller,
+    auctions_controller, audit_logs_controller, auth_controller, conversations_controller,
+    finance_controller, health_controller, keys_controller, messages_controller,
+    metrics_controller, notifications_controller, permissions_controller, profile_controller,
+    reports_controller, roles_controller, social_controller, upload_controller, users_controller,
+    webhooks_controller, ws_controller,
 };
 use crate::middleware::csrf_protection::CsrfProtection;
 use crate::middleware::pix_webhook_verifier::PixWebhookVerifier;
@@ -279,12 +281,37 @@ pub fn config(
                     .configure(roles_controller::config)
                     .configure(users_controller::config)
                     .configure(audit_logs_controller::config)
-                    .configure(upload_controller::config),
+                    .configure(upload_controller::config)
+                    // Moderation of the auction domain: its paths live under
+                    // /admin/reports, so they belong to this scope.
+                    .configure(reports_controller::admin_config),
             )
             .configure(health_controller::config)
             .configure(metrics_controller::config)
             // WebSocket route (inside /api/v1 scope)
-            .service(web::resource("/ws").route(web::get().to(crate::ws::redis_handler::ws_handler))),
+            .service(web::resource("/ws").route(web::get().to(crate::ws::redis_handler::ws_handler)))
+            // Auction domain routes: browsing is public (GET), every write
+            // needs a token. The scope has no prefix because the controllers
+            // register their full paths; it is registered last so it never
+            // shadows a more specific scope above.
+            .service(
+                web::scope("")
+                    .wrap(crate::middleware::auth::JwtAuth::new(
+                        crate::middleware::auth_middleware::JwtAuthConfig::new(
+                            crate::middleware::auth::domain_public_routes(),
+                        )
+                        .with_token_blacklist(token_blacklist.clone()),
+                    ))
+                    .configure(auctions_controller::config)
+                    .configure(finance_controller::config)
+                    .configure(conversations_controller::config)
+                    .configure(messages_controller::config)
+                    .configure(notifications_controller::config)
+                    .configure(reports_controller::config)
+                    .configure(social_controller::config)
+                    .configure(keys_controller::config)
+                    .configure(ws_controller::config),
+            ),
     );
 
     // Authenticated docs mount (staging & production):
