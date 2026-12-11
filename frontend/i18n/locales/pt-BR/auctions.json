@@ -140,6 +140,23 @@
         "loadError": "Erro ao carregar leilão",
         "deleteConfirm": "Tem certeza que deseja excluir este leilão? Esta ação não pode ser desfeita.",
         "deleteError": "Erro ao excluir leilão"
+      },
+      "categories": {
+        "title": "Categorias",
+        "subtitle": "Gerencie categorias de leilão",
+        "refresh": "Atualizar",
+        "name": "Nome",
+        "slug": "Slug",
+        "create": "Criar",
+        "table": {
+          "name": "Nome",
+          "slug": "Slug",
+          "active": "Ativo",
+          "id": "ID"
+        },
+        "yes": "Sim",
+        "no": "Não",
+        "createError": "Erro ao criar categoria"
       }
     },
     "detail": {

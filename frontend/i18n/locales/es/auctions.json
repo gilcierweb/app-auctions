@@ -140,6 +140,23 @@
         "loadError": "No se pudo cargar la subasta",
         "deleteConfirm": "¿Seguro que deseas eliminar esta subasta? Esta acción no se puede deshacer.",
         "deleteError": "No se pudo eliminar la subasta"
+      },
+      "categories": {
+        "title": "Categorías",
+        "subtitle": "Gestiona las categorías de subastas",
+        "refresh": "Actualizar",
+        "name": "Nombre",
+        "slug": "Slug",
+        "create": "Crear",
+        "table": {
+          "name": "Nombre",
+          "slug": "Slug",
+          "active": "Activa",
+          "id": "ID"
+        },
+        "yes": "Sí",
+        "no": "No",
+        "createError": "No se pudo crear la categoría"
       }
     },
     "detail": {

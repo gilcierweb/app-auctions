@@ -140,6 +140,23 @@
         "loadError": "Could not load the auction",
         "deleteConfirm": "Are you sure you want to delete this auction? This action cannot be undone.",
         "deleteError": "Could not delete the auction"
+      },
+      "categories": {
+        "title": "Categories",
+        "subtitle": "Manage auction categories",
+        "refresh": "Refresh",
+        "name": "Name",
+        "slug": "Slug",
+        "create": "Create",
+        "table": {
+          "name": "Name",
+          "slug": "Slug",
+          "active": "Active",
+          "id": "ID"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "createError": "Could not create the category"
       }
     },
     "detail": {
