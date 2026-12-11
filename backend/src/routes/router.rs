@@ -344,6 +344,13 @@ fn self_service_scope(
     >,
 ) -> impl actix_web::dev::HttpServiceFactory {
     web::scope("")
+        // The empty prefix matches every path. Without this guard the scope's
+        // auth middleware answers for every route registered after it (the
+        // whole auction domain), so it is pinned to its own route.
+        .guard(actix_web::guard::fn_guard(|ctx| {
+            let path = ctx.head().uri.path();
+            path == "/api/v1/profile" || path == "/api/v1/profile/"
+        }))
         .wrap(CsrfProtection::new(vec![]))
         .wrap(crate::middleware::auth::JwtAuth::new(
             crate::middleware::auth_middleware::JwtAuthConfig::new(vec![])
@@ -386,5 +393,37 @@ mod tests {
         .await;
         let error = response.expect_err("the auth middleware answers before the handler");
         assert_eq!(error.error_response().status(), StatusCode::UNAUTHORIZED);
+    }
+
+    #[actix_web::test]
+    async fn the_self_service_scope_does_not_shadow_later_routes() {
+        let redis = deadpool_redis::Config::from_url("redis://127.0.0.1/")
+            .create_pool(Some(deadpool_redis::Runtime::Tokio1))
+            .expect("redis pool");
+        let blacklist = Arc::new(AccessTokenBlacklist::new(redis));
+
+        // The self-service scope carries no prefix of its own, so without a
+        // guard it matches every path and the auth middleware answers for the
+        // routes registered after it (the whole auction domain).
+        let app = test::init_service(
+            App::new().service(
+                web::scope("/api/v1")
+                    .service(self_service_scope(blacklist))
+                    .route(
+                        "/auctions/search",
+                        web::get().to(|| async { HttpResponse::Ok().finish() }),
+                    ),
+            ),
+        )
+        .await;
+
+        let response = test::call_service(
+            &app,
+            test::TestRequest::get()
+                .uri("/api/v1/auctions/search")
+                .to_request(),
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::OK);
     }
 }
