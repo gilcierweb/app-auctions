@@ -100,6 +100,13 @@ fn run_seed() {
         .env("DATABASE_URL", database_url())
         .env("MASTER_KEY", &config.master_key)
         .env("BLIND_INDEX_KEY", &config.blind_index_key)
+        // The guard refuses any environment outside development|test (an
+        // unset ENVIRONMENT counts as production-like) and demands a strong
+        // SEED_ADMIN_PASSWORD: pass both explicitly instead of inheriting
+        // whatever the test process happens to carry, the same way the
+        // guard suite drives the binary.
+        .env("ENVIRONMENT", "test")
+        .env("SEED_ADMIN_PASSWORD", "Str0ng-P@ssw0rd!")
         .output()
         .expect("failed to spawn the seed binary");
 
