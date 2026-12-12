@@ -55,6 +55,15 @@ services:
     ports: []
     env_file: []
 
+  rustfs:
+    ports: []
+    env_file: []
+    # No dev credential defaults in production (see base file): the storage
+    # profile fails fast unless both keys are set in .env.production.
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?RUSTFS_ACCESS_KEY is required in production}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY is required in production}
+
   prometheus:
     ports: []
     env_file: []

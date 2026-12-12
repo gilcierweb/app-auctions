@@ -262,6 +262,39 @@ services:
     networks:
       - app
 
+  # -- RustFS (optional S3-compatible object storage)
+  # Profile-gated: never starts by default. Enable with:
+  #   docker compose --profile storage up -d rustfs
+  # S3 API on 127.0.0.1:9000, Console on 127.0.0.1:9001 (loopback only).
+  # Credentials come from RUSTFS_ACCESS_KEY / RUSTFS_SECRET_KEY (see
+  # .env.example; ./scripts/generate-secrets.sh fills them). The backend does
+  # not depend on this service: point any S3 client at it, or leave it off.
+  rustfs:
+    profiles: ["storage"]
+    image: rustfs/rustfs:latest@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    container_name: app_auctions_rustfs
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    # Dev defaults only: Compose interpolates every service even when its
+    # profile is off, so a hard ${VAR:?} here would break the default stack
+    # for anyone without these keys in .env. The production overlay
+    # (docker-compose.prod.yml) re-declares both as required.
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfsadmin}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    command: ["/data"]
+    volumes:
+      - rustfs_data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    networks:
+      - app
+
   # -- MailCatcher (Local SMTP sink for development)
   # Catches every email the backend sends via SMTP and serves a web UI to
   # inspect them. Profile-gated so it's never deployed in production.
@@ -396,6 +429,7 @@ volumes:
   postgres_data:
   redis_data:
   meilisearch_data:
+  rustfs_data:
   portainer_data:
   prometheus_data:
   grafana_data:

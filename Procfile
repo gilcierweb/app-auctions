@@ -1,13 +1,15 @@
 # Procfile - Process definitions for Foreman/Proctor/Overmind
 # Usage: proctor
+# Usage: proctor --check            # validate without running anything
 # Usage: foreman start -f Procfile
 # Usage: overmind start -f Procfile
 
-# proctor: watch=backend/**/*.rs debounce=300ms
 backend: cd backend && cargo watch -x "run --bin backend"
 
-# proctor: after=backend probe=http://localhost:8080/health
-frontend: cd frontend && pnpm dev -p 4000
+# Proctor option: `after=backend` delays this process until the backend
+# process has started. Foreman/Overmind users can drop the option; the
+# frontend then starts immediately and the Nitro proxy waits for the API.
+frontend after=backend: cd frontend && pnpm dev -p 4000
 
 # Database (PostgreSQL) - run via docker compose
 # postgres: docker compose up postgres
@@ -17,6 +19,9 @@ frontend: cd frontend && pnpm dev -p 4000
 
 # Search (MeiliSearch) - optional, run via docker compose
 # meilisearch: docker compose up meilisearch
+
+# Object storage (RustFS) - optional, run via docker compose
+# rustfs: docker compose --profile storage up rustfs
 
 # Monitoring (Prometheus + Grafana) - optional, run via docker compose
 # monitoring: docker compose --profile monitoring up

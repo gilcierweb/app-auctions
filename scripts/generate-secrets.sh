@@ -39,10 +39,13 @@ CSRF_SECRET_KEY="$(openssl rand -hex 32)"
 REFRESH_TOKEN_HASH_SALT="$(openssl rand -base64 32)"
 METRICS_SCRAPE_KEY="$(openssl rand -hex 32)"
 BACKEND_API_KEY="$(openssl rand -hex 32)"
+RUSTFS_ACCESS_KEY="$(openssl rand -hex 16)"
+RUSTFS_SECRET_KEY="$(openssl rand -base64 24 | tr '+/' '-_' | tr -d '=')"
 
 export JWT_SECRET REDIS_PASSWORD POSTGRES_PASSWORD MEILI_MASTER_KEY \
        GRAFANA_PASSWORD MASTER_KEY BLIND_INDEX_KEY TOTP_ENCRYPTION_KEY \
-       CSRF_SECRET_KEY REFRESH_TOKEN_HASH_SALT METRICS_SCRAPE_KEY BACKEND_API_KEY
+       CSRF_SECRET_KEY REFRESH_TOKEN_HASH_SALT METRICS_SCRAPE_KEY BACKEND_API_KEY \
+       RUSTFS_ACCESS_KEY RUSTFS_SECRET_KEY
 
 # ── Build root .env from .env.example ──────────────────────────────────────
 tmp_env="$(mktemp)"
@@ -71,6 +74,8 @@ key_values = {
     "REFRESH_TOKEN_HASH_SALT": os.environ["REFRESH_TOKEN_HASH_SALT"],
     "NUXT_BACKEND_API_KEY": os.environ["BACKEND_API_KEY"],
     "BACKEND_API_KEYS": os.environ["BACKEND_API_KEY"],
+    "RUSTFS_ACCESS_KEY": os.environ["RUSTFS_ACCESS_KEY"],
+    "RUSTFS_SECRET_KEY": os.environ["RUSTFS_SECRET_KEY"],
 }
 
 out = []
