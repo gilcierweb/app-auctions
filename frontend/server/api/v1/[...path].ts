@@ -45,6 +45,9 @@ const PROXIED_FIRST_SEGMENTS = new Set([
   'messages',
   'keys',
   'reports',
+  // The marketplace socket mints its handshake token here; the socket
+  // itself dials the backend directly (see runtimeConfig.public.wsBase).
+  'ws',
 ])
 
 export default defineEventHandler(async (event) => {
