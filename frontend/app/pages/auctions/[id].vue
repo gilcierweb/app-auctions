@@ -133,7 +133,7 @@
                   v-for="(bid, index) in bids.slice(0, 10)"
                   :key="bid.id"
                   class="flex items-center justify-between p-3 rounded-lg"
-                  :class="index === 0 ? 'bg-primary/10 border border-primary/20' : 'bg-base-200/50'"
+                  :class="bidRowClass(bid.id, index)"
                 >
                   <div class="flex items-center gap-3">
                     <div class="avatar">
@@ -150,10 +150,17 @@
                     </div>
                   </div>
                   <div class="text-right">
-                    <p class="font-bold" :class="index === 0 ? 'text-primary' : ''">
+                    <p
+                      class="font-bold"
+                      :class="liveBid?.bidId === bid.id ? 'text-success' : index === 0 ? 'text-primary' : ''"
+                    >
                       {{ formatCurrency(bid.amount) }}
                     </p>
-                    <span v-if="index === 0" class="badge badge-xs badge-primary badge-soft">
+                    <span
+                      v-if="index === 0"
+                      class="badge badge-xs badge-soft"
+                      :class="liveBid?.bidId === bid.id ? 'badge-success' : 'badge-primary'"
+                    >
                       {{ t('auctions.detail.currentBid') }}
                     </span>
                   </div>
@@ -398,17 +405,37 @@ const socket = useMarketplaceSocket()
 let stopLiveUpdates: (() => void) | null = null
 
 // The alert the last live event raised, or null when it already elapsed.
-const liveBid = ref<{ tone: 'success' | 'warning'; titleKey: string; message: string } | null>(null)
+// `bidId` also marks the row of the bid that arrived, so the list highlights
+// the very line the event talks about.
+const liveBid = ref<{
+  tone: 'success' | 'warning'
+  titleKey: string
+  message: string
+  bidId?: string
+} | null>(null)
 let liveBidTimer: ReturnType<typeof setTimeout> | null = null
 
 // AppAlert re-shows itself whenever the message changes, so a new event only
 // needs fresh text; the timer clears it so a stale alert never lingers.
-function announceLiveBid(tone: 'success' | 'warning', titleKey: string, message: string) {
-  liveBid.value = { tone, titleKey, message }
+function announceLiveBid(
+  tone: 'success' | 'warning',
+  titleKey: string,
+  message: string,
+  bidId?: string,
+) {
+  liveBid.value = { tone, titleKey, message, bidId }
   if (liveBidTimer) clearTimeout(liveBidTimer)
   liveBidTimer = setTimeout(() => {
     liveBid.value = null
   }, LIVE_BID_ALERT_MS)
+}
+
+// The row of a bid that just arrived keeps the success surface while the
+// event is fresh and then takes the styling its position gives it, so the
+// line never disappears and the list recharges its usual look.
+function bidRowClass(bidId: string, index: number): string {
+  if (liveBid.value?.bidId === bidId) return 'bg-success/10 border border-success/30'
+  return index === 0 ? 'bg-primary/10 border border-primary/20' : 'bg-base-200/50'
 }
 
 onUnmounted(() => {
@@ -439,6 +466,7 @@ onMounted(() => {
           name: message.payload?.bidder_name || t('auctions.detail.user'),
           amount,
         }),
+        message.payload?.bid_id,
       )
       return
     }

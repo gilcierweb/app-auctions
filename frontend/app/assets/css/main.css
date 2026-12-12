@@ -14,6 +14,26 @@
 
 @plugin "@iconify/tailwind4";
 
+/* Tailwind's default theme only ships animate-spin/ping/pulse/bounce, and
+   FlyonUI's alert carries no transition of its own, so an appearing alert
+   had no entry motion at all. The animation is registered here, the same
+   way the framework registers its own, so it becomes a first-class
+   `animate-*` utility any component can use. */
+@theme {
+  --animate-alert-in: alert-in 0.28s ease-out;
+
+  @keyframes alert-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.5s;

@@ -113,6 +113,12 @@ const alertClasses = computed(() => [
   'flex',
   'items-center',
   'gap-4',
+  // A `<Transition>` never plays on the mount of its host (only on a later
+  // toggle), and every alert of this app appears exactly that way, so the
+  // entry motion is the utility the theme registers. `motion-reduce` is
+  // Tailwind's own variant for a visitor who asked for less motion.
+  'animate-alert-in',
+  'motion-reduce:animate-none',
 ].filter(Boolean))
 
 const iconClasses = computed(() => [
@@ -123,6 +129,8 @@ const iconClasses = computed(() => [
 </script>
 
 <style scoped>
+/* The dismiss and the re-show after it still toggle the inner v-if, so the
+   Transition keeps its own motion for that case. */
 .alert-transition-enter-active,
 .alert-transition-leave-active {
   transition: all 0.3s ease-in-out;

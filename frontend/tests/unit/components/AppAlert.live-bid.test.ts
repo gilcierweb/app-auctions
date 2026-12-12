@@ -6,7 +6,7 @@ import { mount } from '@vue/test-utils'
 vi.unmock('vue')
 vi.unmock('pinia')
 
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, defineComponent, nextTick, ref, watch } from 'vue'
 
 const globalScope = globalThis as any
 
@@ -90,5 +90,29 @@ describe('AppAlert live bid feedback', () => {
 
     await wrapper.setProps({ message: 'second' })
     expect(wrapper.get('[role="alert"]').text()).toContain('second')
+  })
+
+  // A `<Transition>` never plays on a fresh mount of its host (only on a
+  // later toggle), and every alert of this app appears exactly that way, so
+  // the entry motion is the utility the theme registers. `motion-reduce` is
+  // Tailwind's own variant for a visitor who asked for less motion.
+  it('carries the entry animation when it is mounted under a parent v-if', async () => {
+    const Parent = defineComponent({
+      components: { AppAlert },
+      setup: () => ({ show: ref(false) }),
+      template:
+        '<AppAlert v-if="show" tone="success" variant="soft" message="oi" :dismissible="false" />',
+    })
+    const wrapper = mount(Parent)
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+
+    ;(wrapper.vm as unknown as { show: boolean }).show = true
+    await nextTick()
+
+    const alert = wrapper.get('[role="alert"]')
+    expect(alert.classes()).toContain('animate-alert-in')
+    expect(alert.classes()).toContain('motion-reduce:animate-none')
+    expect(alert.text()).toContain('oi')
   })
 })

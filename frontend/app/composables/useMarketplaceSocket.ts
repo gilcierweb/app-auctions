@@ -71,14 +71,25 @@ export function useMarketplaceSocket() {
   }
 
   async function connect() {
-    if (!import.meta.client || socket || !authStore.isAuthenticated) return
+    if (!import.meta.client || socket || !authStore.isAuthenticated) {
+      // The mount of the socket is the one step nobody sees, so a page that
+      // stays silent is otherwise indistinguishable from a page with no
+      // events to show.
+      console.warn('[ws] connect skipped', {
+        client: import.meta.client,
+        alreadyOpen: Boolean(socket),
+        authenticated: authStore.isAuthenticated,
+      })
+      return
+    }
 
     wanted = true
     let token: string
     try {
       const response = await api.get<{ token: string }>('/ws/token')
       token = response.token
-    } catch {
+    } catch (error) {
+      console.warn('[ws] handshake token refused, retrying', error)
       scheduleReconnect()
       return
     }
@@ -90,6 +101,7 @@ export function useMarketplaceSocket() {
 
     socket.onopen = () => {
       attempts = 0
+      console.info('[ws] open')
       const profileId = authStore.profileId
       if (profileId) {
         socket?.send(JSON.stringify({ action: 'join_room', data: { room: `user:${profileId}` } }))
@@ -103,13 +115,17 @@ export function useMarketplaceSocket() {
 
     socket.onmessage = (event) => dispatch(String(event.data))
 
-    socket.onclose = () => {
+    socket.onclose = (event) => {
+      console.warn('[ws] closed', { code: event.code, reason: event.reason })
       clearTimers()
       socket = null
       scheduleReconnect()
     }
 
-    socket.onerror = () => socket?.close()
+    socket.onerror = () => {
+      console.warn('[ws] error')
+      socket?.close()
+    }
   }
 
   function disconnect() {
