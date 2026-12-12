@@ -32,7 +32,7 @@
       "buyNowConfirm": "Confirm the immediate purchase of {title} for {price}?",
       "buyNowSuccess": "Purchase completed! Redirecting to payment...",
       "buyNowError": "Could not process the purchase",
-      "loadError": "Could not load the auctions. Try again.",
+      "loadError": "Could not load the auctions.",
       "retry": "Try again",
       "empty": {
         "title": "No auction found",

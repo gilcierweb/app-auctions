@@ -27,10 +27,7 @@
         </div>
 
         <!-- Erro -->
-        <div v-if="error" class="alert alert-error">
-          <span class="icon-[tabler--alert-circle] size-5"></span>
-          <span>{{ error }}</span>
-        </div>
+        <AppAlert v-if="error" tone="error" variant="soft" :message="error" :dismissible="false" />
       </div>
     </form>
   </div>

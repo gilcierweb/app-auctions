@@ -32,7 +32,7 @@
       "buyNowConfirm": "¿Confirmas la compra inmediata de {title} por {price}?",
       "buyNowSuccess": "¡Compra realizada! Redirigiendo al pago...",
       "buyNowError": "No se pudo procesar la compra",
-      "loadError": "No se pudieron cargar las subastas. Inténtalo de nuevo.",
+      "loadError": "No se pudieron cargar las subastas.",
       "retry": "Intentar de nuevo",
       "empty": {
         "title": "Ninguna subasta encontrada",

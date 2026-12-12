@@ -32,7 +32,7 @@
       "buyNowConfirm": "Confirma a compra imediata de {title} por {price}?",
       "buyNowSuccess": "Compra realizada! Redirecionando para pagamento...",
       "buyNowError": "Erro ao processar compra",
-      "loadError": "Erro ao carregar leilões. Tente novamente.",
+      "loadError": "Erro ao carregar leilões.",
       "retry": "Tentar novamente",
       "empty": {
         "title": "Nenhum leilão encontrado",

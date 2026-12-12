@@ -7,10 +7,14 @@
       </div>
 
       <!-- Error State -->
-      <div v-else-if="fetchError" class="alert alert-error max-w-2xl mx-auto">
-        <span class="icon-[tabler--alert-circle] size-6"></span>
-        <span>{{ t('auctions.detail.loadError') }}</span>
-      </div>
+      <AppAlert
+        v-else-if="fetchError"
+        tone="error"
+        variant="soft"
+        :message="t('auctions.detail.loadError')"
+        :dismissible="false"
+        class="max-w-2xl mx-auto"
+      />
 
       <!-- Auction Detail -->
       <div v-else-if="auction" class="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -38,16 +38,10 @@
         </div>
 
         <!-- Error Message -->
-        <div v-if="error" class="alert alert-error mt-4">
-          <span class="icon-[tabler--alert-circle] size-5"></span>
-          <span>{{ error }}</span>
-        </div>
+        <AppAlert v-if="error" tone="error" variant="soft" :message="error" :dismissible="false" class="mt-4" />
 
         <!-- Success Message -->
-        <div v-if="success" class="alert alert-success mt-4">
-          <span class="icon-[tabler--check] size-5"></span>
-          <span>{{ success }}</span>
-        </div>
+        <AppAlert v-if="success" tone="success" variant="soft" :message="success" :dismissible="false" class="mt-4" />
       </div>
     </div>
 

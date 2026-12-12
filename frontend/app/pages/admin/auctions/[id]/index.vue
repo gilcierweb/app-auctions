@@ -29,10 +29,13 @@
     </div>
 
     <!-- Error -->
-    <div v-else-if="error" class="alert alert-error">
-      <span class="icon-[tabler--alert-circle] size-5"></span>
-      <span>{{ error }}</span>
-    </div>
+    <AppAlert
+      v-else-if="error"
+      tone="error"
+      variant="soft"
+      :message="error"
+      :dismissible="false"
+    />
 
     <!-- Content -->
     <div v-else-if="auction" class="grid gap-4 lg:grid-cols-3">

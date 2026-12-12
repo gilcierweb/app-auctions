@@ -7,10 +7,14 @@
       </div>
 
       <!-- Error State -->
-      <div v-else-if="orderError" class="alert alert-error mb-6">
-        <span class="icon-[tabler--alert-circle] size-6"></span>
-        <span>{{ t('auctions.orders.payment.loadError') }}</span>
-      </div>
+      <AppAlert
+        v-else-if="orderError"
+        tone="error"
+        variant="soft"
+        :message="t('auctions.orders.payment.loadError')"
+        :dismissible="false"
+        class="mb-6"
+      />
 
       <!-- Checkout Content -->
       <div v-else-if="order" class="space-y-6">

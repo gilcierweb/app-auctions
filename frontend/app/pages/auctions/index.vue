@@ -82,16 +82,18 @@
       </div>
 
       <!-- Error -->
-      <div
-        v-else-if="fetchError"
-        role="alert"
-        class="alert alert-error flex items-center gap-4 max-w-2xl mx-auto"
-      >
-        <span class="icon-[tabler--alert-circle] shrink-0 size-6"></span>
-        <p class="grow">{{ t('auctions.list.loadError') }}</p>
-        <button class="btn btn-sm btn-ghost shrink-0" @click="refresh()">
-          {{ t('auctions.list.retry') }}
-        </button>
+      <div v-else-if="fetchError" class="max-w-2xl mx-auto">
+        <AppAlert
+          tone="error"
+          variant="soft"
+          :message="t('auctions.list.loadError')"
+          :dismissible="false"
+        />
+        <div class="mt-4 flex justify-center">
+          <button class="btn btn-soft" @click="refresh()">
+            {{ t('auctions.list.retry') }}
+          </button>
+        </div>
       </div>
 
       <!-- Auctions Grid -->
