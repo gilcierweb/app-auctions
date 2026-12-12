@@ -92,6 +92,28 @@ describe('AppAlert live bid feedback', () => {
     expect(wrapper.get('[role="alert"]').text()).toContain('second')
   })
 
+  // The timer of the page clears the message, and the alert answers by
+  // hiding itself: the component stays mounted, and only that lets its own
+  // Transition animate the exit. A parent that unmounts the whole component
+  // loses the exit and the alert vanishes in the same tick.
+  it('hides itself when the message clears, staying mounted for the exit', async () => {
+    const Parent = defineComponent({
+      components: { AppAlert },
+      setup: () => ({ msg: ref('Novo lance') }),
+      template:
+        '<AppAlert tone="success" variant="soft" :message="msg" :dismissible="false" />',
+    })
+    const wrapper = mount(Parent)
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+    ;(wrapper.vm as unknown as { msg: string }).msg = ''
+    await nextTick()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.findComponent(AppAlert).exists()).toBe(true)
+  })
+
   // A `<Transition>` never plays on a fresh mount of its host (only on a
   // later toggle), and every alert of this app appears exactly that way, so
   // the entry motion is the utility the theme registers. `motion-reduce` is

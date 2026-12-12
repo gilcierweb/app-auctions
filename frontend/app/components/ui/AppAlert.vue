@@ -130,10 +130,14 @@ const iconClasses = computed(() => [
 
 <style scoped>
 /* The dismiss and the re-show after it still toggle the inner v-if, so the
-   Transition keeps its own motion for that case. */
+   Transition keeps its own motion for that case. Only the paint properties
+   move: with `all` the alert surface would also animate its padding and
+   border, which reads as a stutter instead of a fade. */
 .alert-transition-enter-active,
 .alert-transition-leave-active {
-  transition: all 0.3s ease-in-out;
+  transition:
+    opacity 0.3s ease-in-out,
+    transform 0.3s ease-in-out;
 }
 .alert-transition-enter-from,
 .alert-transition-leave-to {

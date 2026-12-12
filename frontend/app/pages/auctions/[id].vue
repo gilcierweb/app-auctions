@@ -32,22 +32,17 @@
           </div>
 
           <!-- Live bid feedback: a success alert for the new bid, a warning
-               for the subject the event outbid. The component re-shows itself
-               whenever the message changes, so each event only carries text. -->
+               for the subject the event outbid.
+               No v-if here on purpose: the alert hides itself when the
+               message is empty, and only that internal toggle lets the
+               component's Transition animate BOTH the appearance and the
+               disappearance. A v-if on the parent unmounts the whole
+               component and the exit is lost. -->
           <AppAlert
-            v-if="liveBid?.tone === 'success'"
-            tone="success"
+            :tone="liveBid?.tone ?? 'success'"
             variant="soft"
-            :title="t(liveBid.titleKey)"
-            :message="liveBid.message"
-            :dismissible="false"
-          />
-          <AppAlert
-            v-else-if="liveBid?.tone === 'warning'"
-            tone="warning"
-            variant="soft"
-            :title="t(liveBid.titleKey)"
-            :message="liveBid.message"
+            :title="liveBid ? t(liveBid.titleKey) : ''"
+            :message="liveBid?.message ?? ''"
             :dismissible="false"
           />
 
