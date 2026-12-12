@@ -31,6 +31,26 @@
             </ul>
           </div>
 
+          <!-- Live bid feedback: a success alert for the new bid, a warning
+               for the subject the event outbid. The component re-shows itself
+               whenever the message changes, so each event only carries text. -->
+          <AppAlert
+            v-if="liveBid?.tone === 'success'"
+            tone="success"
+            variant="soft"
+            :title="t(liveBid.titleKey)"
+            :message="liveBid.message"
+            :dismissible="false"
+          />
+          <AppAlert
+            v-else-if="liveBid?.tone === 'warning'"
+            tone="warning"
+            variant="soft"
+            :title="t(liveBid.titleKey)"
+            :message="liveBid.message"
+            :dismissible="false"
+          />
+
           <!-- Main Image -->
           <div class="card bg-base-100 shadow-sm overflow-hidden">
             <figure class="relative aspect-video bg-base-200">
@@ -317,6 +337,8 @@ interface Auction {
 }
 
 const { t, locale } = useI18n()
+// How long a live bid alert stays on screen before it clears itself.
+const LIVE_BID_ALERT_MS = 8000
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -375,6 +397,25 @@ onMounted(async () => {
 const socket = useMarketplaceSocket()
 let stopLiveUpdates: (() => void) | null = null
 
+// The alert the last live event raised, or null when it already elapsed.
+const liveBid = ref<{ tone: 'success' | 'warning'; titleKey: string; message: string } | null>(null)
+let liveBidTimer: ReturnType<typeof setTimeout> | null = null
+
+// AppAlert re-shows itself whenever the message changes, so a new event only
+// needs fresh text; the timer clears it so a stale alert never lingers.
+function announceLiveBid(tone: 'success' | 'warning', titleKey: string, message: string) {
+  liveBid.value = { tone, titleKey, message }
+  if (liveBidTimer) clearTimeout(liveBidTimer)
+  liveBidTimer = setTimeout(() => {
+    liveBid.value = null
+  }, LIVE_BID_ALERT_MS)
+}
+
+onUnmounted(() => {
+  stopLiveUpdates?.()
+  if (liveBidTimer) clearTimeout(liveBidTimer)
+})
+
 onMounted(() => {
   stopLiveUpdates = socket.on((message) => {
     if (message.msg_type === 'auction_ended') {
@@ -384,13 +425,35 @@ onMounted(() => {
       }
       return
     }
-    if (!isAuctionEvent(message, auctionId.value, ['new_bid'])) return
-    loadBids()
-    refreshAuction()
+
+    const amountField = message.msg_type === 'outbid' ? 'new_amount' : 'amount'
+    const amount = formatCurrency(message.payload?.[amountField], auction.value?.currency)
+
+    if (isAuctionEvent(message, auctionId.value, ['new_bid'])) {
+      loadBids()
+      refreshAuction()
+      announceLiveBid(
+        'success',
+        'auctions.detail.newBidTitle',
+        t('auctions.detail.newBidMessage', {
+          name: message.payload?.bidder_name || t('auctions.detail.user'),
+          amount,
+        }),
+      )
+      return
+    }
+
+    // Somebody else raised the price: the subject that just lost the lead
+    // reads the same event as a warning instead of a celebration.
+    if (isAuctionEvent(message, auctionId.value, ['outbid'])) {
+      announceLiveBid(
+        'warning',
+        'auctions.detail.outbidTitle',
+        t('auctions.detail.outbidMessage', { amount }),
+      )
+    }
   })
 })
-
-onUnmounted(() => stopLiveUpdates?.())
 
 const isLive = computed(() => {
   if (import.meta.server) return true
