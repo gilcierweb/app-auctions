@@ -187,8 +187,11 @@ jobs:
     # seed so the whole graph is compiled once: flipping the feature mid-job
     # recompiled the crate from scratch at the seed step (which is what pushed
     # this job past 15 minutes). Only the seed suite reads the feature, so the
-    # other suites behave identically. A cold cache still needs headroom.
-    timeout-minutes: 20
+    # other suites behave identically. A cold cache still needs headroom: the
+    # 2026-12-12 run measured 11.7m for the compile-once step alone, so the
+    # budget is 25m (the cleanup step also carries the seed feature now; its
+    # rebuild is what consumed the last 4.1m of the cancelled 20m run).
+    timeout-minutes: 25
     needs: [backend-build-debug]
     defaults:
       run:
@@ -348,7 +351,7 @@ jobs:
           REDIS_URL: redis://localhost:6379
 
       - name: Run refresh-token cleanup tests
-        run: cargo test --locked --test cleanup_refresh_tokens_integration -- --test-threads=1
+        run: cargo test --locked --features seed --test cleanup_refresh_tokens_integration -- --test-threads=1
         env:
           DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/test_db
           REDIS_URL: redis://localhost:6379
