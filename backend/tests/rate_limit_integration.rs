@@ -409,4 +409,3 @@ async fn subnet_denial_does_not_charge_the_exact_ip_bucket() {
         .await
         .expect("bucket cleanup");
 }
-

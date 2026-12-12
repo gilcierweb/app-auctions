@@ -583,11 +583,8 @@ pub async fn destroy_role(
     // being accepted under the deleted role, then revoke their refresh
     // tokens (force re-authentication).
     for user_id in &affected_user_ids {
-        crate::controllers::auth_controller::revoke_all_user_sessions(
-            container.as_ref(),
-            user_id,
-        )
-        .await?;
+        crate::controllers::auth_controller::revoke_all_user_sessions(container.as_ref(), user_id)
+            .await?;
     }
 
     // Invalidate cached roles for all users who had this role
@@ -641,9 +638,7 @@ mod tests {
     use crate::authz::test_helpers::ability_from_codes;
     use crate::models::role::Role;
     use crate::repositories::mocks::mock_container;
-    use crate::repositories::roles_repository::{
-        MockIRoleRepository, RoleCreateOutcome,
-    };
+    use crate::repositories::roles_repository::{MockIRoleRepository, RoleCreateOutcome};
 
     #[actix_web::test]
     async fn all_roles_returns_forbidden_without_authority() {

@@ -667,8 +667,7 @@ mod tests {
     }
 
     fn state_with_secret(secret: &str) -> WsRedisState {
-        WsRedisState::new(test_pool(), WsLimits::default())
-            .with_envelope_secret(secret.to_string())
+        WsRedisState::new(test_pool(), WsLimits::default()).with_envelope_secret(secret.to_string())
     }
 
     #[test]
