@@ -3,7 +3,8 @@
 use actix::prelude::*;
 use actix_web::{HttpRequest, HttpResponse, web};
 use actix_web_actors::ws;
-use time::OffsetDateTime;
+use diesel_async::RunQueryDsl;
+use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::AppState;
@@ -361,35 +362,95 @@ pub async fn ws_handler(
                     }
 
                     // A valid signature is not a live session: the handshake
-                    // runs the same revocation rule the HTTP path enforces, so
-                    // a token revoked by logout, or one predating a password
-                    // change, cannot keep a socket open until it expires.
-                    let answers = match state.as_ref() {
-                        Some(app_state) => {
-                            let blacklist = crate::repositories::access_token_blacklist::AccessTokenBlacklist::new(
-                                app_state.redis.clone(),
-                            );
-                            crate::middleware::token_revocation::RevocationAnswers {
-                                blacklisted: blacklist
-                                    .is_blacklisted(
-                                        &crate::repositories::access_token_blacklist::hash_token_for_blacklist(
-                                            &t,
-                                        ),
-                                    )
-                                    .await,
-                                epoch: blacklist.credential_epoch(&result.claims.sub).await,
-                            }
-                        },
-                        None => {
-                            crate::middleware::token_revocation::RevocationAnswers::unavailable()
-                        },
+                    // runs the same revocation rule the HTTP path enforces,
+                    // credential version included, so a token revoked by
+                    // logout, or one predating a password change,
+                    // cannot keep a socket open until it expires.
+                    let Some(app_state) = state.as_ref() else {
+                        return Err(AppError::ServiceUnavailable(
+                            t!("middleware.token_status_unavailable").into_owned(),
+                        ));
                     };
+                    let blacklist =
+                        crate::repositories::access_token_blacklist::AccessTokenBlacklist::new(
+                            app_state.redis.clone(),
+                        );
+                    let answers = crate::middleware::token_revocation::RevocationAnswers {
+                        blacklisted: blacklist
+                            .is_blacklisted(
+                                &crate::repositories::access_token_blacklist::hash_token_for_blacklist(&t),
+                            )
+                            .await,
+                        epoch: blacklist.credential_epoch(&result.claims.sub).await,
+                    };
+                    let credential_version_answer =
+                        blacklist.credential_version(&result.claims.sub).await;
 
-                    match crate::middleware::token_revocation::decide_revocation(
+                    match crate::middleware::token_revocation::decide_revocation_with_credential_version(
                         &answers,
                         result.claims.iat,
+                        result.claims.credential_version,
+                        credential_version_answer,
                     ) {
                         crate::middleware::token_revocation::RevocationOutcome::Valid => {
+                            // A locked or unconfirmed account holds no live
+                            // socket either (same rule as /me and /profile).
+                            #[derive(diesel::QueryableByName)]
+                            struct AccountStateRow {
+                                #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Timestamptz>)]
+                                locked_at: Option<OffsetDateTime>,
+                                #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Timestamptz>)]
+                                confirmed_at: Option<OffsetDateTime>,
+                            }
+
+                            let unavailable = || {
+                                AppError::ServiceUnavailable(
+                                    t!("middleware.token_status_unavailable").into_owned(),
+                                )
+                            };
+                            let mut conn = app_state.db.get().await.map_err(|error| {
+                                tracing::error!(
+                                    event = "auth.ws_account_state_unavailable",
+                                    error = %error,
+                                    "WebSocket account-state lookup unavailable; failing closed"
+                                );
+                                unavailable()
+                            })?;
+                            let account: Option<AccountStateRow> = match diesel::sql_query(
+                                "SELECT locked_at, confirmed_at FROM users WHERE id = $1",
+                            )
+                            .bind::<diesel::sql_types::Uuid, _>(result.claims.sub)
+                            .get_result(&mut conn)
+                            .await
+                            {
+                                Ok(row) => Some(row),
+                                Err(diesel::result::Error::NotFound) => None,
+                                Err(error) => {
+                                    tracing::error!(
+                                        event = "auth.ws_account_state_unavailable",
+                                        error = %error,
+                                        "WebSocket account-state lookup unavailable; failing closed"
+                                    );
+                                    return Err(unavailable());
+                                },
+                            };
+                            let lockout_cutoff = OffsetDateTime::now_utc()
+                                - Duration::seconds(app_state.config.account_lockout_duration_secs);
+                            let blocked = match &account {
+                                None => true,
+                                Some(row) => {
+                                    row.confirmed_at.is_none()
+                                        || row
+                                            .locked_at
+                                            .is_some_and(|locked_at| locked_at > lockout_cutoff)
+                                },
+                            };
+                            if blocked {
+                                return Err(AppError::Unauthorized(
+                                    t!("middleware.token_revoked").into_owned(),
+                                ));
+                            }
+
                             result.claims.profile_id
                         },
                         crate::middleware::token_revocation::RevocationOutcome::Revoked => {
