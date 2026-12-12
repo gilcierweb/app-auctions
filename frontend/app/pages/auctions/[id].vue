@@ -128,7 +128,7 @@
                   v-for="(bid, index) in bids.slice(0, 10)"
                   :key="bid.id"
                   class="flex items-center justify-between p-3 rounded-lg"
-                  :class="bidRowClass(bid.id, index)"
+                  :class="bidRowStyles(liveBid, bid.id, index).row"
                 >
                   <div class="flex items-center gap-3">
                     <div class="avatar">
@@ -145,16 +145,13 @@
                     </div>
                   </div>
                   <div class="text-right">
-                    <p
-                      class="font-bold"
-                      :class="liveBid?.bidId === bid.id ? 'text-success' : index === 0 ? 'text-primary' : ''"
-                    >
+                    <p class="font-bold" :class="bidRowStyles(liveBid, bid.id, index).amount">
                       {{ formatCurrency(bid.amount) }}
                     </p>
                     <span
                       v-if="index === 0"
                       class="badge badge-xs badge-soft"
-                      :class="liveBid?.bidId === bid.id ? 'badge-success' : 'badge-primary'"
+                      :class="bidRowStyles(liveBid, bid.id, index).badge"
                     >
                       {{ t('auctions.detail.currentBid') }}
                     </span>
@@ -308,6 +305,9 @@
 </template>
 
 <script setup lang="ts">
+import { useLiveBidFeedback } from '~/composables/useLiveBidFeedback'
+import { bidRowStyles } from '~/utils/auction-bid-styles'
+
 definePageMeta({ layout: 'marketplace' })
 
 interface AuctionBid {
@@ -339,8 +339,6 @@ interface Auction {
 }
 
 const { t, locale } = useI18n()
-// How long a live bid alert stays on screen before it clears itself.
-const LIVE_BID_ALERT_MS = 8000
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -405,43 +403,13 @@ onMounted(async () => {
 const socket = useMarketplaceSocket()
 let stopLiveUpdates: (() => void) | null = null
 
-// The alert the last live event raised, or null when it already elapsed.
-// `bidId` also marks the row of the bid that arrived, so the list highlights
-// the very line the event talks about.
-const liveBid = ref<{
-  tone: 'success' | 'warning'
-  titleKey: string
-  message: string
-  bidId?: string
-} | null>(null)
-let liveBidTimer: ReturnType<typeof setTimeout> | null = null
-
-// AppAlert re-shows itself whenever the message changes, so a new event only
-// needs fresh text; the timer clears it so a stale alert never lingers.
-function announceLiveBid(
-  tone: 'success' | 'warning',
-  titleKey: string,
-  message: string,
-  bidId?: string,
-) {
-  liveBid.value = { tone, titleKey, message, bidId }
-  if (liveBidTimer) clearTimeout(liveBidTimer)
-  liveBidTimer = setTimeout(() => {
-    liveBid.value = null
-  }, LIVE_BID_ALERT_MS)
-}
-
-// The row of a bid that just arrived keeps the success surface while the
-// event is fresh and then takes the styling its position gives it, so the
-// line never disappears and the list recharges its usual look.
-function bidRowClass(bidId: string, index: number): string {
-  if (liveBid.value?.bidId === bidId) return 'bg-success/10 border border-success/30'
-  return index === 0 ? 'bg-primary/10 border border-primary/20' : 'bg-base-200/50'
-}
+// The feedback of the last live event: the alert text and the row of the bid
+// it names. The composable owns the timer, so the alert and the row
+// highlight share it and clear together.
+const { liveBid, announceLiveBid } = useLiveBidFeedback()
 
 onUnmounted(() => {
   stopLiveUpdates?.()
-  if (liveBidTimer) clearTimeout(liveBidTimer)
 })
 
 onMounted(() => {

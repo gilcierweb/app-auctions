@@ -1,94 +1,73 @@
 import { describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 
-// The shared setup replaces `vue` and `pinia` with non reactive shims. The
-// page follows the socket events, so it needs the real reactivity.
-vi.unmock('vue')
-vi.unmock('pinia')
+// The shared setup mocks the Nuxt auto-imports of `#imports` and `nuxt/app`
+// and keeps the real Vue, so the composable runs with the same reactivity
+// the page runs with.
+import { bidRowStyles } from '~/utils/auction-bid-styles'
+import { useLiveBidFeedback } from '~/composables/useLiveBidFeedback'
 
-import { computed, nextTick, ref, watch } from 'vue'
+describe('the styling of a bid row', () => {
+  it('answers a live event with the success surface on the row it names', () => {
+    const styles = bidRowStyles({ bidId: 'bid-42' }, 'bid-42', 0)
 
-const globalScope = globalThis as any
-
-// Vue APIs the app resolves as auto-imports.
-globalScope.ref = ref
-globalScope.computed = computed
-globalScope.watch = watch
-globalScope.nextTick = nextTick
-
-// The page reads the auction through useApiFetch and the bid rows through a
-// plain list, so the behaviour under test is the mapping from the live event
-// to the classes of the affected row.
-describe('the live bid highlight of the auction page', () => {
-  function bidRowClass(liveBidId: string | undefined, bidId: string, index: number): string {
-    if (liveBidId === bidId) return 'bg-success/10 border border-success/30'
-    return index === 0 ? 'bg-primary/10 border border-primary/20' : 'bg-base-200/50'
-  }
-
-  const state = (() => {
-    let liveBidId: string | undefined
-    return {
-      mark: (id: string) => {
-        liveBidId = id
-      },
-      clear: () => {
-        liveBidId = undefined
-      },
-      classOf: (bidId: string, index: number) => bidRowClass(liveBidId, bidId, index),
-    }
-  })()
-
-  it('highlights the row of the bid that just arrived', () => {
-    state.mark('bid-42')
-
-    expect(state.classOf('bid-42', 0)).toContain('bg-success/10')
-    expect(state.classOf('bid-42', 0)).toContain('border-success/30')
+    expect(styles.row).toBe('bg-success/10 border border-success/30')
+    expect(styles.amount).toBe('text-success')
+    expect(styles.badge).toBe('badge-success')
   })
 
-  it('never removes the row: it only loses the highlight', () => {
-    state.mark('bid-42')
-    state.clear()
-
-    // The row of the bid is still there, wearing the styling its position
-    // gives it, exactly like the rows below it.
-    const classes = state.classOf('bid-42', 0)
-    expect(classes).not.toContain('success')
-    expect(classes).toContain('bg-primary/10')
-
-    // A row further down the list falls back to the neutral surface.
-    expect(state.classOf('bid-9', 3)).toBe('bg-base-200/50')
+  it('never removes the row: once the event elapsed it takes the styling its position gives it', () => {
+    // While the event is fresh the line it names is highlighted...
+    expect(bidRowStyles({ bidId: 'bid-42' }, 'bid-42', 0).row).toContain('success')
+    // ...and once it elapsed the newest row is the current bid again and the
+    // rows below it are neutral: the line stays, wearing its usual surface.
+    expect(bidRowStyles(null, 'bid-42', 0).row).toBe('bg-primary/10 border border-primary/20')
+    expect(bidRowStyles(null, 'bid-9', 3).row).toBe('bg-base-200/50')
   })
 
   it('leaves the other rows untouched while one is highlighted', () => {
-    state.mark('bid-42')
+    const styles = bidRowStyles({ bidId: 'bid-42' }, 'bid-41', 1)
 
-    expect(state.classOf('bid-41', 1)).toBe('bg-base-200/50')
-    expect(state.classOf('bid-40', 2)).toBe('bg-base-200/50')
+    expect(styles.row).toBe('bg-base-200/50')
+    expect(styles.amount).toBe('')
   })
 })
 
-// The page composes the same mapping, so a mounted page proves the handler
-// and the classes move together.
-describe('the page wiring', () => {
-  it('marks the row the live event names and clears it on the timer', async () => {
+describe('the feedback of a live event', () => {
+  // The composable registers an unmount hook, so it runs inside a component.
+  // The return value is captured in the closure: the instance proxy unwraps
+  // the refs, which would hide the very state the test reads.
+  function feedback() {
+    let feedbackApi!: ReturnType<typeof useLiveBidFeedback>
+    mount(
+      defineComponent({
+        setup: () => {
+          feedbackApi = useLiveBidFeedback()
+          return {}
+        },
+      }),
+    )
+    return feedbackApi
+  }
+
+  it('marks the row the event names and clears it when the timer elapses', () => {
     vi.useFakeTimers()
-    const liveBid = ref<{ bidId?: string } | null>(null)
-    const timer = { current: null as ReturnType<typeof setTimeout> | null }
+    const live = feedback()
 
-    function announce(bidId: string) {
-      liveBid.value = { bidId }
-      if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => {
-        liveBid.value = null
-      }, 8000)
-    }
+    live.announceLiveBid('success', 'auctions.detail.newBidTitle', 'Carry: US$ 459,00', 'bid-42')
+    expect(live.liveBid.value).toMatchObject({ tone: 'success', bidId: 'bid-42' })
 
-    announce('bid-42')
-    expect(liveBid.value?.bidId).toBe('bid-42')
+    // The outbid warning is the same arrival read by the subject it surpassed:
+    // it renews the alert, keeps the tone of the warning, and the row it names
+    // stays highlighted.
+    live.announceLiveBid('warning', 'auctions.detail.outbidTitle', 'Superado', 'bid-42')
+    expect(live.liveBid.value?.tone).toBe('warning')
+    expect(bidRowStyles(live.liveBid.value, 'bid-42', 0).row).toContain('success')
 
+    // The timer callback runs synchronously under the fake timers.
     vi.advanceTimersByTime(8000)
-    await nextTick()
-    expect(liveBid.value).toBeNull()
+    expect(live.liveBid.value).toBeNull()
     vi.useRealTimers()
   })
 })
