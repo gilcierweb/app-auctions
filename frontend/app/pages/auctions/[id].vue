@@ -467,12 +467,15 @@ onMounted(() => {
     }
 
     // Somebody else raised the price: the subject that just lost the lead
-    // reads the same event as a warning instead of a celebration.
+    // reads the same event as a warning instead of a celebration. The event
+    // names the bid that surpassed it, so the history highlights that row
+    // for this reader too, exactly like the celebration does.
     if (isAuctionEvent(message, auctionId.value, ['outbid'])) {
       announceLiveBid(
         'warning',
         'auctions.detail.outbidTitle',
         t('auctions.detail.outbidMessage', { amount }),
+        message.payload?.bid_id,
       )
     }
   })

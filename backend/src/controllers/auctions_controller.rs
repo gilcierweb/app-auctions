@@ -234,6 +234,7 @@ async fn notify_outbid(
     auction: &Auction,
     bidder_name: &str,
     amount: &BigDecimal,
+    bid_id: Uuid,
 ) {
     let _ = container
         .notifications
@@ -260,10 +261,14 @@ async fn notify_outbid(
         .ok()
         .flatten()
     {
+        // The bid that surpassed the reader travels with the event, the same
+        // way `new_bid` carries it: the page highlights the very row of the
+        // history this warning talks about.
         let message = WsMessage::new(
             "outbid",
             serde_json::json!({
                 "auction_id": auction.id,
+                "bid_id": bid_id,
                 "auction_title": auction.title,
                 "new_amount": amount.to_string(),
             }),
@@ -807,6 +812,7 @@ pub async fn place_bid(
                     &auction,
                     &bidder_name,
                     &amount,
+                    bid.id,
                 )
                 .await;
             }
