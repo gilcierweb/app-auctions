@@ -354,8 +354,14 @@ const auctionId = computed(() => {
 
 const { placeBid: submitBid, buyNow } = useAuctionTrading(auctionId)
 
-const { data: auction, pending: loading, error: fetchError, refresh: refreshAuction } =
+// The refresh flag is NOT the loading flag: awaiting the first arrival
+// suspends the setup, so a pending fetch at render time means a refresh or
+// a live update. Blanking the whole page for that blanks it on every bid,
+// for every viewer, and unmounts the live alert with it.
+const { data: auction, pending: refreshing, error: fetchError, refresh: refreshAuction } =
   await useApiFetch<Auction>(() => `/auctions/${auctionId.value}`, { default: () => null })
+
+const loading = computed(() => refreshing.value && !auction.value)
 
 interface AuctionImage {
   id: string
